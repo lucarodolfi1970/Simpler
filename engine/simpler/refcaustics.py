@@ -1104,7 +1104,11 @@ def _set_group(maps, imgs, whole=()):
         g.nodes[f"lo{k}"].inputs[1].default_value = d0
         g.nodes[f"hi{k}"].inputs[1].default_value = d1
         g.nodes[f"rel{k}"].inputs[1].default_value = d0
-        g.nodes[f"tol{k}"].inputs[1].default_value = 1e6     # (per-texel depth not used: each layer has its range)
+        # (1.79.3) the depth where the light landed, texel by texel, within the gap that separates two layers. Before
+        # only the range of the layer counted (1e6 here): a layer that held many heights close to each other - a table
+        # top, the things on it, a stool beside it - lit every surface of that range along the axis, and the light a
+        # vase threw on the table showed on the seat of the chair under it. The bottom of the sea: its image whole
+        g.nodes[f"tol{k}"].inputs[1].default_value = 1e6 if k in whole else LAYER_GAP
         on.inputs[1].default_value = 1.0
         tex.image = imgs[k]
     g.update_tag()

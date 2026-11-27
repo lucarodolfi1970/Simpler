@@ -652,7 +652,7 @@ namespace Simpler
             var fmt = (string?)(_renderSettings["view"] as JsonObject)?["format"] ?? "";
             var cfgR = _renderSettings["config"] as JsonObject ?? new JsonObject();
             double vpa = _web.ActualHeight > 1 ? _web.ActualWidth / _web.ActualHeight : 16.0 / 9;
-            var dlg = new RenderDialog(_quality, fmt, FormatAspect(fmt), vpa, (int)((double?)cfgR["samples"] ?? 512)) { Owner = this };
+            var dlg = new RenderDialog(_quality, fmt, FormatAspect(fmt), vpa, (int)((double?)cfgR["samples"] ?? 512), _api) { Owner = this };
             if (dlg.ShowDialog() != true) return;
             var save = new Microsoft.Win32.SaveFileDialog
             {

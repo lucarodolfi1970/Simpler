@@ -28,7 +28,8 @@ namespace Simpler
             (L.T("Prova 960×540"), 960, 540),          // a quick check of light and clouds before the big one
         };
 
-        public RenderDialog(string quality, string format = "", double aspect = 0, double viewAspect = 16.0 / 9, int currentSamples = 512)
+        public RenderDialog(string quality, string format = "", double aspect = 0, double viewAspect = 16.0 / 9, int currentSamples = 512,
+                            EngineClient? api = null)
             : base(L.T("Render finale"), 460)
         {
             var sizeList = Sizes;
@@ -98,8 +99,10 @@ namespace Simpler
                 sizeButtons.Add(b);
                 sizes.Children.Add(b);
             }
-            Theme.SetSegment(sizeButtons, 1);
-            (RenderWidth, RenderHeight) = (sizeList[1].w, sizeList[1].h);
+            // (4K selected at the start)
+            int start = Math.Max(0, Array.FindIndex(sizeList, z => Math.Max(z.w, z.h) == 3840));
+            Theme.SetSegment(sizeButtons, start);
+            (RenderWidth, RenderHeight) = (sizeList[start].w, sizeList[start].h);
             sp.Children.Add(sizes);
             void Typed()
             {
@@ -186,15 +189,95 @@ namespace Simpler
             Theme.SetSegment(tButtons, 0);
             sp.Children.Add(tx);
 
+            // (1.79.3) «Express», a button of its own beside Annulla: almost «Alta» in about a third of the time (engine:
+            // render.EXPRESS), with reduced textures; while it is on, the
+            // other settings are off (only Annulla and the render)
+            // (1.79.3) the size stays to choose (Full HD selected when it turns on); quality, samples and textures are Express's
+            // own. On, the reduced 1K textures are made at once, with a small bar: the render then starts with them ready
+            bool express = false;
+            int prepRun = 0;
+            var expressBox = new StackPanel { Margin = new Thickness(0, 0, 0, 12), Visibility = Visibility.Collapsed };
+            var expressNote = Theme.Label(L.T("Express: una combinazione di parametri che velocizza il rendering e salvaguarda la qualità"), 12, Theme.TextSoft);
+            expressNote.TextWrapping = TextWrapping.Wrap;
+            expressBox.Children.Add(expressNote);
+            var prepBar = new System.Windows.Controls.ProgressBar
+            {
+                Height = 4, Minimum = 0, Maximum = 1, Margin = new Thickness(0, 6, 0, 2), Visibility = Visibility.Collapsed,
+                Foreground = new SolidColorBrush(Theme.AiColor), Background = Theme.B(Theme.Inset), BorderThickness = new Thickness(0),
+            };
+            expressBox.Children.Add(prepBar);
+            var prepText = Theme.Label("", 11, Theme.TextFaint);
+            expressBox.Children.Add(prepText);
+            sp.Children.Add(expressBox);
+            async System.Threading.Tasks.Task PrepareTextures(int run)
+            {
+                if (api == null) return;
+                try
+                {
+                    prepBar.Visibility = Visibility.Visible; prepBar.IsIndeterminate = true;
+                    prepText.Text = L.T("Express: ottimizzazione delle texture…");
+                    await api.Post("proxies/prepare", new { px = 1024 });
+                    while (run == prepRun && express && IsVisible)
+                    {
+                        var st = await api.Get("proxies");
+                        bool running = (bool?)st["running"] ?? false;
+                        int done = (int?)st["done"] ?? 0, total = (int?)st["total"] ?? 0;
+                        if (!running) break;
+                        prepBar.IsIndeterminate = total <= 0;
+                        if (total > 0) prepBar.Value = (double)done / total;
+                        prepText.Text = L.F("Express: ottimizzazione delle texture {0} di {1}", done, total);
+                        await System.Threading.Tasks.Task.Delay(300);
+                    }
+                    if (run != prepRun || !express) return;
+                    prepBar.IsIndeterminate = false; prepBar.Value = 1;
+                    prepText.Text = L.T("Express pronto");
+                }
+                catch (Exception ex)
+                {
+                    // (not needed for the render: it makes them itself if they are not there)
+                    AppLog.Write("express textures: " + ex.Message);
+                    prepBar.Visibility = Visibility.Collapsed;
+                    prepText.Text = "";
+                }
+            }
+            var settingsParts = new FrameworkElement[] { q, sRow, tx };
+            var expressB = Theme.Button("Express", Theme.Kind.Ai,
+                L.T("Una combinazione di parametri che velocizza il rendering e salvaguarda la qualità. Clic di nuovo per tornare alle impostazioni"));
+            expressB.Margin = new Thickness(0, 0, 8, 0);
+            expressB.Click += async (_, __) =>
+            {
+                express = !express;
+                prepRun++;
+                foreach (var part in settingsParts) { part.IsEnabled = !express; part.Opacity = express ? 0.4 : 1.0; }
+                expressBox.Visibility = express ? Visibility.Visible : Visibility.Collapsed;
+                expressB.Content = express ? "✓ Express" : "Express";
+                if (!express) return;
+                int k2 = Array.FindIndex(sizeList, z => Math.Max(z.w, z.h) == 1920);        // (Full HD when it turns on)
+                if (k2 >= 0) { RenderWidth = sizeList[k2].w; RenderHeight = sizeList[k2].h; Theme.SetSegment(sizeButtons, k2); Draw(); }
+                await PrepareTextures(prepRun);
+            };
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+            buttons.Children.Add(expressB);
             var cancel = Theme.Button(L.T("Annulla"), Theme.Kind.Ghost);
-            cancel.Click += (_, __) => DialogResult = false;
+            cancel.Click += (_, __) => { prepRun++; DialogResult = false; };
             var ok = Theme.Button(L.T("Scegli il file e renderizza"), Theme.Kind.Primary);
             ok.Margin = new Thickness(8, 0, 0, 0);
             // the boxes are read again here: what was typed half-way (51 while writing 512) never goes to the render
             ok.Click += (_, __) =>
             {
                 bool bad = false;
+                if (express)
+                {
+                    // (the size chosen; the samples are the engine's own - render.EXPRESS)
+                    if (!int.TryParse(wBox.Text.Trim(), out var ew) || ew < 16 || ew > 16384) { wBox.BorderBrush = Theme.B(Theme.Danger); bad = true; }
+                    if (!int.TryParse(hBox.Text.Trim(), out var eh) || eh < 16 || eh > 16384) { hBox.BorderBrush = Theme.B(Theme.Danger); bad = true; }
+                    if (bad) return;
+                    RenderWidth = ew; RenderHeight = eh;
+                    Quality = "express"; Textures = 1024; Samples = 0;
+                    prepRun++;
+                    DialogResult = true;
+                    return;
+                }
                 if (!int.TryParse(wBox.Text.Trim(), out var fw) || fw < 16 || fw > 16384) { wBox.BorderBrush = Theme.B(Theme.Danger); bad = true; }
                 if (!int.TryParse(hBox.Text.Trim(), out var fh) || fh < 16 || fh > 16384) { hBox.BorderBrush = Theme.B(Theme.Danger); bad = true; }
                 if (!int.TryParse(sBox.Text.Trim(), out var fs) || fs < 1 || fs > 65536) { sBox.BorderBrush = Theme.B(Theme.Danger); bad = true; }

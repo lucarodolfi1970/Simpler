@@ -346,6 +346,7 @@ EN = {
     "campione {0} di {1}": "sample {0} of {1}",
     "campione {0} di {1} · mancano {2}": "sample {0} of {1} · {2} left",
     "campione {0} di {1} · al massimo {2}": "sample {0} of {1} · at most {2}",
+    "al massimo {0}": "at most {0}",
     # library
     "Oro giallo 18k": "18k yellow gold", "Oro rosa": "Rose gold", "Oro bianco": "White gold", "Platino": "Platinum",
     "Argento": "Silver", "Cromo": "Chrome", "Acciaio satinato": "Brushed steel", "Diamante": "Diamond",

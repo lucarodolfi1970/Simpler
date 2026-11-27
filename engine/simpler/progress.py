@@ -129,7 +129,7 @@ def _viewport_stats(stats):
             else:
                 pm = re.search(r"(\d+%)", last)
                 sm = _SAMPLE.search(p)
-                detail = pm.group(0) if pm else (tr("campione {0} di {1}", sm.group(1), sm.group(2)) if sm else "")
+                detail = pm.group(0) if pm else (("EXPRESS" if EXPRESS["on"] else tr("campione {0} di {1}", sm.group(1), sm.group(2))) if sm else "")
             break
     err = ""
     low = stats.lower()
@@ -183,6 +183,10 @@ def begin(task, phase=""):
                       samples=0, samplesTotal=0)
 
 
+# (1.79.3) the final render «Express»: no samples in the words of the progress (render.final_render turns it on)
+EXPRESS = {"on": False}
+
+
 def update(phase=None, fraction=None, detail=None, samples=None):
     """samples: (done, total) of the final render, read by the busy screen's chart of the samples over time."""
     with _lock:
@@ -222,7 +226,7 @@ def _render_stats(stats):
     m = _SAMPLE.search(stats)
     if m:
         done, total = int(m.group(1)), max(1, int(m.group(2)))
-        update(tr("Calcolo dell'immagine"), 0.05 + 0.9 * done / total, tr("campione {0} di {1}", done, total), (done, total))
+        update(tr("Calcolo dell'immagine"), 0.05 + 0.9 * done / total, "EXPRESS" if EXPRESS["on"] else tr("campione {0} di {1}", done, total), (done, total))
     elif "Synchroniz" in stats:
         update(tr("Preparazione della scena"), 0.02)
     elif "Loading" in stats or "Updating" in stats:

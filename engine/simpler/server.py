@@ -583,6 +583,8 @@ ROUTES = {
     "POST /api/settings":    (lambda d: render.set_settings(d), True, 300),
     "POST /api/camera":      (lambda d: _camera(d), True, 300),
     "POST /api/render":      (lambda d: render.final_render(d), False, 24 * 3600),
+    # (1.79.3) «Express» of the final render turned on: its reduced textures made at once (GET proxies: how far)
+    "POST /api/proxies/prepare": (lambda d: (proxies.ensure_async(sizes=(max(256, min(8192, int(d.get("px", 1024)))),)), proxies.status())[1], False, 60),
 }
 
 

@@ -234,7 +234,11 @@ def _follow(ray_cast, origin, direction, first_limit, reach, owner_of, glass, ta
     nothing (it missed the glass, or was lost), 1: landed. reflection: (point, direction, share) of the light the
     outside of the glass sends back at the first crossing, or None."""
     pos = origin; d = direction
-    weight = 1.0
+    # (1.79.3) the light that crosses another glass after its own takes that glass's colour and index too (yellow light
+    # through a red bottle comes out red-orange, not yellow; yellow through blue: green). One colour per glass, as for
+    # the glass the grid belongs to
+    weight = np.ones(3)
+    tinted = set()
     events = 0
     refl = None
     limit = first_limit
@@ -273,15 +277,24 @@ def _follow(ray_cast, origin, direction, first_limit, reach, owner_of, glass, ta
         if n.dot(d) > 0.0:
             n = -n
         cosi = min(1.0, -d.dot(n))
-        if mirror or ior is None:
+        cur_ior = ior
+        if k != target and not mirror:
+            opt = glass.get(("opt", k))
+            if opt is not None:
+                cur_ior = opt[0]
+                if k not in tinted:
+                    tinted.add(k)
+                    weight = weight * opt[1]
+        if mirror or cur_ior is None:
             if not mirror:
-                return 0, None, None, 0.0, -1, 0.0, events, refl     # (a glass on the way of the light of a metal)
+                return 0, None, None, 0.0, -1, 0.0, events, refl     # (a glass of unknown optics on the way of a metal's light)
+            # ((1.79.3) the light of a metal that meets a glass goes through it, coloured: above)
             d = (d + n * (2.0 * cosi)).normalized()
             pos = loc + ng * (eps if ng.dot(d) > 0.0 else -eps)
             events += 1
             limit = reach
             continue
-        eta = (1.0 / ior) if entering else ior
+        eta = (1.0 / cur_ior) if entering else cur_ior
         s2 = eta * eta * (1.0 - cosi * cosi)
         if s2 >= 1.0:                           # total reflection inside
             d = (d + n * (2.0 * cosi)).normalized()
@@ -412,6 +425,10 @@ def trace(glasses, lights, final=False, progress=None):
                 glass[("metal", k)] = True
     if not glass:
         return None
+    for k in [k for k in glass if not isinstance(k, tuple)]:
+        if not glass.get(("metal", k), False):
+            b_, t_, _r = _optics(owners[k])
+            glass[("opt", k)] = (float(b_[0][0] or 1.5), np.array(t_, np.float64))
     off_list = [int(o) for o in offsets]
     import bisect
 
@@ -490,27 +507,36 @@ def trace(glasses, lights, final=False, progress=None):
                 for i in range(nvt):
                     if progress is not None and i % step == 0:
                         progress(tr("Caustiche del vetro: raggi"), f"{i * 100 // nvt}%", i / nvt)
+                    through = 1.0
                     if sun:
                         o = Vector(starts[i]); d = d0
                         # in the shade of something (a wall, a roof)? Towards the sun from before the glass
                         sh, _n, six, _dist = ray_cast(o, -d0, 200.0)
+                        if sh is not None and glass.get(owner_of(six), False) is not False:
+                            # (1.79.3) another glass (or metal) piece first, towards the sun: its own grid follows that
+                            # light, through this glass too - here it was counted a second time, as plain sunlight (a
+                            # yellow patch behind a red bottle, no green where yellow and blue glass overlap)
+                            continue
                         if sh is not None and glass.get(owner_of(six), False) is False:
                             f = rc._glass_pass(six, sh, offsets)
                             if f is None or f.max() < 1e-3:
                                 continue
+                            # (1.79.3) the light that a window lets through: its share and colour (it went on at full
+                            # strength - brighter than the sun on the floor beside it)
+                            through = np.asarray(f, np.float64)
                     else:
                         o = L; d = Vector(dirs[i])
                     rays += 1
                     kind, loc, nrm, dist_, ix, w, e, refl = _follow(ray_cast, o, d, first, reach, owner_of, glass, k, ior)
                     if kind == 1:
                         ok[i] = True; hit[i] = loc; hn[i] = nrm; hd[i] = dist_; hidx[i] = ix; ev[i] = e
-                        wt[i] = (mcol ** e) if is_metal else w          # (a metal: its colour at every reflection)
+                        wt[i] = ((mcol ** e) if is_metal else w) * through      # (a metal: its colour at every reflection)
                     if refl is not None and bi == 0 and not is_metal and reflect_on:
                         rl, rn, rix, rdist = ray_cast(refl[0], refl[1], reach)
                         if rl is not None and glass.get(owner_of(rix), False) is False:
                             if rn.dot(refl[1]) > 0.0:
                                 rn = -rn
-                            rok[i] = True; rhit[i] = rl; rhn[i] = rn; rhd[i] = rdist; rhidx[i] = rix; rwt[i] = refl[2]
+                            rok[i] = True; rhit[i] = rl; rhn[i] = rn; rhd[i] = rdist; rhidx[i] = rix; rwt[i] = np.asarray(refl[2]) * through
                 power = (cell * irr_t)[:, None] * (col * np.array(bw))[None, :]
                 # (a metal that is not a mirror: its light spreads with the distance, as its roughness)
                 bk = blur_k + (0.7 * rough * rough if is_metal else 0.0)
@@ -524,6 +550,6 @@ def trace(glasses, lights, final=False, progress=None):
         return None
     out = {"P": np.concatenate(P), "N": np.concatenate(N), "F": np.concatenate(F), "B": np.concatenate(B),
            "O": np.concatenate(O)}
-    log("SIMPLER_GLASSCAUSTICS", f"{time.time() - t0:.2f}s glasses={len(glass)} lights={len(lights)} rays={rays} "
+    log("SIMPLER_GLASSCAUSTICS", f"{time.time() - t0:.2f}s glasses={len([g for g in glass if not isinstance(g, tuple)])} lights={len(lights)} rays={rays} "
         f"triangles of light={len(out['P'])}", "final" if final else "view")
     return out, rays, owners, offsets

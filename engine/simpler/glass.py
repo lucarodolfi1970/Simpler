@@ -314,9 +314,22 @@ def light_filter(mat):
     res = None
     if out is not None and out.inputs["Surface"].is_linked:
         src = out.inputs["Surface"].links[0].from_node
-        if src.type == "GROUP" and src.node_tree is not None and src.node_tree.name == GROUP:
+        # (1.79.3) the wrappers of Simpler around the shader: the glass shadow, and the light of the caustics added to a
+        # surface that received some (refcaustics) - a window pane lit by the sink at one pass was a wall at the next
+        from .refcaustics import GROUP as RC_GROUP
+        for _ in range(3):
+            if src is None or src.type != "GROUP" or src.node_tree is None or src.node_tree.name not in (GROUP, RC_GROUP):
+                break
             src = src.inputs[0].links[0].from_node if src.inputs[0].is_linked else None
         info = _transmission(mat, src) if src is not None else None
+        # (1.79.3) a pane made see-through with Alpha (a window of a model of the library: Alpha 0.4, no transmission)
+        # lets the sun through in Cycles: here it stopped it - the caustics of a sink and of the glasses behind the
+        # window were there or not depending on whether that pane was among the pieces looked at
+        clear = _alpha_pass(src) if src is not None else 0.0
+        if info is None and clear > 0.05:
+            res = (clear, (1.0, 1.0, 1.0), None)
+        elif info is not None and clear > 0.0:
+            info = (info[0] * (1.0 - clear) + clear, info[1])
         if info is not None:
             w, tint = info
             col, pic = (1.0, 1.0, 1.0), None
@@ -332,6 +345,29 @@ def light_filter(mat):
             res = (float(w), col, pic)
     _FILTERS[key] = res
     return res
+
+
+def _alpha_pass(n, depth=0):
+    """(1.79.3) The share of light that goes straight through a surface made see-through without glass: the Alpha of
+    a Principled BSDF, a Transparent BSDF mixed in (a plain value; an Alpha from a picture - leaves - is not counted)."""
+    if n is None or depth > 4:
+        return 0.0
+    if n.type == "BSDF_PRINCIPLED":
+        a = n.inputs.get("Alpha")
+        if a is None or a.is_linked:
+            return 0.0
+        return max(0.0, min(1.0, 1.0 - float(a.default_value)))
+    if n.type == "BSDF_TRANSPARENT":
+        return 1.0
+    if n.type == "MIX_SHADER":
+        fac = n.inputs[0]
+        if fac.is_linked:
+            return 0.0
+        f = max(0.0, min(1.0, float(fac.default_value)))
+        a = _alpha_pass(n.inputs[1].links[0].from_node, depth + 1) if n.inputs[1].is_linked else 0.0
+        b = _alpha_pass(n.inputs[2].links[0].from_node, depth + 1) if n.inputs[2].is_linked else 0.0
+        return (1.0 - f) * a + f * b
+    return 0.0
 
 
 def _image_upstream(n, depth=0):

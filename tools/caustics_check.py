@@ -5,6 +5,12 @@ here. Each case failed once on Luca's kitchen (archinteriors48_7, 27-28/11):
 - WINDOW: a caster behind a pane made see-through with Alpha gets the sun, also after the pane's material has been
   wrapped by the reflected caustics (it was taken for a wall: no caustics at all behind the window);
 - ROW: a glass in the shadow of another glass is not lit a second time as if the first were not there.
+- KEEP: the light made at each quality (view, final render, Express) is kept: going back to it without changes to the
+  scene (the view after a final render, a second final render, the camera moved) takes it again, no rays traced; a
+  glass moved traces again (a final render traced 32 s of rays every time, and the view 7 s more after it);
+- EXPRESS: the final render «Express» traces the light of the glasses with fewer rays than the final render (more
+  than the view), as its own quality (not the final render's light);
+- PROGRESS: the busy screen of the final render says «Caustiche del vetro» while that light is made (it said nothing).
 Run inside Blender: blender -b --factory-startup --python tools/caustics_check.py   Prints CAUSTICS_OK or
 CAUSTICS_FAIL <why>."""
 import math
@@ -195,7 +201,129 @@ def case_row():
         bad.append(f"row: a vase in the shadow of another one is lit again by the sun ({both} rays for the two, {alone} for one)")
     return alone, both
 
+def case_keep():
+    sc, sun, white = new_scene(sun_tilt=35.0)
+    v = vessel("Vase", (0, 0, 0.125), mat("glass", (0.2, 0.9, 0.3), glass=True))
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    sc.collection.objects.link(cam)
+    cam.location = (1.5, -1.5, 1.0)
+    sc.camera = cam
+    traced = []
+    orig = gc.trace
+
+    def counting(*a, **k):
+        traced.append(a[2] if len(a) > 2 else k.get("final", False))
+        return orig(*a, **k)
+    gc.trace = counting
+    log = []
+    try:
+        def ens(q, what):
+            n = len(traced)
+            bpy.context.view_layer.update()
+            render.STATE.epoch = object()
+            rc.ensure(final=q)
+            log.append((what, len(traced) - n))
+            return len(traced) - n
+        if ens(False, "view") != 1:
+            bad.append("keep: the view did not trace its light")
+        if ens(True, "final") != 1:
+            bad.append("keep: the final render did not trace its light")
+        if ens(False, "view after the final render") != 0:
+            bad.append("keep: after the final render the view traced its light again (scene unchanged)")
+        else:
+            g = rc._group()
+            used = [g.nodes[f"img{k}"].image for k in range(rc.SLOTS) if g.nodes[f"img{k}"].image is not None]
+            if not used:
+                bad.append("keep: the view's light taken again has no images")
+            elif any(not os.path.isfile(bpy.path.abspath(im.filepath)) for im in used):
+                bad.append("keep: an image of the light taken again has no file")
+        cam.location = (-2.0, -1.0, 1.4)
+        cam.rotation_euler = (1.1, 0, -0.8)
+        if ens(True, "final after the camera moved") != 0:
+            bad.append("keep: with only the camera moved the final render traced its light again")
+        v.location.x += 0.1
+        if ens(True, "final after the vase moved") != 1:
+            bad.append("keep: with the vase moved the final render did not trace its light again")
+        if ens(False, "view after the vase moved") != 1:
+            bad.append("keep: with the vase moved the view took its old light again")
+    finally:
+        gc.trace = orig
+    return log
+
+
+def case_express():
+    sc, sun, white = new_scene(sun_tilt=35.0)
+    for i in range(3):
+        vessel(f"Vase {i}", (0.3 * i, 0, 0.125), mat(f"glass {i}", (0.9, 0.6, 0.2), glass=True))
+    bpy.context.view_layer.update()
+    g = list(gc.casters()); s = list(rc._suns())
+    rays = {}
+    for q, name in ((False, "view"), ("express", "express"), (True, "final")):
+        r = gc.trace(g, s, q)
+        rays[name] = 0 if r is None else int(r[1])
+    if not (rays["view"] < rays["express"] < rays["final"]):
+        bad.append(f"express: its rays are not between the view's and the final render's ({rays})")
+    # its own quality: after the final render's light, Express traces its own
+    traced = []
+    orig = gc.trace
+    gc.trace = lambda *a, **k: (traced.append(a[2] if len(a) > 2 else k.get("final")), orig(*a, **k))[1]
+    try:
+        render.STATE.epoch = object(); rc.ensure(final=True)
+        n = len(traced)
+        render.STATE.epoch = object(); rc.ensure(final="express")
+        if len(traced) == n:
+            bad.append("express: it took the final render's light instead of its own")
+    finally:
+        gc.trace = orig
+    src = open(render.__file__, encoding="utf-8").read()
+    if 'safe_ensure("express" if data.get("quality") == "express" else True)' not in src:
+        bad.append("express: the final render «Express» does not ask for the Express light")
+    return rays
+
+
+def case_progress():
+    from simpler import progress
+    sc, sun, white = new_scene(sun_tilt=35.0)
+    vessel("Vase", (0, 0, 0.125), mat("glass", (0.9, 0.9, 0.9), glass=True))
+    bpy.context.view_layer.update()
+    seen = []
+    orig = getattr(progress, "render_phase", None)
+    if orig is None:
+        bad.append("progress: the final render has no phase of its own for the light of the glasses")
+        return seen
+
+    def rec(*a, **k):
+        orig(*a, **k)
+        sn = progress.snapshot()
+        seen.append((sn.get("phase"), sn.get("fraction")))
+    progress.render_phase = rec
+    progress.begin("render", "start")
+    try:
+        render.STATE.epoch = object()
+        rc.ensure(final=True)
+    finally:
+        progress.render_phase = orig
+        progress.end()
+    names = {p for p, _f in seen}
+    if not any(p and p.startswith(("Caustiche del vetro", "Glass caustics")) for p in names):
+        bad.append(f"progress: the busy screen of the final render did not say «Caustiche del vetro» ({sorted(map(str, names))[:4]})")
+    if not any(f is not None and 0 < f < 1 for _p, f in seen):
+        bad.append("progress: no progress of the rays shown")
+    # outside a final render nothing (the view has its own)
+    progress.render_phase("x")
+    if progress.snapshot().get("active"):
+        bad.append("progress: a phase turned the busy screen on outside a final render")
+    src = open(render.__file__, encoding="utf-8").read()
+    fr = src[src.index("def final_render("):src.index("def final_texture_px(")]
+    if fr.find('begin("render"') < 0 or fr.find('begin("render"') > fr.find("_final_render(path"):
+        bad.append("progress: the busy screen of the final render starts after the light of the glasses")
+    return sorted(map(str, names))
+
+
 try:
+    print("CAUSTICS keep", case_keep(), flush=True)
+    print("CAUSTICS express", case_express(), flush=True)
+    print("CAUSTICS progress", case_progress(), flush=True)
     print("CAUSTICS table", case_table(), flush=True)
     print("CAUSTICS window", case_window(), flush=True)
     print("CAUSTICS row", case_row(), flush=True)

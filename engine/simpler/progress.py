@@ -199,6 +199,15 @@ def update(phase=None, fraction=None, detail=None, samples=None):
             _state["detail"] = detail
 
 
+def render_phase(phase, detail="", fraction=None):
+    """(1.79.3) A step of Simpler's own in the final render before Cycles starts (the light of the glasses): its busy
+    screen shows it, with its own bar. Nothing outside a final render."""
+    with _lock:
+        if not (_state["active"] and _state["task"] == "render"):
+            return
+        _state.update(phase=phase, detail=detail or "", fraction=None if fraction is None else max(0.0, min(1.0, float(fraction))))
+
+
 def end():
     with _lock:
         _state.update(active=False, phase="", fraction=None, detail="", samples=0, samplesTotal=0)

@@ -2551,7 +2551,7 @@
  },
  "1.79.3": {
   "icon": "new",
-  "it": "Render finale «Express» e immagine finale più facile da trovare; caustiche del vetro più corrette; icone più chiare per spostare e per il pivot.",
-  "en": "«Express» final render and the final image easier to find; more correct glass caustics; clearer icons for moving and for the pivot."
+  "it": "Render finale «Express» più veloce e immagine finale più facile da trovare; caustiche del vetro più corrette e più rapide; icone più chiare per spostare e per il pivot.",
+  "en": "Faster «Express» final render and the final image easier to find; more correct and quicker glass caustics; clearer icons for moving and for the pivot."
  }
 }

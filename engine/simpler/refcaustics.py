@@ -43,8 +43,15 @@ def _progress(phase, detail="", fraction=None):
     try:
         from . import progress
         progress.viewport_phase(phase, detail, fraction)
+        # (1.79.3) in the final render too: its busy screen said nothing for the 30 s of the light of the glasses
+        progress.render_phase(phase, detail, fraction)
     except Exception:
         pass
+
+
+def level(final):
+    """The quality of the light: "view", "final" (the final render) or "express" (the final render «Express»)."""
+    return "express" if final == "express" else ("final" if final else "view")
 
 GROUP = "Simpler Reflected Caustics"
 GROUP_VERSION = 2       # 2 (18/11): each facing weighted by the surface's own normal (before: all or nothing)
@@ -65,6 +72,8 @@ SPLIT_ROUNDS = 3             # (each round halves it), within SPLIT_VERTS_* new 
 SPLIT_VERTS_FINAL = 400_000
 SPLIT_VERTS_VIEW = 40_000
 MAX_SAMPLES = 12_000_000  # all the images of a final render (the view: a third)
+EXPRESS_PX = 1280         # (1.79.3) the final render «Express»: between the view and the final render
+EXPRESS_SAMPLES = 4_000_000
 AXES = [(0, 1.0), (0, -1.0), (1, 1.0), (1, -1.0), (2, 1.0), (2, -1.0)]
 GLASS_LAYERS = 4          # (1.75.0) glass crossed by the sun on its way to the water (both faces of a pane count)
 LAYERS = 4                # depth layers per facing: a wall, the columns in front of it, a step... each its own image
@@ -72,6 +81,10 @@ SLOTS = 6 * LAYERS
 LAYER_GAP = 0.15          # metres along the facing between two layers
 LAST = {"state": "off", "seconds": 0.0, "rays": 0, "receivers": 0, "when": 0.0}
 _CACHE = {"key": None, "epoch": None, "receivers": set(), "dir": None, "kind": None}
+# (1.79.3) the light last made at each quality (view, final, express), with its images kept: going back to a quality
+# whose scene did not change (the view after a final render, a second final render, the camera moved - the light on
+# the surfaces does not depend on it) takes them again instead of tracing the rays anew (32 s for a final render)
+_STORE = {}
 
 
 def enabled():
@@ -761,13 +774,13 @@ def _splat(t, final, min_texel=None):
         blur = Bl[sel]
         u0, u1 = pu.min() - 0.05, pu.max() + 0.05
         v0, v1 = pv.min() - 0.05, pv.max() + 0.05
-        px = MAX_PX if final else VIEW_PX
+        px = {"final": MAX_PX, "express": EXPRESS_PX}.get(level(final), VIEW_PX)
         texel = max(MIN_TEXEL if min_texel is None else min_texel, (u1 - u0) / px, (v1 - v0) / px)
         tarea = 0.5 * np.abs((pu[:, 1] - pu[:, 0]) * (pv[:, 2] - pv[:, 0]) - (pu[:, 2] - pu[:, 0]) * (pv[:, 1] - pv[:, 0]))
         cover = tarea
         need = float(np.sum(np.clip(cover / (texel * texel) * 0.75, 1.0, 4096.0)))
         prep[slot] = (k, sel, tp, pu, pv, blur, u0, u1, v0, v1, texel, cover, need)
-    budget = MAX_SAMPLES if final else MAX_SAMPLES // 3
+    budget = {"final": MAX_SAMPLES, "express": EXPRESS_SAMPLES}.get(level(final), MAX_SAMPLES // 3)
     total = sum(x[-1] for x in prep.values())
     grow = math.sqrt(total / budget) if total > budget else 1.0
     for slot, (k, sel, tp, pu, pv, blur, u0, u1, v0, v1, texel, cover, _need) in prep.items():
@@ -958,19 +971,27 @@ def _dir():
     return d
 
 
-def _write_images(maps):
-    """EXR files (half float) + their images in Blender; returns {axis: image}."""
+def _img_name(lv, k):
+    return f"Simpler RefCaustics {k}" if lv == "view" else f"Simpler RefCaustics {lv} {k}"
+
+
+def _write_images(maps, lv="view"):
+    """EXR files (half float) + their images in Blender; returns {axis: image}. Each quality its own (_STORE)."""
     stamp = int(time.time() * 1000)
     folder = _dir()
     for f in os.listdir(folder):
+        if not f.startswith(f"{lv}_"):
+            continue
         try:
             os.remove(os.path.join(folder, f))
         except OSError:
             pass
+    for im in [im for im in bpy.data.images if im.get(IMG_TAG) == lv]:
+        bpy.data.images.remove(im)              # (the images of this quality made before: maybe other slots)
     imgs = {}
     for k, (arr, *_rest) in maps.items():
         H, W, _ = arr.shape
-        name = f"Simpler RefCaustics {k}"
+        name = _img_name(lv, k)
         im = bpy.data.images.get(name)
         if im is not None:
             bpy.data.images.remove(im)
@@ -981,7 +1002,7 @@ def _write_images(maps):
         im.colorspace_settings.is_data = True
         px = np.asarray(arr, np.float32)
         im.pixels.foreach_set(px.ravel())
-        path = os.path.join(folder, f"axis{k}_{stamp}.exr")
+        path = os.path.join(folder, f"{lv}_axis{k}_{stamp}.exr")
         im.filepath_raw = path
         im.file_format = "OPEN_EXR"
         if hasattr(im, "use_half_precision"):
@@ -991,7 +1012,7 @@ def _write_images(maps):
         im.filepath = path
         im.colorspace_settings.is_data = True
         im.alpha_mode = "CHANNEL_PACKED"
-        im[IMG_TAG] = 1
+        im[IMG_TAG] = lv
         im.reload()
         imgs[k] = im
     return imgs
@@ -1188,6 +1209,7 @@ def remove_all():
     if d:
         shutil.rmtree(d, ignore_errors=True)
     _CACHE.update(key=None, epoch=None, receivers=set(), dir=None)
+    _STORE.clear()
     if n:
         _rain_again()
     try:
@@ -1274,9 +1296,12 @@ def ensure(final=False):
         LAST.update(state="nothing", seconds=0.0, rays=0, receivers=0)
         _CACHE["epoch"] = STATE.epoch
         return
-    key = (_fingerprint(waters, suns, final), _fingerprint([], g_lights, final) if glasses else 0,
+    lv = level(final)
+    key = (lv, _fingerprint(waters, suns, final), _fingerprint([], g_lights, final) if glasses else 0,
            glasscaustics.fingerprint(glasses, g_lights))
-    if key != _CACHE["key"]:
+    if key != _CACHE["key"] and _reuse(lv, key):
+        pass
+    elif key != _CACHE["key"]:
         t0 = time.time()
         nl = max(1, len(suns))
         traced, rays, owners = None, 0, []
@@ -1328,14 +1353,15 @@ def ensure(final=False):
         from . import ocean
         sun0 = next((e for e in suns if e.type == "LIGHT" and e.data.type == "SUN"), None)
         sea_rect = None      # (1.75.12) the sun passes the sea evenly: the image of the bottom only adds its lines
-        ocean.set_caustic_area(sea_rect, tuple((sun0.matrix_world.to_quaternion() @ Vector((0.0, 0.0, 1.0))).normalized())
-                               if sun0 is not None else (0.0, 0.0, 1.0), seacaustics.STATE.get("feather", 0.5))
+        area = (sea_rect, tuple((sun0.matrix_world.to_quaternion() @ Vector((0.0, 0.0, 1.0))).normalized())
+                if sun0 is not None else (0.0, 0.0, 1.0), seacaustics.STATE.get("feather", 0.5))
+        ocean.set_caustic_area(*area)
         t2 = time.time()
         receivers = set()
         if traced is None:
             maps = {}
         else:
-            _progress(tr("Luce riflessa dall'acqua: immagini"))
+            _progress(tr("Caustiche del vetro: immagini") if only_glass else tr("Luce riflessa dall'acqua: immagini"))
             # (only glass in the images: texels as fine as its caustics; with the water, the texels of the water)
             maps = _splat(traced, final, glasscaustics.TEXEL if only_glass and sea_bottom is None else None)
             receivers = {owners[i].name for i in np.unique(traced["O"])}
@@ -1343,10 +1369,15 @@ def ensure(final=False):
             # the bottom's image in the last layer facing up (the reflected light rarely lands facing up)
             maps[4 * LAYERS + LAYERS - 1] = sea_bottom[0]
             receivers |= sea_bottom[1]
-        imgs = _write_images(maps)
-        _set_group(maps, imgs, {4 * LAYERS + LAYERS - 1} if sea_bottom is not None else ())
+        imgs = _write_images(maps, lv)
+        whole = {4 * LAYERS + LAYERS - 1} if sea_bottom is not None else set()
+        _set_group(maps, imgs, whole)
         t3 = time.time()
         _CACHE.update(key=key, receivers=receivers)
+        # (only the frame of each image: its pixels are in its file)
+        _STORE[lv] = dict(key=key, receivers=set(receivers), whole=set(whole), area=area, rays=int(rays),
+                          maps={k: (np.zeros((m[0].shape[0], m[0].shape[1], 0), np.float32),) + tuple(m[1:]) for k, m in maps.items()},
+                          images={k: im.name for k, im in imgs.items()})
         LAST.update(state="on", seconds=round(t3 - t0, 2), rays=int(rays), receivers=len(receivers), when=time.time())
         log("SIMPLER_REFCAUSTICS", f"{t3 - t0:.2f}s", f"(mesh+bvh {t1 - t0:.2f}s, rays {t2 - t1:.2f}s, images {t3 - t2:.2f}s)",
             f"rays={rays}", f"receivers={len(receivers)}", "final" if final else "view",
@@ -1364,6 +1395,32 @@ def ensure(final=False):
                 print(f"SIMPLER_REFCAUSTICS skip {sl.material and sl.material.name}: {exc}", flush=True)
     if wrapped:
         _rain_again()
+
+
+def _reuse(lv, key):
+    """The light of this quality made before for this same scene (_STORE): put back, no rays traced. False if there
+    is none or one of its images is gone."""
+    st = _STORE.get(lv)
+    if not st or st["key"] != key:
+        return False
+    imgs = {}
+    for k, name in st["images"].items():
+        im = bpy.data.images.get(name)
+        if im is None or im.get(IMG_TAG) != lv or not os.path.isfile(bpy.path.abspath(im.filepath)):
+            _STORE.pop(lv, None)
+            return False
+        imgs[k] = im
+    t0 = time.time()
+    _set_group(st["maps"], imgs, st["whole"])
+    try:
+        from . import ocean
+        ocean.set_caustic_area(*st["area"])
+    except Exception:
+        pass
+    _CACHE.update(key=key, receivers=set(st["receivers"]))
+    LAST.update(state="on", seconds=round(time.time() - t0, 2), rays=st["rays"], receivers=len(st["receivers"]), when=time.time())
+    log("SIMPLER_REFCAUSTICS", f"{lv}: the light made before for this same scene, taken again ({time.time() - t0:.2f}s)")
+    return True
 
 
 def _rain_again():

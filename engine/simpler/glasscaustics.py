@@ -41,6 +41,13 @@ RAYS_VIEW = 60_000         # rays per light, shared by the pieces (each at least
 RAYS_FINAL = 320_000
 RAYS_MIN_VIEW = 8_000
 RAYS_MIN_FINAL = 40_000
+# (1.79.3) the final render «Express» (refcaustics.level "express"): the light of the glasses traced with fewer rays and
+# the nearby objects of the view (3 M triangles) - on a kitchen with a sink and three glasses 9.5 s instead of 29 (the
+# view: 8 s). With fewer rays the wide light (a sink on the wall) showed waves where its triangles fold: each
+# triangle of light is blurred by EXPRESS_SOFT x its own size there (wide light softer, focused light as sharp)
+RAYS_EXPRESS = 80_000
+RAYS_MIN_EXPRESS = 12_000
+EXPRESS_SOFT = 0.6
 AIM_CELLS = 128            # the rays are aimed: a first look on this many cells along the longer side finds where the piece is
 MAX_EVENTS = 40            # crossings and inner reflections followed per ray (a diamond keeps the light in for long)
 REACH_K = 4.0              # the light is followed up to this many times the size of the piece (at least REACH_MIN)
@@ -338,7 +345,7 @@ def _accumulate(acc, plane, tri, V, power, blur_k, spacing, offsets, reach, size
         P.append(T)
         N.append(hn[a[same]])
         F.append(power[same] * wsum[same])
-        B.append(np.maximum(far[same] * blur_k, 0.75 * np.sqrt(ar / 4096.0)))
+        B.append(np.maximum(np.maximum(far[same] * blur_k, 0.75 * np.sqrt(ar / 4096.0)), STATE.get("soft", 0.0) * np.sqrt(ar)))
         O.append(own[a[same]])
     # the rays that went different ways: a third of the light of the cell at each landing point, as a soft patch
     rest = ~same
@@ -409,8 +416,12 @@ def trace(glasses, lights, final=False, progress=None):
     if not glasses or not lights:
         return None
     t0 = time.time()
+    lv = rc.level(final)
+    STATE["soft"] = EXPRESS_SOFT if lv == "express" else 0.0
     lo, hi = rc._bounds(glasses)
-    bvh, owners, offsets = rc._blockers_box(lo, hi, 10_000_000 if final else 3_000_000)
+    if progress is not None:
+        progress(tr("Caustiche del vetro: oggetti vicini"))
+    bvh, owners, offsets = rc._blockers_box(lo, hi, 10_000_000 if lv == "final" else 3_000_000)
     if bvh is None:
         return None
     meta = list(rc.META)
@@ -440,7 +451,8 @@ def trace(glasses, lights, final=False, progress=None):
     acc = ([], [], [], [], [])
     rays = 0
     pieces = [kv for kv in glass.items() if not isinstance(kv[0], tuple)]
-    budget = max(RAYS_MIN_FINAL if final else RAYS_MIN_VIEW, (RAYS_FINAL if final else RAYS_VIEW) // max(1, len(pieces)))
+    lo_n, all_n = {"final": (RAYS_MIN_FINAL, RAYS_FINAL), "express": (RAYS_MIN_EXPRESS, RAYS_EXPRESS)}.get(lv, (RAYS_MIN_VIEW, RAYS_VIEW))
+    budget = max(lo_n, all_n // max(1, len(pieces)))
     for gi, (k, _d) in enumerate(pieces):
         ob = owners[k]
         bands, tint, rough = _optics(ob)
@@ -551,5 +563,5 @@ def trace(glasses, lights, final=False, progress=None):
     out = {"P": np.concatenate(P), "N": np.concatenate(N), "F": np.concatenate(F), "B": np.concatenate(B),
            "O": np.concatenate(O)}
     log("SIMPLER_GLASSCAUSTICS", f"{time.time() - t0:.2f}s glasses={len([g for g in glass if not isinstance(g, tuple)])} lights={len(lights)} rays={rays} "
-        f"triangles of light={len(out['P'])}", "final" if final else "view")
+        f"triangles of light={len(out['P'])}", lv)
     return out, rays, owners, offsets

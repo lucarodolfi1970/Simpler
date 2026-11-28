@@ -1585,9 +1585,12 @@ def final_render(data):
     camview.FRAME["aspect"] = width / max(1, height)      # (what follows the camera: for the frame of this image)
     from . import progress as _progress
     _progress.EXPRESS["on"] = quality == "express"
+    # (1.79.3) the busy screen of the final render from the start: the light of the glasses comes before Cycles
+    _progress.begin("render", tr("Preparazione della scena"))
     try:
         return _final_render(path, width, height, data)
     finally:
+        _progress.end()
         _progress.EXPRESS["on"] = False
         camview.FRAME["aspect"] = None
         STATE.config.clear()
@@ -1673,7 +1676,7 @@ def _final_render(path, width, height, data):
     volumetric.ensure()
     refresh_caustics()
     from . import refcaustics
-    refcaustics.safe_ensure(True)
+    refcaustics.safe_ensure("express" if data.get("quality") == "express" else True)
     from . import rain
     rain.ensure()
     c = STATE.config

@@ -1,7 +1,7 @@
 SIMPLER 1.79.3  —  in preparation
 ===================================
 
-«Express» final render and the final image easier to find; more correct glass caustics; clearer icons for moving and for the pivot.
+Faster «Express» final render and the final image easier to find; more correct and quicker glass caustics; clearer icons for moving and for the pivot.
 
 - New: in the final render window the orange «Express» button: a combination of settings that speeds up rendering and preserves quality. On, the Full HD size is picked (it can be changed), the other settings go off and the textures are optimized at once; another click turns it off.
 - Fixed: sharp caustics (the light of glass bottles and tumblers, the reflection of a sink on the wall) disappeared or came back when changing any object. A window pane made see-through with Alpha now lets the sun through for the caustics too, as in path tracing, and the light takes the share and colour of the glass it crosses.
@@ -10,3 +10,6 @@ SIMPLER 1.79.3  —  in preparation
 - Changed: the «Move and rotate» icon in the top bar is now the one of the gizmo: three arrows from a corner and a rotation arc, which is what is then seen in the view.
 - Changed: the pivot placed by hand (the violet gizmo) is clearer: its icon is now a crosshair, with no arrows (with the three arrows it looked like the command to move the object), and under the violet gizmo in the view it is written that it moves only the pivot, the point it turns around, and not the model.
 - Fixed: after the final render the image seemed not saved or could not be found. The render window now says where it is saved, with the «Show in folder» button that opens the folder with the file selected (before, the first button was «Save…», which made users think the render was not saved yet: now it is «Save a copy…»). The first render is proposed in the Pictures folder, no longer in the last folder used for something else (an example scene, a texture, a model).
+- Faster: the final render no longer remakes the sharp glass caustics every time (the light of bottles, glasses and sinks, computed by the processor before the graphics card starts: about 30 seconds in a kitchen with four objects). If the scene has not changed, even if the camera moved, it takes the ones already made; and after the render the real-time view no longer computes them again.
+- Faster: «Express» computes the glass caustics with a recipe of its own, about 10 seconds instead of 30, with no visible difference in Full HD.
+- Changed: during the final render the bar says «Glass caustics» with its progress: before, those seconds looked like a freeze.

@@ -1,6 +1,6 @@
 """(1.78.4, Luca: «ho eliminato la cartella con i modelli dentro: è sparita ma i modelli ci sono tutti») Deleting a
 folder of models: with «items» the models inside it and in its subfolders go too (and its subfolders), the others
-stay; without, as before, the contents go up to the folder above.
+stay; without, the models inside it and in its subfolders go up to the folder above, and its subfolders go (1.78.5).
 Run inside Blender: blender -b --factory-startup --python tools/folderdelete_check.py   Prints FOLDERDEL_OK or FOLDERDEL_FAIL <why>."""
 import json
 import os
@@ -53,8 +53,12 @@ try:
     models.folder_op({"action": "delete", "path": "Simpler/Characters/Victorian era"})
     if not (has("m_a") and folder_of("m_a") == "Simpler/Characters"):
         bad.append("without items: the model did not go up")
-    if not (has("m_b") and folder_of("m_b") == "Simpler/Characters/Kids"):
-        bad.append("without items: the subfolder's model did not go up with its subfolder")
+    # (1.78.5, Luca: «se elimino un folder padre i figli devono essere eliminati») the subfolders go with it: what they
+    # hold goes to the folder above the deleted one (before 1.78.5 the subfolder went up whole, and this check said so)
+    if not (has("m_b") and folder_of("m_b") == "Simpler/Characters"):
+        bad.append("without items: the subfolder's model did not go to the folder above")
+    if any(f.startswith("Simpler/Characters/Victorian era") or f == "Simpler/Characters/Kids" for f in folders()):
+        bad.append("without items: the deleted folder or its subfolder still listed: " + str(folders()))
     print("FOLDERDEL_FAIL " + "; ".join(bad) if bad else "FOLDERDEL_OK")
 except Exception as e:                                  # noqa: BLE001
     print(f"FOLDERDEL_FAIL {e!r}")

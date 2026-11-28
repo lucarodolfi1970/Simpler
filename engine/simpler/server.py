@@ -1238,6 +1238,23 @@ def _same_matrices(d):
         return False
 
 
+def _caustics_scene(job, changes_image):
+    """(1.79.3) The light of the glasses kept per quality (refcaustics._STORE) is taken again only from the same scene:
+    every command that changes the picture or the project counts, as opening and a new scene - all but moving the
+    view (navigation) and the settings of the view itself."""
+    d = job.data or {}
+    if job.key == "POST /api/camera" and d.get("action") in ("lookat", "orbit", "zoom", "pan", "set", None):
+        return
+    if job.key == "POST /api/settings" and not (set(d) - {"live", "viewport", "view", "lang"}):
+        return
+    if changes_image or _changes_scene(job.key, d) or job.key in ("POST /api/open", "POST /api/new"):
+        try:
+            from . import refcaustics
+            refcaustics.scene_changed()
+        except Exception:  # noqa: BLE001
+            pass
+
+
 def _run_job_(job):
     handler, changes_image, _timeout = ROUTES[job.key]
     step = None
@@ -1259,6 +1276,7 @@ def _run_job_(job):
             job.result = {"unchanged": True}
             return
         _tc = time.time()
+        _caustics_scene(job, changes_image)       # (before: a command that fails half-way may have changed the scene)
         job.result = handler(job.data)
         job._cmd_s = time.time() - _tc
         if changes_image and not job.key.startswith(("POST /api/terrain/", "POST /api/camera", "POST /api/settings")):

@@ -85,6 +85,16 @@ _CACHE = {"key": None, "epoch": None, "receivers": set(), "dir": None, "kind": N
 # whose scene did not change (the view after a final render, a second final render, the camera moved - the light on
 # the surfaces does not depend on it) takes them again instead of tracing the rays anew (32 s for a final render)
 _STORE = {}
+# (1.79.3) and only if the scene did not change since: the server counts every command that changes the picture or the
+# project (server._caustics_scene: all but moving the view), opening and new scenes. The key (_fingerprint) does not
+# see everything the light depends on - the shape of a cloth or of an edited model near a glass (same count of faces),
+# the Alpha of a pane, a roof farther away that shades the window - so a final render or Express is made again after
+# any change, and the light of a quality is taken again only from the same scene; moving the camera keeps it
+SCENE = {"n": 0}
+
+
+def scene_changed():
+    SCENE["n"] += 1
 
 
 def enabled():
@@ -1298,7 +1308,7 @@ def ensure(final=False):
         return
     lv = level(final)
     key = (lv, _fingerprint(waters, suns, final), _fingerprint([], g_lights, final) if glasses else 0,
-           glasscaustics.fingerprint(glasses, g_lights))
+           glasscaustics.fingerprint(glasses, g_lights), SCENE["n"] if lv != "view" else 0)
     if key != _CACHE["key"] and _reuse(lv, key):
         pass
     elif key != _CACHE["key"]:
@@ -1375,7 +1385,7 @@ def ensure(final=False):
         t3 = time.time()
         _CACHE.update(key=key, receivers=receivers)
         # (only the frame of each image: its pixels are in its file)
-        _STORE[lv] = dict(key=key, receivers=set(receivers), whole=set(whole), area=area, rays=int(rays),
+        _STORE[lv] = dict(key=key, scene=SCENE["n"], receivers=set(receivers), whole=set(whole), area=area, rays=int(rays),
                           maps={k: (np.zeros((m[0].shape[0], m[0].shape[1], 0), np.float32),) + tuple(m[1:]) for k, m in maps.items()},
                           images={k: im.name for k, im in imgs.items()})
         LAST.update(state="on", seconds=round(t3 - t0, 2), rays=int(rays), receivers=len(receivers), when=time.time())
@@ -1401,7 +1411,7 @@ def _reuse(lv, key):
     """The light of this quality made before for this same scene (_STORE): put back, no rays traced. False if there
     is none or one of its images is gone."""
     st = _STORE.get(lv)
-    if not st or st["key"] != key:
+    if not st or st["key"] != key or st.get("scene") != SCENE["n"]:
         return False
     imgs = {}
     for k, name in st["images"].items():

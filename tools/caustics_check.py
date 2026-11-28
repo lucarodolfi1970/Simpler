@@ -7,7 +7,10 @@ here. Each case failed once on Luca's kitchen (archinteriors48_7, 27-28/11):
 - ROW: a glass in the shadow of another glass is not lit a second time as if the first were not there.
 - KEEP: the light made at each quality (view, final render, Express) is kept: going back to it without changes to the
   scene (the view after a final render, a second final render, the camera moved) takes it again, no rays traced; a
-  glass moved traces again (a final render traced 32 s of rays every time, and the view 7 s more after it);
+  glass moved traces again, and so does any change of the scene for the final render and Express, also one the key
+  does not see (a shape changed near the glass); a final render traced 32 s of rays every time before;
+- SERVER: which commands count as a change of the scene (all that change the picture or the project, opening, a new
+  scene) and which do not (moving the view, the settings of the view);
 - EXPRESS: the final render «Express» traces the light of the glasses with fewer rays than the final render (more
   than the view), as its own quality (not the final render's light);
 - PROGRESS: the busy screen of the final render says «Caustiche del vetro» while that light is made (it said nothing).
@@ -241,7 +244,19 @@ def case_keep():
         cam.rotation_euler = (1.1, 0, -0.8)
         if ens(True, "final after the camera moved") != 0:
             bad.append("keep: with only the camera moved the final render traced its light again")
+        # a change the key does not see (the shape of something near the glass, same faces): counted by the server
+        floor = bpy.data.objects["Floor"]
+        floor.data.vertices[0].co.z += 0.05
+        floor.data.update()
+        getattr(rc, "scene_changed", lambda: None)()
+        if ens(True, "final after a change of shape near the glass") != 1:
+            bad.append("keep: after a change of the scene the final render took its old light again")
+        if ens("express", "express after it") != 1:
+            bad.append("keep: after a change of the scene Express took its old light again")
+        if ens(True, "final again, nothing changed") != 0:
+            bad.append("keep: a second final render with nothing changed traced its light again")
         v.location.x += 0.1
+        getattr(rc, "scene_changed", lambda: None)()
         if ens(True, "final after the vase moved") != 1:
             bad.append("keep: with the vase moved the final render did not trace its light again")
         if ens(False, "view after the vase moved") != 1:
@@ -249,6 +264,38 @@ def case_keep():
     finally:
         gc.trace = orig
     return log
+
+
+def case_server_rule():
+    """Which commands count as a change of the scene for the light kept (server._caustics_scene)."""
+    from simpler import server
+
+    class J:
+        def __init__(self, key, data):
+            self.key, self.data = key, data
+    out = {}
+    for key, data, img, want in (("POST /api/camera", {"action": "orbit"}, True, False),
+                                 ("POST /api/camera", {"action": "set"}, True, False),
+                                 ("POST /api/camera", {}, True, False),
+                                 ("POST /api/settings", {"live": True}, True, False),
+                                 ("POST /api/camera", {"action": "lens", "lens": 35}, True, True),
+                                 ("POST /api/material/edit", {"id": "x", "params": {"ior": 1.4}}, True, True),
+                                 ("POST /api/translate", {"id": "x"}, False, True),
+                                 ("POST /api/light", {"id": "x"}, False, True),
+                                 ("POST /api/undo", {}, True, True),
+                                 ("POST /api/open", {"path": "x"}, True, True),
+                                 ("POST /api/new", {}, True, True),
+                                 ("POST /api/settings", {"caustics": True}, True, True)):
+        n = rc.SCENE["n"]
+        server._caustics_scene(J(key, data), img)
+        got = rc.SCENE["n"] != n
+        out[f"{key[10:]} {sorted(data)}"] = got
+        if got != want:
+            bad.append(f"server: {key} {data} {'counts' if got else 'does not count'} as a change of the scene")
+    src = open(server.__file__, encoding="utf-8").read()
+    if "_caustics_scene(job, changes_image)" not in src:
+        bad.append("server: the commands do not tell the light kept that the scene changed")
+    return out
 
 
 def case_express():
@@ -322,6 +369,7 @@ def case_progress():
 
 try:
     print("CAUSTICS keep", case_keep(), flush=True)
+    print("CAUSTICS server", case_server_rule(), flush=True)
     print("CAUSTICS express", case_express(), flush=True)
     print("CAUSTICS progress", case_progress(), flush=True)
     print("CAUSTICS table", case_table(), flush=True)

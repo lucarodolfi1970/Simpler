@@ -2548,5 +2548,10 @@
   "icon": "new",
   "it": "Video tutorial nel riquadro di avvio; corrette le zone del terreno non disegnate nella vista in tempo reale.",
   "en": "Video tutorials in the start box; fixed terrain zones not drawn in the real-time view."
+ },
+ "1.79.3": {
+  "icon": "new",
+  "it": "Render finale «Express»; caustiche del vetro più corrette; icone più chiare per spostare e per il pivot.",
+  "en": "«Express» final render; more correct glass caustics; clearer icons for moving and for the pivot."
  }
 }

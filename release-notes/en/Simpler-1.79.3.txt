@@ -1,0 +1,11 @@
+SIMPLER 1.79.3  —  in preparation
+===================================
+
+«Express» final render; more correct glass caustics; clearer icons for moving and for the pivot.
+
+- New: in the final render window the orange «Express» button: a combination of settings that speeds up rendering and preserves quality. On, the Full HD size is picked (it can be changed), the other settings go off and the textures are optimized at once; another click turns it off.
+- Fixed: sharp caustics (the light of glass bottles and tumblers, the reflection of a sink on the wall) disappeared or came back when changing any object. A window pane made see-through with Alpha now lets the sun through for the caustics too, as in path tracing, and the light takes the share and colour of the glass it crosses.
+- Fixed: with several coloured glasses in a row before the sun the light was counted twice: a bottle behind another one received the full sun as if the one in front were not there. Now the light that crosses several glasses takes the colour of each (yellow through blue becomes green) and is not counted twice.
+- Fixed: the light a glass or a metal throws on a surface (a vase on the table) no longer shows on the surfaces under it, like the seat of a chair under the table.
+- Changed: the «Move and rotate» icon in the top bar is now the one of the gizmo: three arrows from a corner and a rotation arc, which is what is then seen in the view.
+- Changed: the pivot placed by hand (the violet gizmo) is clearer: its icon is now a crosshair, with no arrows (with the three arrows it looked like the command to move the object), and under the violet gizmo in the view it is written that it moves only the pivot, the point it turns around, and not the model.

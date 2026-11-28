@@ -1,0 +1,11 @@
+SIMPLER 1.79.3  —  in preparazione
+===================================
+
+Render finale «Express»; caustiche del vetro più corrette; icone più chiare per spostare e per il pivot.
+
+- Novità: nella finestra del render finale il pulsante arancione «Express»: una combinazione di parametri che velocizza il rendering e salvaguarda la qualità. Acceso, viene scelta la misura Full HD (si può cambiare), le altre impostazioni si spengono e le texture vengono ottimizzate subito; un altro clic lo spegne.
+- Corretto: le caustiche nitide (la luce delle bottiglie e dei bicchieri di vetro, il riflesso di un lavello sul muro) sparivano o tornavano cambiando un oggetto qualunque. Un vetro di finestra reso trasparente con l'Alpha ora lascia passare il sole anche per le caustiche, come nel path tracing, e la luce prende la quantità e il colore del vetro attraversato.
+- Corretto: con più vetri colorati in fila davanti al sole la luce veniva contata due volte: una bottiglia dietro un'altra riceveva il sole pieno come se quella davanti non ci fosse. Ora la luce che attraversa più vetri prende il colore di ognuno (giallo dentro il blu diventa verde) e non viene contata due volte.
+- Corretto: la luce che un vetro o un metallo proietta su un piano (un vaso sul tavolo) non compare più sulle superfici che stanno sotto, come il sedile di una sedia sotto il tavolo.
+- Cambiato: l'icona di «Sposta e ruota» nella barra in alto è ora quella del gizmo: tre frecce che partono da un angolo e un arco di rotazione, cioè quello che poi si vede nella vista.
+- Cambiato: il pivot a mano (il gizmo viola) si capisce meglio: la sua icona è ora un mirino, senza frecce (con le tre frecce sembrava il comando per spostare l'oggetto), e sotto il gizmo viola nella vista c'è scritto che sposta solo il pivot, il punto su cui ruota, e non il modello.

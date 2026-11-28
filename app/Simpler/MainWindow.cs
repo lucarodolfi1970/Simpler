@@ -346,7 +346,7 @@ namespace Simpler
 
             // two gizmos: move and rotate together (arrows + arcs), and scale
             var tools = Theme.Segmented(out _toolButtons,
-                (Theme.Icon(Icons.Move, null, 17), L.T("Sposta e ruota (W): frecce per spostare, archi per ruotare")),
+                (Theme.Icon(Icons.MoveRotate, null, 17), L.T("Sposta e ruota (W): frecce per spostare, archi per ruotare")),
                 (Theme.Icon(Icons.Scale, null, 17), L.T("Scala (R)")));
             tools.VerticalAlignment = VerticalAlignment.Center;
             string[] toolIds = { "move", "scale" };

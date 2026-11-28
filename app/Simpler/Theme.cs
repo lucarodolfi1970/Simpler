@@ -324,6 +324,8 @@ namespace Simpler
         public static readonly Geometry Dots = G("M5 12h0.01 M12 12h0.01 M19 12h0.01");
         public static readonly Geometry Sliders = G("M4 6h9 M17 6h3 M15 4v4 M4 12h3 M11 12h9 M9 10v4 M4 18h11 M19 18h1 M17 16v4");
         public static readonly Geometry Redo = G("M15 14l5-5-5-5 M20 9H9a5 5 0 0 0 0 10h3");
+        // the tool of the toolbar: the three arrows of the gizmo from a corner and one of its arcs (what is then seen in the view)
+        public static readonly Geometry MoveRotate = G("M9 15V3.5 M6.8 5.7L9 3.5L11.2 5.7 M9 15H20.5 M18.3 12.8L20.5 15L18.3 17.2 M9 15L3.5 20.5 M3.5 17.4V20.5H6.6 M9 8.5A6.5 6.5 0 0 1 15.5 15");
         public static readonly Geometry Move = G("M12 5v14 M5 12h14 M9.8 7.2L12 5L14.2 7.2 M9.8 16.8L12 19L14.2 16.8 M7.2 9.8L5 12L7.2 14.2 M16.8 9.8L19 12L16.8 14.2 M15.60 3.10A9.6 9.6 0 0 1 20.90 8.40 M18.76 7.11L20.90 8.40L21.54 5.99 M8.40 20.90A9.6 9.6 0 0 1 3.10 15.60 M5.24 16.89L3.10 15.60L2.46 18.01");   // cross arrows + two turning arcs: move and rotate
         public static readonly Geometry Rotate = G("M20 12a8 8 0 1 1-2.3-5.7 M20 4v5h-5");
         public static readonly Geometry Brush = G("M20.5 3.5 11 13 M9.5 11.5l3 3 M10.5 15.5c0 2.8-2.2 5-6.5 5 0.8-1.2 0.5-2.3 0.8-3.8 0.5-2 2.2-3.2 4-2.9");   // a paint brush: Distribuisci
@@ -417,7 +419,8 @@ namespace Simpler
         public static readonly Geometry Soft = G("M3 12c2.2-3.5 4.3 3.5 6.5 0s4.3 3.5 6.5 0 3.8 3.5 5 1.5");
         public static readonly Geometry Image = G("M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15.5 8.5a1.5 1.5 0 1 0 0.01 0");
         public static readonly Geometry Globe = G("M12 3a9 9 0 1 0 0.01 0 M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18");
-        public static readonly Geometry Pivot = G("M12 13V4 M12 13l7.5 4.5 M12 13l-7.5 4.5 M10 4.8 12 2.8 14 4.8 M17.4 18.9l2.6 0.4-0.6-2.6 M6.6 18.9 4 19.3l0.6-2.6 M12 11a2 2 0 1 0 0.01 0");   // mini gizmo: pivot placed by hand
+        // a crosshair, with no arrows: the three arrows it had read as "move the object" (they are the move tool's now)
+        public static readonly Geometry Pivot = G("M10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12 M5.5 12A6.5 6.5 0 1 0 18.5 12A6.5 6.5 0 1 0 5.5 12 M12 2.5V5.5 M12 18.5V21.5 M2.5 12H5.5 M18.5 12H21.5");   // pivot placed by hand; centre on the object
         public static readonly Geometry Layers = G("M12 3 21 7.5 12 12 3 7.5Z M3 12 12 16.5 21 12 M3 16.5 12 21 21 16.5");   // replace in the selection
         // icons of the sections of the panels (1.74.0: every section has its badge, as in Ambiente)
         public static readonly Geometry Palette = G("M12 3a9 9 0 1 0 0 18c1 0 1.5-0.7 1.5-1.5 0-0.4-0.2-0.8-0.4-1.1-0.3-0.3-0.4-0.6-0.4-1 0-0.8 0.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-7.9-9-7.9z M7.5 10.5a1 1 0 1 0 0.01 0 M11 6.5a1 1 0 1 0 0.01 0 M15.5 7.5a1 1 0 1 0 0.01 0");

@@ -1505,6 +1505,7 @@ const EN = {
   'Assi del mondo (Q per cambiare)': 'World axes (Q to switch)', "Assi dell'oggetto (Q per cambiare)": 'Object axes (Q to switch)',
   'Gizmo al centro 3D dell\'oggetto: rotazioni e scale attorno al suo cuore': 'Gizmo at the 3D centre of the object: rotations and scaling around its heart',
   'Centro 3D': '3D centre', 'Base (piedi)': 'Base (feet)', 'Manuale': 'Manual',
+  'Sposta solo il pivot (il punto su cui ruota), non il modello': 'Moves only the pivot (the point it turns around), not the model',
   'Gizmo nel pivot spostato a mano (gizmo viola). Centro 3D, Base e Origine lo ignorano finché non clicchi di nuovo qui': 'Gizmo at the pivot moved by hand (violet gizmo). 3D centre, Base and Origin ignore it until you click here again',
   'Gizmo al centro della base, nel punto più basso dell\'oggetto (i piedi di un personaggio): comodo per appoggiarlo su una superficie e ruotarlo sul posto': 'Gizmo at the centre of the base, at the lowest point of the object (the feet of a character): handy to set it on a surface and turn it on the spot',
   "Gizmo nell'origine dell'oggetto, dove l'aveva messa il programma che l'ha creato": "Gizmo at the object's origin, where the program that made it put it",
@@ -2211,6 +2212,39 @@ function setPivotEdit(on) {
   placePivot();
   attachGizmos(selection.length && !partMats ? pivot : null);
   invalidate();
+}
+// (1.79.3) the violet gizmo moves the pivot, not the model - users dragged it to move the object and wondered: said
+// in small letters under the gizmo, following it on the screen (pivotTagUpdate, every frame)
+let pivotTag = null;
+const _ptP = new THREE.Vector3(), _ptR = new THREE.Vector3();
+function pivotTagUpdate() {
+  const on = pivotEdit && !!gMove.object;
+  if (!on) { if (pivotTag) pivotTag.style.display = 'none'; return; }
+  if (!pivotTag) {
+    pivotTag = document.createElement('div');
+    pivotTag.style.cssText = 'position:absolute;pointer-events:none;padding:3px 8px;border-radius:6px;white-space:nowrap;'
+      + 'background:rgba(10,18,34,.88);border:1px solid #b36bff;color:#e6d4ff;font:12px "Segoe UI Variable Text","Segoe UI",sans-serif;'
+      + 'transform:translate(-50%,0);z-index:5';
+    pivotTag.textContent = tr('Sposta solo il pivot (il punto su cui ruota), non il modello');
+    (hud.parentElement || document.body).appendChild(pivotTag);
+  }
+  const rect = renderer.domElement.getBoundingClientRect();
+  const host = (hud.parentElement || document.body).getBoundingClientRect();
+  gMove.object.getWorldPosition(_ptP);
+  _ptR.copy(_ptP).applyMatrix4(camera.matrixWorldInverse);
+  if (_ptR.z > -camera.near) { pivotTag.style.display = 'none'; return; }       // (behind the camera)
+  // under the gizmo: its arm on the screen (half its size, as three.js draws it) below its centre
+  let arm = 60;
+  const gz = gMove._gizmo;
+  if (gz && gz.worldPosition && gz.cameraPosition && gz.camera) {
+    _ptR.setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(0.5 * gizmoScreenFactor(gz)).add(_ptP).project(camera);
+    const c = _ptP.clone().project(camera);
+    arm = Math.max(20, Math.abs(_ptR.y - c.y) * rect.height / 2);
+  }
+  _ptP.project(camera);
+  const x = rect.left - host.left + (_ptP.x + 1) / 2 * rect.width, y = rect.top - host.top + (1 - _ptP.y) / 2 * rect.height + arm + 12;
+  pivotTag.style.left = x + 'px'; pivotTag.style.top = y + 'px';
+  pivotTag.style.display = 'block';
 }
 function attachGizmos(obj) {
   for (const g of gizmos) g.detach();
@@ -9981,6 +10015,7 @@ function tick() {
   updateScaleBar(performance.now());
   walkStep();
   keepIconsSmall();
+  pivotTagUpdate();
   orbit.update();
   const dist = camera.position.distanceTo(orbit.target);
   camera.near = Math.max(0.0002, dist * 0.002);

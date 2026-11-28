@@ -119,6 +119,22 @@ namespace Simpler
         readonly Action<BitmapSource, string>? _toAi;
         readonly string? _externalPath;
         string? _info, _infoTip;          // (1.75.10) the final render: time and memory, after the buttons
+        string? _savedPath;               // (1.79.3) the final render: the file already written by the render
+
+        /// <summary>(1.79.3) The picture is a file already saved (the final render): said under it with its place,
+        /// «Mostra nella cartella» first, and «Salva…» becomes a copy - as the first button it made users think the
+        /// render was not saved yet.</summary>
+        public void SetSaved(string path)
+        {
+            _savedPath = path;
+            BuildBar();
+            _hint.Text = L.F("Immagine salvata in {0}", path) + "   ·   " + L.T("Rotellina per lo zoom, trascina per spostare l'immagine.");
+        }
+
+        static void ShowInFolder(string path)
+        {
+            try { System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + path + "\""); } catch { }
+        }
 
         public void SetInfo(string text, string tip)
         {
@@ -306,7 +322,14 @@ namespace Simpler
                 B(L.T("Adatta"), Theme.Kind.Ghost, L.T("Tutta l'immagine nella finestra"), Fit);
                 return;
             }
-            B(L.T("Salva…"), Theme.Kind.Primary, L.T("Salva l'immagine (il risultato, se c'è) in PNG o JPEG"), Save);
+            if (_savedPath != null)
+            {
+                var sp = _savedPath;
+                B(L.T("Mostra nella cartella"), Theme.Kind.Primary, L.F("L'immagine è già salvata in {0}: apre la cartella con il file selezionato", sp), () => ShowInFolder(sp));
+                B(L.T("Salva una copia…"), Theme.Kind.Normal, L.T("Salva un'altra copia dell'immagine in PNG o JPEG"), Save);
+            }
+            else
+                B(L.T("Salva…"), Theme.Kind.Primary, L.T("Salva l'immagine (il risultato, se c'è) in PNG o JPEG"), Save);
             B(L.T("Copia"), Theme.Kind.Normal, L.T("Copia l'immagine negli appunti"), () => { try { Clipboard.SetImage(_after ?? _before); } catch { } });
             B(L.T("Adatta"), Theme.Kind.Ghost, L.T("Tutta l'immagine nella finestra"), Fit);
             B("100%", Theme.Kind.Ghost, L.T("Un pixel dell'immagine per pixel dello schermo"), () =>

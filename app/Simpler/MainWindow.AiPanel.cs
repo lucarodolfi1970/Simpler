@@ -87,6 +87,7 @@ namespace Simpler
                 return;
             }
             var w = new AiImageWindow(this, L.T("Render finale") + " · " + Path.GetFileName(path), bmp, null, SetAiImage, path);
+            w.SetSaved(path);
             if (stats != null)
             {
                 try { var (text, tip) = RenderStatsText(stats); w.SetInfo(text, tip); }

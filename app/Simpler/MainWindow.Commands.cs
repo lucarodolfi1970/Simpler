@@ -20,7 +20,17 @@ namespace Simpler
         /// <summary>Where a file dialog opens: the folder last used for that kind of file (projects, models, images,
         /// renders, texture folders), else the last folder used at all, else Documents.</summary>
         internal string StartFolder(string kind)
-            => _settings.LastFolders.TryGetValue(kind, out var f) && Directory.Exists(f) ? f : StartFolder();
+        {
+            if (_settings.LastFolders.TryGetValue(kind, out var f) && Directory.Exists(f)) return f;
+            // (1.79.3) a render never saved yet: Pictures, not the last folder of anything else - an example opened, a
+            // texture or a model picked made that folder the place of the first render, and users could not find it
+            if (kind == "render")
+            {
+                var pics = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+                if (pics != "" && Directory.Exists(pics)) return pics;
+            }
+            return StartFolder();
+        }
 
         /// <summary>A file (or folder) chosen in a dialog: its folder is where the next dialog of that kind opens.</summary>
         internal void Keep(string kind, string path, bool isFolder = false)

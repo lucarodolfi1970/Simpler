@@ -94,6 +94,38 @@ def _freeze_pose(obs):
     return max(done, len(animated))
 
 
+def _drop_bone_shapes(obs):
+    """(1.79.3, Luca: the shark of a glTF came with a sphere of 2 m at the origin, 74 m from the shark: «frame» and the
+    import at the centre of the view aimed between the two) The glTF importer of Blender makes an «Icosphere» to draw
+    the bones of a skeleton (pose_bone.custom_shape), in a hidden collection: not part of the model - in Simpler it
+    became a piece of it, drawn by the view and by the path tracing. The library import already left them out
+    (preview_job._read_model). -> the objects without them."""
+    shapes = set()
+    for o in obs:
+        if o.type == "ARMATURE" and o.pose is not None:
+            shapes.update(pb.custom_shape for pb in o.pose.bones if pb.custom_shape is not None)
+    shapes &= set(obs)
+    if not shapes:
+        return obs
+    for o in obs:
+        if o.type == "ARMATURE" and o.pose is not None:
+            for pb in o.pose.bones:
+                if pb.custom_shape in shapes:
+                    pb.custom_shape = None
+    names = sorted(o.name for o in shapes)
+    keep = [o for o in obs if o not in shapes]
+    for o in shapes:
+        data = o.data
+        bpy.data.objects.remove(o)
+        if data is not None and getattr(data, "users", 1) == 0 and isinstance(data, bpy.types.Mesh):
+            bpy.data.meshes.remove(data)
+    for c in list(bpy.data.collections):
+        if c.name.startswith("glTF_not_exported") and not c.objects and not c.children:
+            bpy.data.collections.remove(c)
+    log("SIMPLER_IMPORT", "shapes of the bones left out:", ", ".join(names))
+    return keep
+
+
 def _import_model(path, parent_id, texture_folders, merge=False, location=None, offset=None, scale=1.0):
     if not path or not os.path.isfile(path):
         raise ApiError(tr("File non trovato: {0}", path))
@@ -125,6 +157,7 @@ def _import_model(path, parent_id, texture_folders, merge=False, location=None, 
 
     progress.update(tr("Organizzazione della gerarchia"), 0.05)
     new_obs = [o for o in bpy.data.objects if o not in before_obs]
+    new_obs = _drop_bone_shapes(new_obs)
     posed = _freeze_pose(new_obs)
     if merge:
         # «Unisci in un solo oggetto»: one mesh with all the materials instead of the tree of pieces (merge.py)

@@ -14,3 +14,4 @@ Render finale «Express» più veloce e immagine finale più facile da trovare; 
 - Più veloce: il render finale non rifà ogni volta le caustiche nitide del vetro (la luce di bottiglie, bicchieri e lavelli, calcolata dal processore prima che parta la scheda video: circa 30 secondi in una cucina con quattro oggetti). Se la scena non è cambiata, anche se hai spostato la camera, riprende quelle già fatte; e dopo il render la vista in tempo reale non le ricalcola più.
 - Più veloce: «Express» calcola le caustiche del vetro con una ricetta sua, circa 10 secondi invece di 30, senza differenze visibili in Full HD.
 - Cambiato: durante il render finale la barra dice «Caustiche del vetro» con il suo avanzamento: prima quei secondi sembravano un blocco.
+- Corretto: un modello glTF con scheletro (personaggi, animali) portava con sé una sfera di 2 m, quella con cui Blender disegna le ossa: dimensioni del modello, Frame e posizione all'import erano sbagliati.

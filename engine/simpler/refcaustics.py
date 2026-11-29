@@ -323,11 +323,39 @@ def _blockers(waters, max_tris=4_000_000):
     return _blockers_box(lo, hi, max_tris, {ob.name for ob in waters})
 
 
-def _blockers_box(lo, hi, max_tris=4_000_000, skip=()):
-    """BVH of the objects within REACH of the box lo..hi (the sea's caustics: their rectangle)."""
+SHADE_TRIS = 12_000_000     # (1.79.3) what stands between the box and a light: taken first, up to this many triangles
+SHADE_FAR = 200.0           # metres towards the light (as far as the rays look for shade: glasscaustics.trace)
+
+
+def _blockers_box(lo, hi, max_tris=4_000_000, skip=(), toward=()):
+    """BVH of the objects within REACH of the box lo..hi (the sea's caustics: their rectangle).
+    toward: unit vectors from the box towards its lights. (1.79.3, Luca's video of 29/11: «la bottiglia rossa che è
+    ferma perde le caustiche») What stands between the box and a light decides whether a glass has light at all: these
+    pieces come first, with a budget of their own. Before, the pieces were taken by distance from the box only, up to
+    the budget: in Luca's kitchen 154 of 249 were left out (olives of 660,000 triangles next to the bottles used the
+    budget up), among them what shades one of the bottles - it threw its light as if it stood in the sun; and since the
+    order follows the box, when a vase fell the list changed and that light went off between one frame and the next."""
     from mathutils.bvhtree import BVHTree
     from .core import INTERNAL_KEY
     skip = set(skip)
+    lanes = []
+    box = [Vector((x, y, z)) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
+    for t in toward or ():
+        t = Vector(t)
+        if t.length < 1e-9:
+            continue
+        t.normalize()
+        up = Vector((0.0, 0.0, 1.0)) if abs(t.z) < 0.9 else Vector((1.0, 0.0, 0.0))
+        u = t.cross(up).normalized(); v = t.cross(u).normalized()
+        lanes.append((t, u, v, min(p.dot(u) for p in box), max(p.dot(u) for p in box), min(p.dot(v) for p in box),
+                      max(p.dot(v) for p in box), min(p.dot(t) for p in box), max(p.dot(t) for p in box)))
+
+    def shades(pts):
+        for t, u, v, u0, u1, v0, v1, t0, t1 in lanes:
+            pu = [p.dot(u) for p in pts]; pv = [p.dot(v) for p in pts]; pt = [p.dot(t) for p in pts]
+            if max(pu) >= u0 and min(pu) <= u1 and max(pv) >= v0 and min(pv) <= v1 and max(pt) >= t0 and min(pt) <= t1 + SHADE_FAR:
+                return True
+        return False
     dg = bpy.context.evaluated_depsgraph_get()
     # first what is near and how heavy it is, then the nearest pieces up to a budget of triangles: a scene of 87 M
     # triangles (a terrain with scattered plants around a lake) made a BVH of all of it and the view waited minutes
@@ -341,20 +369,26 @@ def _blockers_box(lo, hi, max_tris=4_000_000, skip=()):
         mw = inst.matrix_world.copy()
         pts = [mw @ Vector(c) for c in ob.bound_box]
         a = Vector(map(min, *pts)); b = Vector(map(max, *pts))
-        if not all(a[i] <= hi[i] + REACH and b[i] >= lo[i] - REACH for i in range(3)):
+        first = bool(lanes) and shades(pts)
+        if not first and not all(a[i] <= hi[i] + REACH and b[i] >= lo[i] - REACH for i in range(3)):
             continue
         me = ob.data
         if not me.polygons:
             continue
         gap = math.sqrt(sum(max(0.0, a[i] - hi[i], lo[i] - b[i]) ** 2 for i in range(3)))
-        cand.append((gap, len(me.polygons) * 2, orig, mw, me))
-    cand.sort(key=lambda c: c[0])
-    budget = max_tris
+        cand.append((0 if first else 1, gap, len(me.polygons) * 2, orig, mw, me))
+    cand.sort(key=lambda c: (c[0], c[1]))
+    shade_budget, budget = max(max_tris, SHADE_TRIS), max_tris
     verts, polys, owners, offsets = [], [], [], []
     META.clear()
-    nv, npoly, left_out = 0, 0, 0
-    for gap, est, orig, mw, me in cand:
-        if est > budget:
+    nv, npoly, left_out, shade_out = 0, 0, 0, 0
+    for group, gap, est, orig, mw, me in cand:
+        if group == 0:
+            if est > shade_budget:
+                left_out += 1; shade_out += 1
+                continue
+            shade_budget -= est
+        elif est > budget:
             left_out += 1
             continue
         me.calc_loop_triangles()
@@ -366,9 +400,10 @@ def _blockers_box(lo, hi, max_tris=4_000_000, skip=()):
         offsets.append(npoly); owners.append(orig)
         META.append((orig, m, me))
         nv += len(co); npoly += len(me.loop_triangles)
-        budget -= len(me.loop_triangles)
+        budget -= len(me.loop_triangles)       # (what shades counts for the others too: they get what is left)
     if left_out:
-        log("SIMPLER_REFCAUSTICS", f"{left_out} far or heavy pieces left out ({max_tris / 1e6:.0f} M triangles used)")
+        log("SIMPLER_REFCAUSTICS", f"{left_out} far or heavy pieces left out ({max_tris / 1e6:.0f} M triangles used)"
+            + (f", {shade_out} of them between the glass and the light: its light may be wrong" if shade_out else ""))
     if not verts:
         return None, [], np.zeros(0, np.int64)
     V = np.concatenate(verts); P = np.concatenate(polys)

@@ -190,6 +190,56 @@ def case_window():
     return free, behind, wrapped, wall
 
 
+def case_shade():
+    """(1.79.3, Luca's video of 29/11: the light of the red bottle, which stands still, goes off in one frame) What stands
+    between the light and a glass decides if the glass has light at all: it must be among the pieces the rays see
+    whatever the budget of triangles - in Luca's kitchen 154 pieces were left out (heavier or farther than others
+    that do not matter), a bottle in the shade threw its light as if it were in the sun, and when a vase moved the
+    list of the pieces changed and the light went off."""
+    import bmesh as _bm
+    sc, sun, white = new_scene(sun_tilt=35.0)
+    vessel("Vase", (0, 0, 0.125), mat("glass", (0.9, 0.1, 0.1), glass=True))
+    open_air = rays_of()
+    # something near that shades nothing (it uses the budget up) ...
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=24, radius=0.1, location=(0.5, -0.6, 0.1))
+    bpy.context.object.name = "Near"
+    bpy.context.object.data.materials.append(white)
+    # ... and a wall of many faces 3 m away towards the sun, wide and tall enough to shade the whole vase
+    to_sun = (sun.matrix_world.to_quaternion() @ Vector((0.0, 0.0, 1.0))).normalized()
+    me = bpy.data.meshes.new("Wall")
+    g = _bm.new()
+    _bm.ops.create_grid(g, x_segments=30, y_segments=30, size=1.5)
+    g.to_mesh(me); g.free()
+    wall = bpy.data.objects.new("Wall", me)
+    sc.collection.objects.link(wall)
+    wall.location = Vector((0, 0, 0.125)) + to_sun * 3.0
+    wall.rotation_mode = "QUATERNION"
+    wall.rotation_quaternion = to_sun.to_track_quat("Z", "Y")
+    me.materials.append(white)
+    bpy.context.view_layer.update()
+    orig = rc._blockers_box
+    seen = {}
+
+    def tight(lo, hi, max_tris=4_000_000, skip=(), **kw):
+        vase_tris = len(bpy.data.objects["Vase"].data.polygons) * 2
+        near_tris = len(bpy.data.objects["Near"].data.polygons) * 2
+        r = orig(lo, hi, vase_tris + near_tris + 200, skip, **kw)       # (room for the vase, the floor, the sphere: not the wall)
+        seen["owners"] = [o.name for o in r[1]]
+        return r
+    rc._blockers_box = tight
+    try:
+        shaded = rays_of()
+    finally:
+        rc._blockers_box = orig
+    if open_air <= 0:
+        bad.append("shade: no rays from the vase in the open")
+    if "Wall" not in seen.get("owners", []):
+        bad.append(f"shade: the wall between the sun and the glass is not among the pieces the rays see ({seen.get('owners')})")
+    if shaded > 0.05 * max(1, open_air):
+        bad.append(f"shade: a glass in the shade of a wall throws its light as in the sun ({shaded} rays, {open_air} in the open)")
+    return open_air, shaded, seen.get("owners")
+
+
 def case_row():
     sc, sun, white = new_scene(sun_tilt=72.0)                  # (a low sun: the second vase in the shadow of the first)
     vessel("Back", (0, 0, 0.125), mat("yellow", (1.0, 0.75, 0.05), glass=True))
@@ -375,6 +425,7 @@ try:
     print("CAUSTICS table", case_table(), flush=True)
     print("CAUSTICS window", case_window(), flush=True)
     print("CAUSTICS row", case_row(), flush=True)
+    print("CAUSTICS shade", case_shade(), flush=True)
 except Exception as exc:  # noqa: BLE001
     import traceback
     traceback.print_exc()

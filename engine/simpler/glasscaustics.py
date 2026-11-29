@@ -421,7 +421,11 @@ def trace(glasses, lights, final=False, progress=None):
     lo, hi = rc._bounds(glasses)
     if progress is not None:
         progress(tr("Caustiche del vetro: oggetti vicini"))
-    bvh, owners, offsets = rc._blockers_box(lo, hi, 10_000_000 if lv == "final" else 3_000_000)
+    # (1.79.3) towards every light: what stands there shades the glass, and is among the pieces whatever the budget
+    mid = (lo + hi) / 2.0
+    toward = [(em.matrix_world.to_quaternion() @ Vector((0.0, 0.0, 1.0))) if em.data.type == "SUN"
+              else (em.matrix_world.translation - mid) for em in lights if em.type == "LIGHT"]
+    bvh, owners, offsets = rc._blockers_box(lo, hi, 10_000_000 if lv == "final" else 3_000_000, toward=toward)
     if bvh is None:
         return None
     meta = list(rc.META)

@@ -1017,6 +1017,7 @@ namespace Simpler
                 RevealMain();
                 if (!InStudio) ShowNotesOnFirstRun();
                 if (!InStudio) StartUpdateCheck();         // (1.78.4) in the background, at most once a day
+                if (!InStudio) StartSiteNews();            // (1.79.3) the tiles of the start box decided by the site
                 Status(L.T("Pronto. Importa un modello o aggiungi oggetti dal pulsante +"));
             }
             catch (Exception ex)

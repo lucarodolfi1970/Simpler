@@ -36,7 +36,11 @@ namespace Simpler
             tiles.Children.Add(TutorialsTile());            // (21/11) the video tutorials, between the examples and the ideas
             tiles.Children.Add(IdeasTile());                // (1.78.4, Luca) «Suggerisci un'idea»
             tiles.Children.Add(RoadmapTile());              // (Luca, 13/11) the roadmap of the website, in the language of Simpler
-            tiles.Children.Add(FreeTile());                 // (Luca) where to find free models and vegetation
+            // (1.79.3, Luca: «qualcosa che posso gestire io dal sito») the tiles the site decides (MainWindow.SiteNews.cs);
+            // none for this version, or the site never reached: «Modelli gratuiti», as before
+            var news = NewsTiles();
+            if (news.Count > 0) foreach (var t in news) tiles.Children.Add(t);
+            else tiles.Children.Add(FreeTile());                 // (Luca) where to find free models and vegetation
             tiles.Children.Add(GitHubTile());               // (23/11) the repository of Simpler on GitHub, in the browser
             // (26/11) on a narrow window (low resolution, big text, both side panels open) the row of tiles did not fit and
             // the last ones were cut off: now it scrolls sideways, with its bar under it and the mouse wheel

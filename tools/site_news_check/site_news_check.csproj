@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- (1.79.3) tools/site_news_check: the tiles of the start box decided by the site (app/Simpler/SiteNews.cs).
+       dotnet run -project tools\site_news_check   → SITENEWS_OK / SITENEWS_FAIL -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\app\Simpler\SiteNews.cs" Link="SiteNews.cs" />
+    <Compile Include="..\..\app\Simpler\AppLog.cs" Link="AppLog.cs" />
+  </ItemGroup>
+</Project>

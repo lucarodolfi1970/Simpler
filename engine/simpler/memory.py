@@ -17,8 +17,32 @@ _KINDS = ("objects", "meshes", "materials", "images", "node_groups", "textures",
 
 def _protected():
     from .materials import DRAFT_KEY
-    return [m for m in bpy.data.materials
+    from . import matedit
+    keep = [m for m in bpy.data.materials
             if not m.use_fake_user and (m.get(DRAFT_KEY) or m.name.startswith("Simpler Preview"))]
+    # (1.87.4, Luca: «perché non ci sono le texture?» - a terrain saved and opened again, all white in the view) a
+    # material whose node tree is left for later (matedit.apply_deferred: the terrain's) names its pictures only in
+    # its params: nothing uses them in Blender's eyes, and the cleaning that follows the opening of a project took
+    # them away - the view and then the path tracing found no picture.
+    names = set()
+
+    def walk(v):
+        if isinstance(v, dict):
+            for k, x in v.items():
+                if k == "image" and isinstance(x, str) and x:
+                    names.add(x)
+                else:
+                    walk(x)
+        elif isinstance(v, list):
+            for x in v:
+                walk(x)
+    for m in bpy.data.materials:
+        if m.get(matedit.PENDING_KEY):
+            p = matedit.params_of(m)
+            if p is not None:
+                walk(p)
+    keep += [im for im in bpy.data.images if im.name in names and not im.use_fake_user]
+    return keep
 
 
 def _image_bytes(im):

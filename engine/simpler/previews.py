@@ -101,6 +101,11 @@ def _worker():
             proc.stdin.write(json.dumps({k: v for k, v in job.items() if k != "id"}) + "\n")
             proc.stdin.flush()
             for line in proc.stdout:
+                if line.startswith(("SIMPLER_SKP", "SIMPLER_WARN")):
+                    # (1.79.3) what the import of a model file into the library has to say (a SketchUp file: objects,
+                    # materials, «textures N of M», a texture not read) goes into engine.log as for Import model
+                    print(line.rstrip("\n"), flush=True)
+                    continue
                 if line.startswith("SIMPLER_PREVIEW_PROGRESS"):
                     parts = line[len("SIMPLER_PREVIEW_PROGRESS"):].strip("\n").lstrip().split("\t")
                     try:

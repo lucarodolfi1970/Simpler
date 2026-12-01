@@ -162,8 +162,8 @@ namespace Simpler
                     Title = v ? L.T("Importa vegetazione nella libreria") : L.T("Importa modelli nella libreria");
                     _title.Text = v ? L.T("Popola la libreria della vegetazione") : L.T("Popola la libreria dei modelli");
                     _intro.Text = v
-                        ? L.T("Scegli i file delle piante (FBX, glTF/GLB, OBJ, USD) o un'intera cartella e premi Importa. Simpler le prepara una per una in background, senza toccare la scena: riconosce foglie e legno e dà loro il materiale Fogliame, con stagione e trasparenza. Le trovi in Vegetazione, divise per altezza; se una foglia è presa per legno: tasto destro, «Foglie e legno…».")
-                        : L.T("Scegli uno o più file (FBX, glTF/GLB, OBJ, USD) o un'intera cartella, decidi in quale cartella della libreria va ognuno e premi Importa. Simpler li prepara uno per uno in background, senza toccare la scena: cerca le texture accanto ai file, le copia, salva il modello e ne fa la miniatura. Alla fine li trovi in Modelli 3D, pronti da trascinare nella vista.");
+                        ? L.T("Scegli i file delle piante (FBX, glTF/GLB, OBJ, USD, SketchUp) o un'intera cartella e premi Importa. Simpler le prepara una per una in background, senza toccare la scena: riconosce foglie e legno e dà loro il materiale Fogliame, con stagione e trasparenza. Le trovi in Vegetazione, divise per altezza; se una foglia è presa per legno: tasto destro, «Foglie e legno…».")
+                        : L.T("Scegli uno o più file (FBX, glTF/GLB, OBJ, USD, SketchUp) o un'intera cartella, decidi in quale cartella della libreria va ognuno e premi Importa. Simpler li prepara uno per uno in background, senza toccare la scena: cerca le texture accanto ai file, le copia, salva il modello e ne fa la miniatura. Alla fine li trovi in Modelli 3D, pronti da trascinare nella vista.");
                     if (_defaultFolder != null && !_running)
                     {
                         _folder = StartFolder(v);

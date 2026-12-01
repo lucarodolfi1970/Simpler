@@ -614,7 +614,7 @@ def rethumb(data):
     return {"id": e["id"], "pending": rid}
 
 
-IMPORT_FORMATS = (".fbx", ".glb", ".gltf", ".obj", ".usd", ".usda", ".usdc", ".usdz")
+IMPORT_FORMATS = (".fbx", ".glb", ".gltf", ".obj", ".usd", ".usda", ".usdc", ".usdz", ".skp")
 
 
 def import_file(data):

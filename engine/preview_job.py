@@ -470,7 +470,13 @@ IMPORTERS = {
     ".usda": lambda p: bpy.ops.wm.usd_import(filepath=p),
     ".usdc": lambda p: bpy.ops.wm.usd_import(filepath=p),
     ".usdz": lambda p: bpy.ops.wm.usd_import(filepath=p),
+    ".skp": lambda p: _skp_load(p),      # (SketchUp, read with OpenSKP as in Import model: simpler/skp.py)
 }
+
+
+def _skp_load(path):
+    from simpler import skp
+    return skp.load(path)
 
 
 def _read_model(path, ext, before):

@@ -5,7 +5,7 @@ import bpy
 
 import tempfile
 
-from . import fbx_legacy, progress, textures
+from . import fbx_legacy, progress, skp, textures
 from .core import CM, KIND_KEY, SOURCE_KEY, ApiError, ensure_id, find, link, log, refresh
 from .i18n import tr
 
@@ -18,6 +18,7 @@ IMPORTERS = {
     ".usda": lambda p: bpy.ops.wm.usd_import(filepath=p),
     ".usdc": lambda p: bpy.ops.wm.usd_import(filepath=p),
     ".usdz": lambda p: bpy.ops.wm.usd_import(filepath=p),
+    ".skp": lambda p: skp.load(p),      # (SketchUp, read with OpenSKP: skp.py)
 }
 
 

@@ -767,7 +767,7 @@ namespace Simpler
             ["Materiali"] = "Materials",
             ["Media"] = "Medium",
             ["Modelli"] = "Models",
-            ["Modelli 3D|*.fbx;*.glb;*.gltf;*.obj;*.usd;*.usda;*.usdc;*.usdz|Tutti i file|*.*"] = "3D models|*.fbx;*.glb;*.gltf;*.obj;*.usd;*.usda;*.usdc;*.usdz|All files|*.*",
+            ["Modelli 3D|*.fbx;*.glb;*.gltf;*.obj;*.usd;*.usda;*.usdc;*.usdz;*.skp|Tutti i file|*.*"] = "3D models|*.fbx;*.glb;*.gltf;*.obj;*.usd;*.usda;*.usdc;*.usdz;*.skp|All files|*.*",
             ["Morbidezza ombre"] = "Shadow softness",
             ["Mostra"] = "Show",
             ["Mostra tutto"] = "Show everything",

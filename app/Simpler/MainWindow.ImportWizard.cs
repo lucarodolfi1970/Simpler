@@ -81,7 +81,7 @@ namespace Simpler
                 public FrameworkElement View = null!;
             }
 
-            static readonly string[] Formats = { ".fbx", ".glb", ".gltf", ".obj", ".usd", ".usda", ".usdc", ".usdz" };
+            static readonly string[] Formats = { ".fbx", ".glb", ".gltf", ".obj", ".usd", ".usda", ".usdc", ".usdz", ".skp" };
             readonly MainWindow _mw;
             readonly List<Row> _rows = new();
             readonly StackPanel _list = new();

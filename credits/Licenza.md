@@ -124,6 +124,7 @@ Simpler è stato possibile grazie al lavoro di altri autori. Ecco cosa usa e con
 - meshoptimizer 1.2.0 — Arseny Kapoulkine. Licenza MIT.
 - Microsoft WebView2 SDK 1.0.4129.50 — Microsoft, licenza del pacchetto WebView2 SDK; .NET 8 e WPF — Microsoft, licenza MIT.
 - DeepBump — Hugo Tini, https://github.com/HugoTini/DeepBump. GNU GPL versione 3; incluso senza modifiche, con sorgenti e licenza. Le librerie che installa al primo uso: onnxruntime (Microsoft, MIT), imageio (BSD 2-Clause), numpy (BSD 3-Clause), Pillow (MIT-CMU).
+- OpenSKP 1.7.0 — Ahsan Mehmood, https://github.com/iamahsanmehmood/openskp. Licenza MIT; incluso senza modifiche in engine/skplibs con le librerie che usa: Shapely (BSD 3-Clause) con GEOS (GNU LGPL 2.1), mapbox_earcut (ISC), defusedxml (PSF).
 
 ### Contenuti e servizi online
 

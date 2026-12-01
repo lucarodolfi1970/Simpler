@@ -398,7 +398,7 @@ namespace Simpler
         {
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
-                Filter = L.T("Modelli 3D|*.fbx;*.glb;*.gltf;*.obj;*.usd;*.usda;*.usdc;*.usdz|Tutti i file|*.*"),
+                Filter = L.T("Modelli 3D|*.fbx;*.glb;*.gltf;*.obj;*.usd;*.usda;*.usdc;*.usdz;*.skp|Tutti i file|*.*"),
                 InitialDirectory = StartFolder("model"),
                 Multiselect = true,
             };

@@ -41,6 +41,11 @@ Last update: Simpler 1.78.5, 9 November 2026. The license agreement accepted at 
 - License: GNU GPL version 3 (text in tools/deepbump/LICENSE). Simpler runs it as a separate program; Simpler's code contains no DeepBump code.
 - Libraries installed on first use in %LOCALAPPDATA%\Simpler\deepbump-libs: onnxruntime (Microsoft, MIT), imageio (BSD 2-Clause), numpy (BSD 3-Clause), Pillow (MIT-CMU).
 
+### OpenSKP (reading SketchUp .skp files)
+- Author: Ahsan Mehmood — https://github.com/iamahsanmehmood/openskp
+- Version 1.7.0, unmodified copy in engine/skplibs. License: MIT (text in engine/skplibs/openskp-1.7.0.dist-info/licenses).
+- Libraries it uses, included in the same folder with their licenses: Shapely 2.2.0 (Sean Gillies and contributors, BSD 3-Clause) with GEOS (GNU LGPL 2.1, a separate library, in the DLLs of shapely.libs, replaceable), mapbox_earcut 2.1.0 (Samuel Kogler, ISC; earcut by Mapbox, ISC), defusedxml 0.7.1 (Christian Heimes, PSF license).
+
 ## Online services
 
 ### Poly Haven (3D models, materials, HDRIs and backgrounds)

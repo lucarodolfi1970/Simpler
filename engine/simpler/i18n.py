@@ -5,6 +5,15 @@ Simpler.exe sets the language at start-up (POST /api/settings {"lang": "en"}).
 LANG = "it"
 
 EN = {
+    # the reading of the SketchUp files (skp.py)
+    "Lettura del file SketchUp": "Reading the SketchUp file",
+    "File SketchUp non leggibile: {0}": "The SketchUp file could not be read: {0}",
+    "Il lettore dei file SketchUp non è disponibile: {0}": "The reader of SketchUp files is not available: {0}",
+    "Il file SketchUp non contiene modelli": "The SketchUp file holds no models",
+    "{0}: {1} di {2}": "{0}: {1} of {2}",
+    "Texture": "Textures",
+    "Forme": "Shapes",
+    "Oggetti": "Objects",
     'Modello animato: tenuta la posa del primo fotogramma (le immagini sono ferme)': 'Animated model: the pose of the first frame is kept (images are still)',
     # (1.76.56, Luca: «nel box rosso la scritta è in italiano») the names of the commands in «Busy · please wait»
     'Aggiungi': 'Add',

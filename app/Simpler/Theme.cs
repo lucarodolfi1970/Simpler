@@ -313,6 +313,7 @@ namespace Simpler
         public static readonly Geometry Ant = G("M12 3.2a1.7 1.7 0 1 0 0.01 0 M12 8.6a1.9 2.1 0 1 0 0.01 0 M12 13.8a3 3.9 0 1 0 0.01 0 M10.9 3.6 9 1.6 M13.1 3.6 15 1.6 M10.3 9.6 6.5 7.5 M13.7 9.6 17.5 7.5 M10.2 11 6 11.5 M13.8 11 18 11.5 M10.4 12.4 7 16 M13.6 12.4 17 16");   // slowest wheel speed
         public static readonly Geometry Walk = G("M13 2.5a1.6 1.6 0 1 0 0.01 0 M9.5 22l2.2-6.5 2.8 2.8V22 M11.7 15.5 11 9.5l4 2.3 2.2 3 M11 9.5 7.8 12v3.2");
         public static readonly Geometry Bike = G("M5.5 14.5a3.5 3.5 0 1 0 0.01 0 M18.5 14.5a3.5 3.5 0 1 0 0.01 0 M5.5 18l4-7.5h6l3 7.5 M9.5 10.5 8.5 7.5H6.5 M15.5 10.5 12.5 18h-7");
+        public static readonly Geometry Home = G("M3.5 11 12 4l8.5 7 M5.5 9.5V20h13V9.5 M10 20v-5.5h4V20");
         public static readonly Geometry Car = G("M3 16v-3.5L5.2 7h13.6l2.2 5.5V16z M3 12.5h18 M7 16v2.5 M17 16v2.5 M6.5 14.2h1.5 M16 14.2h1.5");
         public static readonly Geometry Gear = G("M12 9a3 3 0 1 0 0.01 0 M12 2.5v2.2 M12 19.3v2.2 M4.6 4.6l1.6 1.6 M17.8 17.8l1.6 1.6 M2.5 12h2.2 M19.3 12h2.2 M4.6 19.4l1.6-1.6 M17.8 6.2l1.6-1.6 M12 5.5a6.5 6.5 0 1 0 0.01 0");
         public static readonly Geometry Aperture = G("M12 3a9 9 0 1 0 0.01 0 M14.3 3.3 8.6 13.2 M20.5 9.5H9.1 M18.3 18.4 12.6 8.5 M9.7 20.7l5.7-9.9 M3.5 14.5h11.4 M5.7 5.6l5.7 9.9");

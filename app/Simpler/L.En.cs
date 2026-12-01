@@ -107,6 +107,8 @@ namespace Simpler
             ["Idee per Simpler"] = "Ideas for Simpler",
             ["Pagina delle idee: «Torna alla scena» la chiude"] = "Ideas page: «Back to the scene» closes it",
             ["Scena di esempio"] = "Example scene",
+            ["Home"] = "Home",
+            ["Home: il riquadro di avvio nella libreria, con la scena di esempio, le idee e le novità"] = "Home: the start box in the library, with the example scene, the ideas and the news",
             ["Tutto su Simpler, in italiano e in inglese, sul"] = "All about Simpler, in English and Italian, on the",
             ["sito ufficiale"] = "official website",
             ["Scena di esempio · Cosmetic shop"] = "Example scene · Cosmetic shop",

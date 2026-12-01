@@ -317,6 +317,9 @@ namespace Simpler
             bar.Children.Add(brand);
 
             var file = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            // (Luca: «aggiungi prima del pulsante new il pulsante Home che … esegue example scene aprendo la barra sotto con le
+            // icone») the start box of the library: the example scene, the ideas, the news of the site
+            file.Children.Add(HeaderButton(Icons.Home, L.T("Home"), L.T("Home: il riquadro di avvio nella libreria, con la scena di esempio, le idee e le novità"), () => { ShowLibraryTab("story"); return Task.CompletedTask; }));
             file.Children.Add(HeaderButton(Icons.New, L.T("Nuovo"), L.T("Nuova scena (Ctrl+N)"), async () => await NewProject()));
             // "Importa" is a menu (a model into the scene, many into the library, material fixes, library statistics):
             // the buttons that open a menu carry a small arrow; the others (Nuovo, Salva) act at once

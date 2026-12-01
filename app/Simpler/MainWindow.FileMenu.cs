@@ -56,16 +56,7 @@ namespace Simpler
                 m.Items.Add(i);
                 return i;
             }
-            // (1.78.4, Luca: «la storia di Simpler sparisce, mettilo come primo comando del menu: scena di esempio»; the story
-            // stays in the library, «Perché esiste Simpler»)
-            var sampleDir = System.IO.Path.Combine(AppContext.BaseDirectory, "samples", SampleFolder);
-            if (System.IO.File.Exists(System.IO.Path.Combine(sampleDir, SampleFile)))
-            {
-                // (Luca: «example scene non va bene, voglio che apra il riquadro dell'avvio sotto») the start box of the
-                // library, with the example project, the ideas and the free models
-                Item(L.T("Scena di esempio"), "", () => { _libraryTab = "story"; RenderLibrary(); return System.Threading.Tasks.Task.CompletedTask; });
-                m.Items.Add(new Separator());
-            }
+            // («Scena di esempio» is the Home button of the top bar now)
             Item(L.T("Nuova scena"), "Ctrl+N", NewProject);
             Item(L.T("Apri…"), "Ctrl+O", OpenProject);
             m.Items.Add(new Separator());

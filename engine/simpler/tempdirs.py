@@ -91,10 +91,46 @@ def stale():
     return out
 
 
+BLENDER_AGE = 3600                     # (seconds) a «blender_a<pid>» folder of a Blender that is gone, removed after an hour
+
+
+def stale_blender():
+    """(1.87.2 / 1.79.3, Luca: «perché lasciare sporcizia?») Blender makes its own folder in %TEMP% for every process
+    («blender_a01556»: on Windows the number is its process id) and removes it when it closes - but Simpler closes its
+    engines and render jobs by ending them, so every session left one: 50 found on Luca's computer. The folders of
+    Blenders that are gone, empty and an hour old at least, are removed (a number of a process ended may be given
+    again; an id above 99999 does not fit in the name: what has something inside is left alone)."""
+    base = tempfile.gettempdir()
+    out = []
+    try:
+        names = os.listdir(base)
+    except OSError:
+        return out
+    now = time.time()
+    for n in names:
+        if not n.startswith("blender_"):
+            continue
+        tail = n[len("blender_"):]
+        digits = tail.lstrip("abcdefghijklmnopqrstuvwxyz")
+        if not digits.isdigit() or len(tail) - len(digits) > 1:
+            continue                                   # (not a folder named by Blender: left alone)
+        d = os.path.join(base, n)
+        try:
+            if not os.path.isdir(d) or now - os.path.getmtime(d) < BLENDER_AGE or os.listdir(d):
+                continue                               # (only empty ones: the number can be cut for big process ids)
+        except OSError:
+            continue
+        pid = int(digits)
+        if pid == os.getpid() or _alive(pid):
+            continue
+        out.append(d)
+    return out
+
+
 def sweep():
     """At the start of the engine: the folders left by the engines before, removed (in the background: a few
     seconds with thousands of them). Returns how many."""
-    dirs = stale()
+    dirs = stale() + stale_blender()
     for d in dirs:
         shutil.rmtree(d, ignore_errors=True)
     return len(dirs)

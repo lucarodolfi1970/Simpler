@@ -1,4 +1,4 @@
-"""(1.76.37, Luca: «ci sono molti slider che sembrano non funzionare ... cosa ce ne facciamo?») Every slider of a panel
+"""(1.76.37) Every slider of a panel
 moved from one end to the other must change the picture. A scene with a terrain, its sea and a sphere at the water
 line; for each slider: a small path-traced picture at both ends, the mean difference of the pixels. Under LIMIT: the
 slider does nothing you can see there - it goes in the report (to fix, to explain, or to take away).

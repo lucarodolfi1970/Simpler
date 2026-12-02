@@ -23,7 +23,7 @@ namespace Simpler
 
         static string PreviewFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Simpler", "previews");
 
-        // (1.76.13, Luca: «il testo di ricerca deve valere solo per il menu selezionato») every tab of the library has
+        // (1.76.13) every tab of the library has
         // its own search text: going to another tab shows that tab's (empty the first time), coming back gives the
         // text it had
         readonly Dictionary<string, string> _searchByTab = new Dictionary<string, string>();
@@ -401,14 +401,14 @@ namespace Simpler
 
         string _appliedView = "";
 
-        /// <summary>(1.75.57, Luca's idea) The path tracing finished in the view: if it shows the scene opened last from
+        /// <summary>(1.75.57, the idea) The path tracing finished in the view: if it shows the scene opened last from
         /// its thumbnail and nothing changed since (the engine checks), it becomes the thumbnail of that scene - a green
         /// notice says so. «Aggiorna» on the scene gives back the thumbnail of the real-time view.</summary>
         async Task PathTracedThumb(string thumb)
         {
             if (_api == null || thumb == "") return;
             if (_appliedView == "") { AppLog.Write("path traced thumbnail: no scene opened, saved or updated from the view"); return; }
-            // (1.79.0, Luca: «ero su scene 4, ho cliccato su scene 2 e la miniatura della 4 si è trasferita sulla 2») the
+            // (1.79.0) the
             // scene this picture belongs to is the one open NOW: while waiting below another scene can be opened (it is
             // busy too), and the picture of the old one went to the new one - the engine saw no change since it opened
             var id = _appliedView;

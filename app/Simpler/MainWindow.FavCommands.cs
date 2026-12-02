@@ -11,7 +11,7 @@ using System.Windows.Shapes;
 
 namespace Simpler
 {
-    /// <summary>(1.76.32, Luca: «Simpler sta diventando pieno di funzionalità ... meno disorientante») Favourite
+    /// <summary>(1.76.32) Favourite
     /// commands of the right panel. A small yellow heart before every command (normal and in Avanzate): yellow
     /// outline and black inside when off, all yellow when on, black outline and yellow inside for the base commands
     /// (always there, cannot be taken away: a panel never ends up with one lonely command). The heart of the toolbar
@@ -22,7 +22,7 @@ namespace Simpler
     /// each command gets its heart (keyed by panel, section and its own label).</summary>
     public sealed partial class MainWindow
     {
-        // (1.76.46, Luca: «i cuoricini vanno bene ma il giallo resta un problema, tonalità di azzurro poco invadente»)
+        // (1.76.46)
         // a soft azure, quieter than the blue of the buttons; the empty heart only an outline, darker still
         static readonly Color FavYellow = Theme.C("#86B4E0");
         static readonly Color FavOff = Theme.C("#4D6C90");
@@ -73,7 +73,7 @@ namespace Simpler
             // is now «Profondità» in «Rilievo 3D»
             if (q[2] == L.T("Rilievo della roccia") && (q[1] == L.T("Colori dal terreno") || q[1] == L.T("Forma e roccia") || q[1] == L.T("Terreno")))
                 return q[0] + "|" + L.T("Rilievo 3D") + "|" + L.T("Profondità");
-            // (1.76.59, Luca: «due size non vanno bene») «Dimensione» of «Rilievo 3D» is now «Dimensione delle forme»
+            // (1.76.59) «Dimensione» of «Rilievo 3D» is now «Dimensione delle forme»
             if (q[1] == L.T("Rilievo 3D") && q[2] == L.T("Dimensione"))
                 return q[0] + "|" + q[1] + "|" + L.T("Dimensione delle forme");
             if (q[1] != L.T("Terreno")) return null;
@@ -132,7 +132,7 @@ namespace Simpler
                 if (card.Child is not StackPanel sp || sp.Children.Count < 2 || sp.Children[0] is not TextBlock title || (title.Tag as string) != "section")
                     continue;
                 var cmds = new List<Cmd>();
-                // (1.76.35, Luca: «il comando preferito non deve essere legato a un'istanza») a section named after what
+                // (1.76.35) a section named after what
                 // it shows (an ecosystem: «Thin grass», «Bush and grass») has a stable key of its own (Uid): one heart
                 // for all of them
                 var secKey = string.IsNullOrEmpty(title.Uid) ? title.Text : title.Uid;

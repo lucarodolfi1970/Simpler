@@ -15,7 +15,7 @@ EN = {
     "Forme": "Shapes",
     "Oggetti": "Objects",
     'Modello animato: tenuta la posa del primo fotogramma (le immagini sono ferme)': 'Animated model: the pose of the first frame is kept (images are still)',
-    # (1.76.56, Luca: «nel box rosso la scritta è in italiano») the names of the commands in «Busy · please wait»
+    # (1.76.56) the names of the commands in «Busy · please wait»
     'Aggiungi': 'Add',
     'Ambiente': 'Environment',
     'Cancella lo sporco dipinto': 'Clear the painted dirt',

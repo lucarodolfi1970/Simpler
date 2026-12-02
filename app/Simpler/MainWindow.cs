@@ -41,7 +41,7 @@ namespace Simpler
         readonly Dictionary<string, Button> _libraryMenuButtons = new();
 
         // library: menu → tabs (label in Italian, translated where shown)
-        // (1.78.1, Luca: «dobbiamo ripensare l'organizzazione della libreria») one menu per kind of thing; inside each the
+        // (1.78.1) one menu per kind of thing; inside each the
         // same sources in the same order: Simpler (what comes with the program, read only), I miei (imported or saved by
         // the user, with folders) and Online (Poly Haven, ambientCG: downloaded at the first use). «La storia» is in the
         // File menu now (Simpler still opens on it); the search box can look in the whole library (tab "search").
@@ -188,7 +188,7 @@ namespace Simpler
             Loaded += (_, __) => DiagService.Schedule(this);      // (the question about the diagnostics, once; then the automatic check)
             HookNotesAutoClose();
             Closing += OnClosingAsk;
-            // (each step said in the log: a session that does not end leaves its last line here - Luca: the engine was still
+            // (each step said in the log: a session that does not end leaves its last line here - the engine was still
             // holding its log a long time after closing)
             Closed += (_, __) =>
             {
@@ -317,8 +317,7 @@ namespace Simpler
             bar.Children.Add(brand);
 
             var file = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            // (Luca: «aggiungi prima del pulsante new il pulsante Home che … esegue example scene aprendo la barra sotto con le
-            // icone») the start box of the library: the example scene, the ideas, the news of the site
+            // the start box of the library: the example scene, the ideas, the news of the site
             file.Children.Add(HeaderButton(Icons.Home, L.T("Home"), L.T("Home: il riquadro di avvio nella libreria, con la scena di esempio, le idee e le novità"), () => { ShowLibraryTab("story"); return Task.CompletedTask; }));
             file.Children.Add(HeaderButton(Icons.New, L.T("Nuovo"), L.T("Nuova scena (Ctrl+N)"), async () => await NewProject()));
             // "Importa" is a menu (a model into the scene, many into the library, material fixes, library statistics):
@@ -368,7 +367,7 @@ namespace Simpler
             _pivotButton.VerticalAlignment = VerticalAlignment.Center;
             _pivotButton.Click += (_, __) => SetPivotEdit(!_pivotEdit);
             bar.Children.Add(_pivotButton);
-            // (1.78.3, Luca: «le luci … avrebbero dignità di un pulsante con una lampadina gialla») the lights are not
+            // (1.78.3) the lights are not
             // a library: a button that opens the kinds of light, one click puts it in the middle of the view
             Button? lightsBtn = null;
             lightsBtn = Theme.Button(Theme.IconText(Icons.Light, "", Theme.C("#F2C14E"), 17), Theme.Kind.Ghost, L.T("Aggiungi una luce: scegli il tipo, va al centro della vista; oppure trascinala dal menu nella vista, dove la lasci"));
@@ -430,7 +429,7 @@ namespace Simpler
             purge.Click += async (_, __) => await PurgeMemory();
             bar.Children.Add(purge);
 
-            // (1.78.4, Luca: «recuperiamo spazio nella toolbar») the three kinds of view in one button: it shows the one
+            // (1.78.4) the three kinds of view in one button: it shows the one
             // in use (Tempo reale at the start), its menu the three (Sagome, Tempo reale, Path tracing)
             _viewModeButton = Theme.Button(ViewModeContent(1), Theme.Kind.Ghost, L.T("Vista: Sagome, Tempo reale o Path tracing (barra spaziatrice: path tracing)"));
             _viewModeButton.Padding = new Thickness(10, 0, 10, 0);
@@ -440,8 +439,8 @@ namespace Simpler
             bar.Children.Add(_viewModeButton);
 
             // right side
-            // (1.75.32) the AI video: a small button with the clapperboard, after «Render finale»; (1.76.60, Luca) orange
-            // as every AI function, the clapperboard with the sparkles at its top right (Luca: «le stelline in alto a destra»); the AI picture before it
+            // (1.75.32) the AI video: a small button with the clapperboard, after «Render finale»; (1.76.60) orange
+            // as every AI function, the clapperboard with the sparkles at its top right; the AI picture before it
             _videoButton = Theme.Button(AiIcon(Icons.Clapper, true, Theme.AccentText), Theme.Kind.Ai, L.T("Video AI: un breve video tra due viste della scena (Krea)"));
             _videoButton.VerticalAlignment = VerticalAlignment.Center;
             _videoButton.Padding = new Thickness(0);
@@ -451,7 +450,7 @@ namespace Simpler
             DockPanel.SetDock(_videoButton, Dock.Right);
             bar.Children.Add(_videoButton);
 
-            // AI (the user's OpenAI key): (1.76.60, Luca: «sposta il tasto AI dopo quello del rendering») between Render
+            // AI (the user's OpenAI key): (1.76.60) between Render
             // finale and Video AI, a small camera with the sparkles at its top right, orange when the key works
             _aiButton = Theme.Button(AiIcon(Icons.Camera, true, Theme.TextSoft), Theme.Kind.Ghost, null);
             _aiButton.VerticalAlignment = VerticalAlignment.Center;
@@ -462,7 +461,7 @@ namespace Simpler
             DockPanel.SetDock(_aiButton, Dock.Right);
             bar.Children.Add(_aiButton);
 
-            // (1.76.60, Luca: «non scrivere render finale») the camera only, as the AI buttons beside it (the name in the tooltip)
+            // (1.76.60) the camera only, as the AI buttons beside it (the name in the tooltip)
             // (1.76.61) the same width and the same drawing as the AI buttons: the camera with a small sun (the light) at its
             // top right
             var render = Theme.Button(AiIcon(Icons.Camera, true, Theme.AccentText, Icons.Light), Theme.Kind.Primary, L.T("Render finale ad alta risoluzione"));
@@ -622,7 +621,7 @@ namespace Simpler
 
         /// <summary>Shows as many labels of the header as fit: when the buttons do not fit, the labels of the panel
         /// buttons go first, then those of the file buttons, then the project name and the brand.</summary>
-        // (1.78.4, Luca: «i pulsanti sono più larghi del necessario») a button left with its icon only gets a narrow
+        // (1.78.4) a button left with its icon only gets a narrow
         // padding and margin: its own (for text) would leave wide empty sides
         readonly Dictionary<Button, (Thickness pad, Thickness margin)> _headerRoomy = new();
         void ShowHeaderLabel(FrameworkElement e, bool on)
@@ -663,7 +662,7 @@ namespace Simpler
             QueueFitScale();
         }
 
-        // (15/11, Luca, a laptop with the text of Windows at 125-150%: «i pulsanti dei pannelli si vedono solo in parte») with
+        // (15/11, a laptop with the text of Windows at 125-150%) with
         // every label gone the bar can still be too narrow: the buttons added last (Qualità, the help, the first panels) were
         // cut away. The whole bar is then drawn smaller, as much as needed, so every command stays in sight.
         // (first version, same day: it measured the buttons by itself and answered to their changes at once - a loop that
@@ -723,7 +722,7 @@ namespace Simpler
         {
             if (b.Content is not StackPanel sp || sp.Children.Count == 0) return;
             // (1.75.12) icon only, a small chevron at its lower right corner, in the padding of the button: the menu
-            // is said without words and without making the button wider (the header was too narrow, Luca)
+            // is said without words and without making the button wider (the header was too narrow)
             var icon = sp.Children[0];
             sp.Children.Clear();
             var g = new Grid { ClipToBounds = false, VerticalAlignment = VerticalAlignment.Center };
@@ -846,7 +845,7 @@ namespace Simpler
             _treeScroll = new ScrollViewer { Content = _treeRows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, AllowDrop = true, Background = Brushes.Transparent };
             _treeScroll.Drop += async (_, e) => await OnTreeDrop(e, "");
             // (15/11) the right button on the empty part of the tree: a new empty group
-            // (Luca: «incolla … anche fuori dal gruppo dovrei poter fare incolla») and «Incolla» when something was copied:
+            // and «Incolla» when something was copied:
             // the menu is filled when it opens, with what applies then
             var emptyMenu = new ContextMenu();
             emptyMenu.Opened += (_, __) =>
@@ -902,7 +901,7 @@ namespace Simpler
                         foreach (var it in items)
                         {
                             var mi = new MenuItem { Header = L.T(it.label), IsCheckable = false, FontWeight = it.id == _libraryTab ? FontWeights.SemiBold : FontWeights.Normal };
-                            // (Luca: «rosse per simpler, gialle per mine e blu per package») the colours of their folders
+                            // the colours of their folders
                             var ic = SourceIcon(it.label);
                             if (ic != null) mi.Icon = ic;
                             var id = it.id;
@@ -926,8 +925,7 @@ namespace Simpler
                 else FilterLibrary();
             };
             tabs.Children.Add(_librarySearch);
-            // (1.78.4, Luca: «metti questa parte sopra al menu a sinistra, se no non si legge se le cartelle hanno molti
-            // rami») the path of the folders on its own row above the menus, from the left, always the same height (the
+            // (1.78.4) the path of the folders on its own row above the menus, from the left, always the same height (the
             // 3D view does not change size from one section to another); a long path shows its end
             _libraryCrumbs = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center,
                                               Visibility = Visibility.Collapsed };
@@ -1157,9 +1155,9 @@ namespace Simpler
 
         void OnKey(object sender, KeyEventArgs e)
         {
-            // (Luca: «Ctrl+C è stato fatto ma non copia») typing in the ideas page: every key belongs to the page
+            // typing in the ideas page: every key belongs to the page
             // (Ctrl+C/V/Z, Delete, W/E/R...), not to the scene - it took Ctrl+V as a paste of objects
-            // (Luca: «non lo hai risolto, devo poter incollare il testo!») the web view is a window of its own: WPF does not
+            // the web view is a window of its own: WPF does not
             // see the focus inside it (IsKeyboardFocusWithin stays false), the keys it hands over come with the web view
             // itself as source - so the source and the focused element are looked at too
             if (_ideasPanel != null && (InSitePage(e.OriginalSource) || InSitePage(Keyboard.FocusedElement) || _ideasWeb?.IsKeyboardFocusWithin == true)) return;

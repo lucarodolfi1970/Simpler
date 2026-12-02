@@ -1,4 +1,4 @@
-"""(1.76.49, Luca: «è importante che non accumuli spazzatura, occupa giga») The caches on disk of the engine: the shape of
+"""(1.76.49) The caches on disk of the engine: the shape of
 the terrains (terrcache) and the simplified models that tell what hides the view (occcache). Both are only a help:
 whatever is missing is computed again. Kept small: at most LIMITS (size and files), nothing older than MAX_DAYS
 unused (a file read is «used»: its date is renewed), half-written files away. Pruned after every write and at every
@@ -9,7 +9,7 @@ import time
 
 MAX_DAYS = 30
 LIMITS = {"terrcache": (150e6, 12), "occcache": (400e6, 60),     # bytes, files
-          # (1.76.51, audit: 23 GB of the view cache and 11 GB of reduced textures on Luca's PC, never cleaned) the
+          # (1.76.51, audit: 23 GB of the view cache and 11 GB of reduced textures on an RTX 4080, never cleaned) the
           # caches of the real-time view: the points of the distributions, the prototypes of the models (.glb and its
           # .json, together), the reduced textures. All made again when missing (a prototype: a few seconds)
           "viewcache/points": (2e9, 2000), "viewcache/proto": (4e9, 1600), "texcache": (3e9, 15000)}
@@ -89,7 +89,7 @@ VIEW_FILES_AGE = 2 * 3600     # (s) a file of the view of another engine session
 def prune_view_files():
     """(1.76.51, audit) The maps of the view (rain/: shelter, snow mantle, ice, painted dirt and wet, flakes - named
     <kind>_<pid>_<rev>): each kind took away only its own older files when it wrote a new one, so the last one of
-    a session stayed forever (132 MB of a snow mantle, Luca). Files of another engine session, not touched for
+    a session stayed forever (132 MB of a snow mantle). Files of another engine session, not touched for
     two hours, go (a final render still reading one has long finished). -> bytes freed."""
     d = folder("rain")
     if not os.path.isdir(d):

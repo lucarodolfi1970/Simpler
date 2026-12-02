@@ -12,7 +12,7 @@ INTERNAL_KEY = "simpler_internal"
 SOURCE_KEY = "simpler_source"
 
 CM = 0.01  # API lengths are centimetres, Blender works in metres
-# (20/11, Luca) the version of Simpler.exe (start_engine --app-version): written in every project saved («savedWith»),
+# (20/11) the version of Simpler.exe (start_engine --app-version): written in every project saved («savedWith»),
 # so an older Simpler that opens it can warn
 APP_VERSION = ""
 
@@ -379,7 +379,7 @@ def object_json(ob):
                 rev += ":" + hashlib.sha1("|".join(keys).encode()).hexdigest()[:8]
             out["paintRev"] = rev
             out["paintCount"] = len(pts.data.vertices)
-    # (Luca: «il menu di destra deve tenere conto del tipo oggetto») what Simpler made it as: the menus of the app
+    # what Simpler made it as: the menus of the app
     # leave out what does not apply to it (a zone of a terrain is not a model to optimize or turn into vegetation)
     role = ("ground" if ob.get("simpler_ground") else "zone" if ob.get("simpler_terrain_zone")
             else "terrain" if ob.get("simpler_terrain") and ob.type == "EMPTY" else "scree" if ob.get("simpler_scree")
@@ -452,7 +452,7 @@ def proto_key(root):
 
 
 def _empty_split(o):
-    """(1.76.31, Luca: «Elimina la suddivisione» took it from the panel but not from the scene tree) a part of «Dividi
+    """(1.76.31,  took it from the panel but not from the scene tree) a part of «Dividi
     zona» taken away keeps its object with an empty mesh (Ctrl+Z gives it back): not listed while empty."""
     z = o.get("simpler_terrain_zone")
     if not isinstance(z, str) or not z or o.type != "MESH":

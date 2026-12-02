@@ -71,7 +71,7 @@ namespace Simpler
             if (_objFolder != "" && (!_modelFolders.Contains(_objFolder) || IsVegFolder(_objFolder) || IsSimplerFolder(_objFolder) || IsPackFolder(_objFolder))) _objFolder = "";
             RenderCrumbs(root, _objFolder, f => _objFolder = f, null);
             if (_objFolder != "") _libraryTiles.Children.Add(UpTile(ParentFolder(_objFolder), f => _objFolder = f, true));
-            // (1.79, Luca: «perché new folder è in fondo a destra?») «Nuova cartella» first, with the tiles that add
+            // (1.79) «Nuova cartella» first, with the tiles that add
             _libraryTiles.Children.Add(NewFolderTile("model", _objFolder));
             // (the primitives of Simpler: Modelli 3D ▸ Primitive since 1.68.3, no more a folder here)
             foreach (var f in _modelFolders.Where(f => ParentFolder(f) == _objFolder && !IsVegFolder(f) && !IsSimplerFolder(f) && !IsPackFolder(f)).OrderBy(f => f, StringComparer.CurrentCultureIgnoreCase))
@@ -269,8 +269,7 @@ namespace Simpler
             OItem(L.T("Raddrizza"), L.T("Simpler gira il modello visto dall'alto in modo che il suo lato lungo stia sull'asse rosso X"), "auto");
             OItem(L.T("Gira di 90°"), L.T("Un quarto di giro attorno all'asse verticale"), "rot90");
             OItem(L.T("Gira di 180°"), L.T("Mezzo giro: il davanti dall'altra parte"), "rot180");
-            // (Luca: «se prendo il gizmo per appoggiare la pianta al pavimento ruota di 90 gradi … un comando che possa
-            // risolvere») the turn the file gave the model goes into its shape: its up is the vertical again
+            // the turn the file gave the model goes into its shape: its up is the vertical again
             OItem(L.T("Correggi gli assi"), L.T("Se il modello, spostato con il quadratino giallo del gizmo per appoggiarlo, si gira di 90° o si sdraia: Simpler porta la sua verticale sull'asse Z senza spostarlo né girarlo. Vale per i nuovi inserimenti; le copie già nella scena vanno inserite di nuovo"), "bake");
             menu.Items.Add(orient);
             menu.Items.Add(new Separator());
@@ -346,7 +345,7 @@ namespace Simpler
             var first = _scene.ById[ids[0]];
             var folder = ModelFolderShown();
             if (ReadOnlyFolder(folder)) folder = "";        // (the library shows a red folder: the dialog starts from the main one, never there)
-            // (Luca: «c'è tutta la libreria ma non "I miei"») only the folders of the part you are saving into: Modelli 3D ▸ I miei
+            // only the folders of the part you are saving into: Modelli 3D ▸ I miei
             // (without Vegetazione, Simpler and the packs) or, from Vegetazione ▸ Le mie piante, the plants' own folders
             // a model that came from the library: its own folder first (if it still exists and is not a read-only one)
             if (ids.Count == 1)

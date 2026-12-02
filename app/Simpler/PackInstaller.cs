@@ -65,7 +65,7 @@ namespace Simpler
             return ms.ToArray();
         }
 
-        /// <summary>(Luca: «una voce package a cartelle blu») every pack has its own folder under «Packages» (Modelli 3D ▸
+        /// <summary> every pack has its own folder under «Packages» (Modelli 3D ▸
         /// Packages, Vegetazione ▸ Packages): Packages/&lt;title&gt;/&lt;path chosen by the author&gt;. What a pack brings is
         /// apart from Simpler's own models and from the user's, and its uninstall takes away just that folder.</summary>
         public string Destination(string part, string path, string title)
@@ -315,7 +315,7 @@ namespace Simpler
                 var kept = (old?["kept"] as JsonArray)?.Select(x => (string?)x ?? "").ToHashSet(StringComparer.Ordinal) ?? new HashSet<string>(StringComparer.Ordinal);
                 foreach (var id in ids)
                     if (!oldIds.Contains(id) && !others.Contains(id) && File.Exists(Path.Combine(_lib, id + ".json"))) kept.Add(id);
-                // (Luca: the author's own models went into «Packages» and left his Simpler folders) where each of them
+                // (the author's own models went into «Packages» and left his Simpler folders) where each of them
                 // was before the pack: uninstalling (or a version without it) puts it back there
                 var keptFrom = (old?["keptFrom"] as JsonObject)?.DeepClone() as JsonObject ?? new JsonObject();
                 foreach (var id in kept)
@@ -527,7 +527,7 @@ namespace Simpler
             packs.Remove(packId);
             var orphans = reg["orphanFolders"] as JsonArray ?? new JsonArray();
             foreach (var x in made) orphans.Add(x.DeepClone());
-            // (Luca: «è giusto lasciare la cartella?») its folders in «Packages» go too, even if they were there before it
+            // its folders in «Packages» go too, even if they were there before it
             var own = new[] { Destination("models", "", (string?)p["title"] ?? ""), Destination("plants", "", (string?)p["title"] ?? "") };
             foreach (var f in ((p["folders"] as JsonArray)?.Select(x => (string?)x ?? "") ?? Enumerable.Empty<string>()).SelectMany(WithParents)
                               .Concat(LoadFolders().Where(f => own.Any(o => f == o || f.StartsWith(o + "/", StringComparison.Ordinal)))).Distinct())

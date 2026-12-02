@@ -1,4 +1,4 @@
-"""(1.78.4, Luca: «cambio lo slider stagione e boom foglie bianche») An imported material with a black emission (the
+"""(1.78.4) An imported material with a black emission (the
 default strength 1 of every FBX/glTF) is read as no emission, and a change of anything else (the season of a leaf)
 never turns a black emission into a white glow; switching the light on still makes a black filter white.
 Run inside Blender:

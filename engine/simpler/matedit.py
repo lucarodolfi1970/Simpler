@@ -42,7 +42,7 @@ GLASS_PRESETS = {"vetro": (1.52, 58.0), "acqua": (1.333, 55.7), "diamante": (2.4
 
 def _map():
     # scale (1.75.60): the map bigger (2 = twice as big) than the material's UV, on its own - a glossiness or normal map
-    # over many tiles of a floor instead of the same stain on every tile (Luca, as in 3ds Max)
+    # over many tiles of a floor instead of the same stain on every tile (as in 3ds Max)
     return {"image": "", "channel": "", "strength": 1.0, "invert": False, "scale": 1.0}
 
 
@@ -78,12 +78,12 @@ DEFAULTS = {
                "tintMap": _map(), "tint": [0.6, 0.15, 0.12]},
     "foliage": {"enabled": False, "part": "foglie", "season": 0.0, "translucency": 0.5, "back": 0.3, "inner": 0.3,
                 "variation": 0.3, "red": 0.5},
-    # type «Interni» of the editor (1.79.0, Luca: «parallax room»): a room behind every window of a flat glass - the
+    # type «Interni» of the editor (1.79.0: «parallax room»): a room behind every window of a flat glass - the
     # surface split in cells of roomW × roomH (metres, along the axes of the object), each one a box depthM deep
     # seen through the glass (interior mapping); room = a picture of engine/assets/interiors; bright = its light
     # night lights: lightsOn = lit, dusk = only when the Ambiente is dark (dusk.py), power = their strength, kelvin =
     # warm or cold, share = the part of the rooms that have the light on (each room picked by its place)
-    # map (Luca: «queste sono parallax credo standard ma se le carico il tuo materiale non funziona»): a room picture in
+    # map: a room picture in
     # the usual 3×3 cross (INTERIOR_TILES) instead of the picture of engine/assets/interiors
     "interior": {"enabled": False, "room": "room_test", "roomW": 4.0, "roomH": 3.0, "depthM": 4.0, "bright": 0.4,
                  "lightsOn": False, "dusk": True, "power": 1.5, "kelvin": 3000.0, "share": 0.6, "map": _map(), "stretch": False},
@@ -166,7 +166,7 @@ FOLIAGE_NOISE_M = 1.2        # size of the slow noise that makes whole branches 
 FOLIAGE_START, FOLIAGE_SPREAD, FOLIAGE_LIFE, FOLIAGE_STRETCH = 0.1, 0.5, 0.45, 2.2
 
 
-# (1.79.0, Luca: «se è una vegetazione puoi aggiungere season, così posso fare un mix di colori di foglie») a leaf
+# (1.79.0) a leaf
 # material used by a scatter with its own season per model: its season is read from the piece (instancer attribute
 # PIECE_SEASON = 1 + season; 0 = the material's own) - only these materials get the extra nodes
 PIECE_SEASON = "simpler_season"
@@ -204,10 +204,9 @@ INTERIOR_REF = ("simpler_sc_ref_x", "simpler_sc_ref_y", "simpler_sc_ref_z")   # 
 INTERIOR_UP = ("simpler_up", "simpler_up_s")   # and which of their axes is up in the scene (1, 2, 3 = X, Y, Z) and its sign
 INTERIOR_NIGHT_NODE = "simpler_interior_night"                     # the strength of the night lights (dusk.py)
 INTERIOR_BRIGHT_NODE = "simpler_interior_bright"                   # the daylight of the room now (dusk.py)
-# (Luca: «se light on è spento di notte la stanza NON deve emettere luce … room light deve diventare 0,05») the light
+# the light
 # of the room when the Ambiente is dark: at most this, as a very faint night glow - the real light is «Luci accese»
-# (Luca, 12/11: «anche con 0,01 la luce di notte è forte, immagina una stanza in un grattacielo al buio … serve un
-# equivalente 0,005»: the night exposure makes 0.05 look like a lit room)
+# (the night exposure makes 0.05 look like a lit room)
 INTERIOR_DARK_ROOM = 0.005
 # (1.79.0) a room picture in the usual 3×3 cross, the tiles (column, row from the bottom): the back wall in the middle,
 # the ceiling above it, the floor under it, the left and right walls at its sides (each tile touching the back wall
@@ -241,7 +240,7 @@ def interior_bright(it, dark=None):
 
 
 def interior_pass(mats=None):
-    """(1.79.0, Luca: «è giusto che si veda così in 4 sezioni?») the rooms start from the lowest corner of each object
+    """(1.79.0) the rooms start from the lowest corner of each object
     (its box, in its own space): the bottom of a building is a floor, its edge a wall - not the origin of the object,
     which cut a small object in four rooms. Stored on the objects that use an «Interni» material."""
     for mat in (mats if mats is not None else list(bpy.data.materials)):
@@ -254,11 +253,10 @@ def interior_pass(mats=None):
             if ob.type != "MESH":
                 continue
             lo = [min(c[i] for c in ob.bound_box) for i in range(3)]
-            # (Luca: «non è vero questi sono cubi molto grandi») a cube made big with the scale: its own space is
+            # a cube made big with the scale: its own space is
             # still 1 m, so a room of 4 m filled more than the whole cube - the size of the object in the scene
             sc = [max(1e-6, abs(v)) for v in ob.matrix_world.to_scale()]
-            # (Luca: «con fit the model spento metto le dimensioni corrette, poi lo accendo: l'immagine resta uguale a
-            # quella sistemata ma posso ingrandire il modello a piacimento») «Si adatta al modello»: the scale the object
+            # the scale the object
             # had when it was switched on stays the one of the rooms - as they were then; scaling it later stretches them
             if (p.get("interior") or {}).get("stretch"):
                 if not all(k in ob for k in INTERIOR_REF):
@@ -269,7 +267,7 @@ def interior_pass(mats=None):
                 for k in INTERIOR_REF:
                     if k in ob:
                         del ob[k]
-            # (Luca: «su un piano poi non si vede proprio niente») a plane stood up: its own Z is horizontal in the scene,
+            # a plane stood up: its own Z is horizontal in the scene,
             # its face was taken for a roof - up is the axis of the object nearest to the up of the scene (the floors
             # from its lowest side: the other end of that axis when it points down)
             m3 = ob.matrix_world.to_3x3()
@@ -556,7 +554,7 @@ def _leads_to_image(sock):
     return False
 
 
-# (1.78.4, Luca: «problema di opacità con plantfactory») a map called «Transparency» (PlantFactory, other plant and
+# (1.78.4) a map called «Transparency» (PlantFactory, other plant and
 # 3D programs) can be white where the surface is NOT there - the opposite of an opacity map - or (same name, other
 # plants of the same program) an opacity map: which one is told by its border (map_background)
 def transparency_named(image):
@@ -802,7 +800,7 @@ def _read_principled(mat, out, bsdf):
             p["emission"]["map"] = _read_map(ec, uv)
         elif p["emission"]["nits"] > 0 or sum(ec.default_value[:3]) > 0.003:
             p["emission"]["color"] = _lin(ec.default_value)
-        # (1.78.4, Luca: «cambio lo slider stagione e boom foglie bianche») a black colour with the default strength
+        # (1.78.4) a black colour with the default strength
         # (1 in Blender: every imported file) is no emission at all: read as off, not as 683 nits of black light
         # that the next change turned into a white glow
         if not ec.is_linked and not es.is_linked and sum(ec.default_value[:3]) <= 0.003:
@@ -816,7 +814,7 @@ def _read_principled(mat, out, bsdf):
             return
         sock = al
         s = _source(al)
-        # (Luca: cespugli con le foglie piene) a glTF «MASK» material: the importer of Blender links 1 - (alpha < cut-off),
+        # (cespugli con le foglie piene) a glTF «MASK» material: the importer of Blender links 1 - (alpha < cut-off),
         # read as the alpha of the texture (cut out). Before, the material was unreadable and the leaves came out solid
         if (s and s[0].type == "MATH" and s[0].operation == "SUBTRACT" and not s[0].inputs[0].is_linked
                 and abs(s[0].inputs[0].default_value - 1.0) < 1e-6):
@@ -835,7 +833,7 @@ def _read_principled(mat, out, bsdf):
             other = None
         m = _read_map(sock, uv)
         if m["channel"] == "A" and not _image_has_alpha(m["image"]):
-            # (Luca: «i materiali hanno qualche problema», trees of OBJ files) the Alpha of a picture with no alpha
+            # (trees of OBJ files) the Alpha of a picture with no alpha
             # channel (the OBJ import of Blender links «map_d» this way) is always 1: a grey opacity map is read by its
             # grey - read as alpha it was all «surface», then turned inside out by its white border: no leaves at all.
             # The colour picture's own «alpha» likewise is no cut-out.
@@ -897,7 +895,7 @@ def _read_principled(mat, out, bsdf):
 RELIEF_TYPES = ("attuale", "nessuno", "canaloni", "fratture", "cenge")
 RELIEF_DEF = {"rtype": "attuale", "rsize": 1.0, "rdetail": 0.5, "rwhere": 0.5, "rorient": 0.0,
               "rdisp": False, "ramp": 1.0, "rfine": 0.5,
-              # (1.76.58, Luca: «true displacement deve avere anche l'opzione per caricare una displacement») a map of
+              # (1.76.58) a map of
               # the user's own in place of the kind, a colour map of the same set, their size and turn on the walls
               "rmap": "", "rcolor": "", "rcamt": 1.0, "rmsize": 10.0, "rmrot": 0.0, "rmanti": False}
 # (set in place: update_relief_values; rfine: the subdivision of the zones, _sync_displacement)
@@ -1601,12 +1599,12 @@ class _Builder:
         return isinstance(t, dict) and bool(t.get("on", True)) and any(float(t.get(k, 0)) > 0 for k in ("streaks", "bands", "ridges", "wet"))
 
     def _relief_on(self):
-        """(1.76.41, Luca: «dovrebbe essere in Forma e roccia») the relief of the rock, with or without the colours."""
+        """(1.76.41) the relief of the rock, with or without the colours."""
         t = self.p.get("tone")
         return isinstance(t, dict) and float(t.get("relief", 0)) > 0 and relief_params(t)["type"] != "nessuno"
 
     def _wall_groups(self, geo, conv, across_m, tall_m):
-        """(1.76.43, Luca: the walls «a pettine» - the same creases and streaks side by side over the whole wall) where
+        """(1.76.43: the walls «a pettine» - the same creases and streaks side by side over the whole wall) where
         the creases and streaks of a wall go: in groups (a noise <across_m> wide, <tall_m> tall: patches of wall with
         them, smooth slabs without), many in the gullies, few on the crests (conv: crest 1, gully 0). 0..1."""
         pos = self.node("ShaderNodeSeparateXYZ")
@@ -1786,11 +1784,11 @@ class _Builder:
         return n.outputs[0]
 
     def tone_relief(self, nrm):
-        """(1.76.40, Luca: «tutto molto convincente tranne la parte dietro dei monti») The rock's own relief in the
+        """(1.76.40) The rock's own relief in the
         shading, where the mesh cannot hold it: far from the camera the terrain has a point every 6-20 m and its walls
         came out smooth, like clay. On the steep faces, in metres, sized by the thickness of the layers. A bump on the
         normal: the shape stays, the light reads it.
-        (1.76.53, Luca: «Rilievo 3D», a card of its own with pictures) the kind of relief (relief_params): «Attuale»
+        (1.76.53: «Rilievo 3D», a card of its own with pictures) the kind of relief (relief_params): «Attuale»
         (risers and benches of the layers, creases down the wall, a broken ridged surface - as before), «Canaloni
         erosi», «Parete fratturata», «Strati a cenge»; and its numbers - size, depth, detail, where, orientation - on
         value nodes set in place."""
@@ -1851,7 +1849,7 @@ class _Builder:
         h = self._math("ADD", h, self._math("MULTIPLY", self._math("MULTIPLY", fr_, M(0.06)), amt))
         h = self._math("MULTIPLY", h, mask)
         if rp["disp"]:
-            # (1.76.55, Luca: «Displacement vero» in the Avanzate of «Rilievo 3D») the same relief made real geometry in
+            # (1.76.55: «Displacement vero» in the Avanzate of «Rilievo 3D») the same relief made real geometry in
             # the final render (adaptive subdivision of the zone: _disp_settings): its part rw - the zone's
             # simpler_rw, 0 on the borders with the other zones (each zone is a mesh of its own: moved there they
             # would part) - goes to the displacement, × Ampiezza; the rest stays the bump. In the path tracing of the
@@ -2534,7 +2532,7 @@ class _Builder:
                 self.link(geo.outputs["Position"], nsrc.inputs["Vector"])
             nz = self._math("MULTIPLY_ADD", nsrc.outputs["Fac"], sign * irr, -0.5 * sign * irr)
             nz.node.name = f"simpler_eb_nz{i_part}"
-            # (1.76.56, Luca: «guarda in basso com'è tutto seghettato») the lighter texture comes through first - right
+            # (1.76.56) the lighter texture comes through first - right
             # for stones of a texture of a metre or two; a photo of a whole cliff (tens of metres) put its light
             # and dark patches, with their sharp outlines, as the border: teeth of metres. Its share fades with its
             # size (blend_lum_weight); the same on both sides, so the two borders stay each other's complement.
@@ -3360,7 +3358,7 @@ PENDING_KEY = "simpler_build_pending"     # (1.76.56) params stored, node tree n
 
 
 def apply_deferred(mat, params):
-    """(1.76.56, Luca: «ogni azione … innesca un'attesa infinita») The params of a material stored at once, its node
+    """(1.76.56) The params of a material stored at once, its node
     tree made only when Cycles needs it (flush_pending: the path tracing of the view, the final render, an export).
     The terrain's six materials were made again at every edit of one of them - each holds the others in its border
     blend, thousands of nodes, 25-31 s per click - also in SmartView, where nothing draws them: the real-time view
@@ -3386,7 +3384,7 @@ def flush_pending(mats=None):
     """(1.76.56) The node trees left for later (apply_deferred) made now, before Cycles draws them. Nothing pending:
     a loop over the materials, no cost. -> how many were made."""
     from . import proxies
-    # (only those drawn: a copy kept for Ctrl+Z waits until it is put back - Luca's log: 7 made, one an old copy)
+    # (only those drawn: a copy kept for Ctrl+Z waits until it is put back - the log: 7 made, one an old copy)
     todo = [m for m in (mats if mats is not None else bpy.data.materials)
             if m is not None and m.get(PENDING_KEY) and m.users - int(m.use_fake_user) > 0]
     if not todo:
@@ -3411,7 +3409,7 @@ def flush_pending(mats=None):
 
 
 def update_blend_values(mat, params):
-    """(1.76.50, Luca: «Sfumatura dei bordi» 28 s) A terrain material whose border blend changes only in its numbers
+    """(1.76.50,  28 s) A terrain material whose border blend changes only in its numbers
     (how wide, how irregular): those numbers set in place on the nodes edge_blend named, no tree made again (a
     material of a terrain is hundreds of nodes, and Blender makes each one slower the bigger the tree). -> False when
     the tree is not the same shape (then it is made again as before)."""

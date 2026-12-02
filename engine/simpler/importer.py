@@ -37,7 +37,7 @@ def import_model(path, parent_id="", texture_folders=None, merge=False, location
 def _freeze_pose(obs):
     """(1.80.38) An animated model (a skeleton with its clips, keyframes on its pieces): Cycles drew the pose of the clip
     at the scene's frame, the real-time view the rest pose of the skeleton - a diver swimming in the path tracing and
-    standing in the view (Luca, 24/11). Simpler makes still images: the pose of the first frame is made the shape of
+    standing in the view (24/11). Simpler makes still images: the pose of the first frame is made the shape of
     the pieces (as both views then draw it) and the clips are taken away (no motion blur from them either).
     -> how many pieces had their pose fixed (0: nothing animated)."""
     skinned = [o for o in obs if o.type == "MESH" and any(m.type == "ARMATURE" for m in o.modifiers)]
@@ -96,7 +96,7 @@ def _freeze_pose(obs):
 
 
 def _drop_bone_shapes(obs):
-    """(1.79.3, Luca: the shark of a glTF came with a sphere of 2 m at the origin, 74 m from the shark: «frame» and the
+    """(1.79.3: the shark of a glTF came with a sphere of 2 m at the origin, 74 m from the shark: «frame» and the
     import at the centre of the view aimed between the two) The glTF importer of Blender makes an «Icosphere» to draw
     the bones of a skeleton (pose_bone.custom_shape), in a hidden collection: not part of the model - in Simpler it
     became a piece of it, drawn by the view and by the path tracing. The library import already left them out
@@ -193,7 +193,7 @@ def _import_model(path, parent_id, texture_folders, merge=False, location=None, 
             ob.parent = root
             ob.matrix_parent_inverse.identity()
             ob.matrix_world = world
-    # (1.80.39, Luca: «già in importazione si può importare corretto») the size chosen in the import dialog: the
+    # (1.80.39) the size chosen in the import dialog: the
     # whole model scaled from the origin of the file (several files with the same factor stay aligned)
     if abs(f - 1.0) > 1e-9:
         root.scale = (f, f, f)

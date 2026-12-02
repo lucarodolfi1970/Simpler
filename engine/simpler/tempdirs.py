@@ -95,9 +95,9 @@ BLENDER_AGE = 3600                     # (seconds) a «blender_a<pid>» folder o
 
 
 def stale_blender():
-    """(1.87.2 / 1.79.3, Luca: «perché lasciare sporcizia?») Blender makes its own folder in %TEMP% for every process
+    """(1.87.2 / 1.79.3) Blender makes its own folder in %TEMP% for every process
     («blender_a01556»: on Windows the number is its process id) and removes it when it closes - but Simpler closes its
-    engines and render jobs by ending them, so every session left one: 50 found on Luca's computer. The folders of
+    engines and render jobs by ending them, so every session left one: 50 found on the computer. The folders of
     Blenders that are gone, empty and an hour old at least, are removed (a number of a process ended may be given
     again; an id above 99999 does not fit in the name: what has something inside is left alone)."""
     base = tempfile.gettempdir()

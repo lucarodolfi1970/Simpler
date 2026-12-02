@@ -46,7 +46,7 @@ namespace Simpler
             RenderProps(true);          // (15/11: the panel the user asked for is always shown - never held back by a slider «in use»)
         }
 
-        int _rsSeq;          // (Luca: «i cursori tornano al valore precedente») changes sent: an older reading does not overwrite their answer
+        int _rsSeq;          // changes sent: an older reading does not overwrite their answer
 
         /// <summary>Every change of the render settings goes through here: its answer is the new state only if no later change was
         /// sent, and a reading asked before one of them (LoadRenderSettings) never overwrites it.</summary>
@@ -250,7 +250,7 @@ namespace Simpler
             // ---- caustics, reflections, fireflies
             var cr = new StackPanel();
             cr.Children.Add(SectionTitle(L.T("Caustiche, riflessi e rifrazioni")));
-            // one clear switch: off / on. (19/11, Luca: «facciamo la 1 perché così confonde e basta») «Normali» is gone: it
+            // one clear switch: off / on. (19/11) «Normali» is gone: it
             // left only the caustics Cycles finds by itself, invisible with small lights (spot, point, sun) - the same
             // picture as «Spente». «Attive» is the old «Nitide». mode keeps 0 / 2 for the code below.
             bool refl = B("causticsReflective"), refr = B("causticsRefractive");
@@ -280,7 +280,7 @@ namespace Simpler
                 };
             }
             cr.Children.Add(Row(L.T("Caustiche"), cmodes));
-            // (19/11, Luca: «continuo a non capire a cosa servono») what is on, said plainly and in sight: the two
+            // (19/11) what is on, said plainly and in sight: the two
             // kinds of caustics and the light of the water; the three sliders that only clean the path tracing apart
             if (mode > 0)
             {

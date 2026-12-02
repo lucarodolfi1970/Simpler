@@ -25,7 +25,7 @@ namespace Simpler
 
         TextureViewer() : base(L.T("Texture"), 600)
         {
-            // (1.75.55) not Topmost: an owned window stays above Simpler only - other programs can go over it (Luca)
+            // (1.75.55) not Topmost: an owned window stays above Simpler only - other programs can go over it
             ShowInTaskbar = false;
             var sp = Body;
             sp.Margin = new Thickness(18, 0, 18, 18);

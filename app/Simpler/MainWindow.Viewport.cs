@@ -298,7 +298,7 @@ namespace Simpler
                 var opts = new CoreWebView2EnvironmentOptions(
                     "--disable-features=CalculateNativeWinOcclusion --disable-background-timer-throttling " +
                     "--disable-renderer-backgrounding --disable-backgrounding-occluded-windows " +
-                    // (14/11, measured on Luca's card: a shader of the view costs 0,2-0,6 s the first time and 0,015 s when the card
+                    // (14/11, measured on an RTX 4080: a shader of the view costs 0,2-0,6 s the first time and 0,015 s when the card
                     // finds it in its cache) the cache of compiled shaders of Chromium is 6 MB by default: room for all the
                     // shaders of big projects, in memory and on disk, so each one is paid once and not at every opening
                     // (15/11: once the video card closed the view while a project opened - GpuProcessExited; cause not known, the cache in
@@ -374,7 +374,7 @@ namespace Simpler
                         // the viewer restarted after a crash: reload the last view, no new export
                         _recovering = false;
                         SendToWeb(new { type = "load", url = _loadedUrl, frame = (string?)null, big = true });
-                        // (15/11, Luca: «il progetto riaperto e la camera in un altro punto», log: the video card closed the view while
+                        // (15/11,, log: the video card closed the view while
                         // the project was opening - GpuProcessExited - and the view started again stood at its first framing,
                         // on the bare ground) the framing it had: the one of the project just sent, or the last one of the view
                         var back = _cameraToRestore ?? _lastCamera;
@@ -666,7 +666,7 @@ namespace Simpler
         async Task<string?> CaptureViewSnapshot(int w = 320, int h = 200, double q = 0.85)
         {
             if (!_webReady) return null;
-            // (15/11, Luca: «Object reference not set…» opening the looks while the view was busy) two requests at the same
+            // (15/11,  opening the looks while the view was busy) two requests at the same
             // time shared these fields: the first to end put the wait to null and the other one fell on it. Each request keeps
             // its own wait; the fields only say which one the answer of the view is for (the last asked)
             var id = Guid.NewGuid().ToString("N");
@@ -989,7 +989,7 @@ namespace Simpler
                     AppLog.Write($"3D view: {ids.Count} new objects not exported ({state}), whole view prepared again");
                     return false;
                 }
-                // (Luca: «il nome del gatto nella treeview è sparito ma il gatto no») the export takes seconds: an object deleted
+                // the export takes seconds: an object deleted
                 // meanwhile (a library model opened for its parts, then deleted) is not added - its pieces would stay in the
                 // view as an object the list does not have
                 var gone = _scene.ById.Count > 0 ? ids.Where(i => !_scene.ById.ContainsKey(i)).ToList() : new List<string>();

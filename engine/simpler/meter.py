@@ -1,6 +1,6 @@
 """(1.79.0) Esposizione sull'inquadratura: the exposure a camera's light meter would choose for what the camera sees.
 
-(Luca, «test GI»: a forest at noon came out almost black at exposure 0 - the light of sun and sky was right, but the
+(«test GI»: a forest at noon came out almost black at exposure 0 - the light of sun and sky was right, but the
 camera saw only the shade under the trees; a photographer opens up 3-4 stops there.) From the linear light of a render
 (before exposure and look): the mean brightness (log average, on small blocks so the grain of a quick pass does not pull
 it down) and the brightest 3%. The exposure that brings the mean to KEY without taking the brightest 3% over TOP is

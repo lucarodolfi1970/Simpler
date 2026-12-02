@@ -1,9 +1,9 @@
-"""Caustiche del vetro (18/11, Luca: «non possiamo aspettare la versione 2»): the light of the sun and of the lamps
+"""Caustiche del vetro (18/11): the light of the sun and of the lamps
 that goes THROUGH a glass - a tumbler, a bottle, a vase - followed from the light, as refcaustics does for the light
 reflected by water. What it draws: the dark shadow of the glass with the bright patterns of light in it, sharp where
 the glass focuses the light, and coloured when the glass has «Dispersione».
 
-Why: the sharp caustics of Cycles (MNEE) find almost no path through a cut glass (tried on Luca's whisky glass: a
+Why: the sharp caustics of Cycles (MNEE) find almost no path through a cut glass (tried on the whisky glass: a
 black shadow, nothing in it), and the path tracing alone finds the sun only by chance. So, for the thin-walled vessels
 (render._vessel), with the caustics «Nitide»:
 
@@ -18,8 +18,7 @@ black shadow, nothing in it), and the path tracing alone finds the sun only by c
 - the light is added to the images of refcaustics (same projection, same shader): the glass itself stops the direct
   light in Cycles (its shadow shortcut off, no MNEE on it: render.refresh_caustics), so nothing is counted twice.
 
-(19/11, Luca: «un bicchiere d'oro colpito dalla luce genera riflessi dorati: dove sono le nostre caustiche
-riflessive?») The same for the light a polished METAL piece throws around itself: Cycles finds it only by chance
+(19/11) The same for the light a polished METAL piece throws around itself: Cycles finds it only by chance
 (with the sun: never), and MNEE does not reflect. The small pieces of smooth metal (METAL_*) are casters too: their
 rays are reflected (as many times as it takes - the inside of a cup), each time tinted by the colour of the metal,
 and land like the others; the blur grows with the roughness. Nothing to take away in Cycles: a metal is opaque,
@@ -75,7 +74,7 @@ def _is_vessel(ob):
         return False
     if render.no_caustics(ob):
         return False
-    # (19/11, Luca's rings beside a render of D5: «i diamantini come generano quelle caustiche, e guarda il nostro») every
+    # (19/11, the rings beside a render of D5) every
     # small round piece of glass, whatever its thickness: gems and solid glass too. Their meshes are often not closed
     # (the diamonds of his rings: thickness 0 even welded, never casters before) - following the rays needs no
     # closed mesh, and MNEE found little in a brilliant cut anyway
@@ -122,8 +121,8 @@ def _is_metal(ob):
 
 
 def _switch(key):
-    """«Caustiche riflesse» / «Caustiche rifratte» of the Rendering panel: they turn this light off too (Luca, 19/11:
-    «se metto reflective caustics off perché si vedono?» - they only spoke to the path tracing of Cycles)."""
+    """«Caustiche riflesse» / «Caustiche rifratte» of the Rendering panel: they turn this light off too
+    (they only spoke to the path tracing of Cycles)."""
     from .render import STATE as RS
     return bool(RS.config.get(key, True))
 

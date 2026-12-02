@@ -11,9 +11,8 @@ using System.Threading.Tasks;
 
 namespace Simpler
 {
-    /// <summary>(1.79.0, Luca: «se arriva un messaggio di un nuovo package disponibile come possiamo aiutare l'utente a
-    /// capire qual è?») The packs released, from www.rodluc.com/simpler/packs/packs.json (written by Simpler Pack Studio,
-    /// «Prepara per il sito»). Only file names of that folder are used, never addresses from the list; a downloaded pack
+    /// <summary>(1.79.0) The packs released, from www.rodluc.com/simpler/packs/packs.json (written by Simpler Pack Studio)
+    /// Only file names of that folder are used, never addresses from the list; a downloaded pack
     /// must have the size and the SHA-256 of the list, and is then checked (signature, every file) by PackInstaller as
     /// a pack chosen from the disk. No WPF here.</summary>
     public static class PackCatalog
@@ -39,7 +38,7 @@ namespace Simpler
 
         public static string Url(string name) => Base + name;
 
-        /// <summary>(Luca 19/11: «voglio sapere i package scaricati e quanti») The download of a pack goes through the counter of the site
+        /// <summary> The download of a pack goes through the counter of the site
         /// (download.php: it saves date, pack, version and language, nothing about who) and is sent on to the same file of the folder.</summary>
         public static string CountedUrl(string file) => "https://www.rodluc.com/simpler/download.php?pack=" + Uri.EscapeDataString(file) + "&lang=" + (L.Lang == "en" ? "en" : "it");
 

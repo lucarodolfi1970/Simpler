@@ -1059,7 +1059,7 @@ def set_pivot(data):
             del ob["simpler_pivot"]
     else:
         ob["simpler_pivot"] = [float(v) for v in vec3(p, "pivot")]
-    # (1.78.4, Luca) the pivot of a model of the library is kept in the library too: the next copies and the brush
+    # (1.78.4) the pivot of a model of the library is kept in the library too: the next copies and the brush
     # Distribuisci stand the model on it (paint.contact_point)
     try:
         from . import models

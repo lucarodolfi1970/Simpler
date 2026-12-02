@@ -1,6 +1,5 @@
-// (1.79.3) The tiles of the start box that the site decides (SiteNews.cs, Luca: «qualcosa che posso gestire io dal sito
-// … una miniatura della 2.0.0 coming soon … se qualcuno non ha internet non deve esserci un errore, mettiamo altro di
-// predefinito»). The news.json of the site (server/inapp/news.json of this repository) read by each version; the rules
+// (1.79.3) The tiles of the start box that the site decides (SiteNews.cs)
+// The news.json of the site (server/inapp/news.json of this repository) read by each version; the rules
 // of a file (versions, days, languages, order, safe addresses); offline, a broken file, an error page, a picture that
 // is not one: never an exception, the tiles of before (or none: «Modelli gratuiti»).
 using System;

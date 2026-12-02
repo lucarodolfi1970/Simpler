@@ -1,4 +1,4 @@
-"""(1.78.4, Luca: «se tolgo il focus da Simpler … rallenta tantissimo») Full speed when Simpler is not in front.
+"""(1.78.4) Full speed when Simpler is not in front.
 
 Windows 11 runs the work of a process with no window in front at a low quality of service: on processors with two
 kinds of cores (performance and efficiency) its threads are moved to the slow cores and the clock is lowered. The

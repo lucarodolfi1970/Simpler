@@ -5,7 +5,7 @@ using System.Linq;
 namespace Simpler
 {
     /// <summary>
-    /// The AI functions of Simpler and how their prompts are built. Ported from renderAI (prompt_options.php, Luca's
+    /// The AI functions of Simpler and how their prompts are built. Ported from renderAI (prompt_options.php, the
     /// tested web wizard): the options the user picks are short Italian labels, the prompt sent to OpenAI is English
     /// (more consistent results), and its clauses keep the order that was found to work - what must NOT change first,
     /// the user's final notes last and imperative (said earlier they were ignored).

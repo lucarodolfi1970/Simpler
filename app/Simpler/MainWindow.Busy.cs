@@ -21,13 +21,13 @@ namespace Simpler
 
         bool IsBusy => _busyCount > 0;
 
-        /// <summary>(1.78.4, Luca: «resta il cursore a clessidra anche se ha finito») busy for the hourglass: an open
+        /// <summary>(1.78.4) busy for the hourglass: an open
         /// library window locks the app but is not work - the hourglass went on with the work done in it (the import)
         /// and stayed, because every place that takes it away waited for the lock to end too.</summary>
         bool CursorBusy => CursorLocked || _viewBusy || _working || _engineBusy;
         bool CursorLocked => IsBusy && !(_dialogLock != null && _busyCount == 1);
 
-        /// <summary>(1.78.5, Luca: «molte situazioni in cui si può lavorare anche mentre simpler calcola») two busy
+        /// <summary>(1.78.5) two busy
         /// cursors: the full hourglass only when the panels are really locked (a long operation that nothing can run
         /// beside); the arrow with the hourglass when Simpler computes in the background (the engine busy, the view
         /// preparing, a command waiting) and the user can still change panel, look around, read the settings. The

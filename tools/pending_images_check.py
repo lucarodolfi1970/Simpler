@@ -1,5 +1,5 @@
 """The pictures of a material whose node tree is left for later (matedit.apply_deferred: the terrain's) - (1.87.4,
-Luca: «perché non ci sono le texture?», a terrain saved and opened again, all white in the view). Such a material
+a terrain saved and opened again, all white in the view). Such a material
 names its pictures only in its params: nothing uses them in Blender's eyes, and the cleaning that follows the opening
 of a project (memory.purge) took them away. They must stay, and the real-time view must still get them.
 Run inside Blender: blender -b --factory-startup --python tools/pending_images_check.py

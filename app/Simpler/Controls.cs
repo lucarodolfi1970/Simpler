@@ -25,14 +25,13 @@ namespace Simpler
         bool _dragging;
         double _dragFrom, _dragX;          // the value and the mouse when the press started
         bool _onThumb;                     // pressed on the knob itself
-        // (1.79.0, Luca: «sposto lo slider sotto e quello sopra cambia e torna a un valore precedente»; «ho portato lo
-        // slider ... l'ho lasciato non è successo nulla») a panel made again while a slider was held (the snow mantle
+        // (1.79.0) a panel made again while a slider was held (the snow mantle
         // computed in the background reloads the panel of the Ambiente) took the slider away from under the mouse: its
         // release never arrived, nothing was sent, and the new panel showed the old value. While a slider is held or
         // its box holds a typed number, the panels wait (MainWindow.RenderProps) and are made when it is let go.
         static int _held;
         /// <summary>A slider is being dragged, or the box with the keyboard holds a number not taken yet.</summary>
-        /// (15/11, Luca: «rimasto incastrato nello scatter… non c'è modo di togliere il pannello») this answer holds back EVERY
+        /// (15/11) this answer holds back EVERY
         /// panel: it must never stay true by mistake. So it is true only for what is really happening now: a slider counted
         /// as held AND the left button really down (a count left over is put back to zero), or a box that is on screen, has
         /// the keyboard and holds something TYPED and not taken yet (before: any difference between the text of the box and
@@ -64,7 +63,7 @@ namespace Simpler
             if (_bar.IsMouseCaptured) _bar.ReleaseMouseCapture();
             InteractionEnded?.Invoke();
         }
-        // (14/11, Luca: «il 39 che avevo messo non era stato preso»: the fog at 39,8 on screen, nothing sent to the engine - app.log
+        // (14/11: the fog at 39,8 on screen, nothing sent to the engine - app.log
         // had no change at all) what the slider SHOWS and what was SENT are now compared, not the start and the end of one drag:
         // a value moved and never sent (a release that never arrived: the mouse let go over the 3D view, a panel locked while
         // held) is sent at the next chance - the mouse moving over the slider with no button, the panel enabled again, the
@@ -186,7 +185,7 @@ namespace Simpler
                 Children.Add(u);
             }
 
-            // (Luca: «non puoi fare una verifica preventiva») a press that changes nothing commits nothing: a click on
+            // a press that changes nothing commits nothing: a click on
             // the knob without moving it rounded the value a hair and sent an edit, and every edit makes the engine
             // update the scene (materials, rain, lights) - the busy box for nothing
             _bar.MouseLeftButtonDown += (_, e) =>

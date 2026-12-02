@@ -57,7 +57,7 @@ namespace Simpler
 
         // ---------------------------------------------------------------- library tab
 
-        // (1.78.4, Luca: «metti Simpler come folder anche nelle decals») Decal ▸ Simpler: the folder «Simpler» of the
+        // (1.78.4) Decal ▸ Simpler: the folder «Simpler» of the
         // decal library, as for models, plants and materials - a normal folder, red and read only with SimplerLocked
         const string SimplerDecals = "Simpler";
         static bool InSimplerDecals(string rel) => rel == SimplerDecals || rel.StartsWith(SimplerDecals + "/", StringComparison.Ordinal);
@@ -91,7 +91,7 @@ namespace Simpler
             }
             RenderCrumbs(rootLabel, Rel(_decalFolder), f => _decalFolder = Full(f), null);
             if (_decalFolder != root) _libraryTiles.Children.Add(UpTile(ParentFolder(_decalFolder), f => _decalFolder = f, false));
-            // (1.79, Luca: «perché new folder è in fondo a destra?») «Nuova cartella» first, with the tiles that add
+            // (1.79) «Nuova cartella» first, with the tiles that add
             if (!ro)
             {
                 var add = BigTile(TileIcon(Icons.Plus, Theme.Accent), L.T("Apri decal…"), "",
@@ -122,7 +122,7 @@ namespace Simpler
                                                              : L.T("Ancora nessuna decal: con «Apri decal…» aggiungi le tue immagini PNG con trasparenza")));
         }
 
-        // (1.79, Luca: «conviene per tutti uno sfondo bianco») the decals on white: stains, streaks and dark tags are
+        // (1.79) the decals on white: stains, streaks and dark tags are
         // seen at once (on the dark checker they were lost)
         static readonly Brush DecalBack = Brushes.White;
 
@@ -338,7 +338,6 @@ namespace Simpler
                                         null, L.T("Quanto entra la proiezione davanti e dietro la superficie: alta su superfici mosse (mattoni, sassi), bassa per non finire su oggetti vicini"));
             depth.Committed += async v => await Edit(new JsonObject { ["d"] = Math.Round(v, 2) });
             sp.Children.Add(depth);
-            // (Luca: «un sacco della spazzatura tondeggiante … vorrei poterlo fare con un buon risultato»)
             var angle = new ValueSlider(L.T("Angolo massimo"), V("angle", 90), 0, 90, false, "0", "°",
                                         null, L.T("Dove la superficie si gira oltre questo angolo rispetto alla decal, la decal sfuma: 60–70° per non sbavare su gomme, gradini o paletti dentro la scatola; 90° per stamparla su tutto, anche su oggetti tondeggianti"));
             angle.Committed += async v => await Edit(new JsonObject { ["angle"] = Math.Round(v, 1) });

@@ -1,4 +1,4 @@
-// Real-browser check on a real scene (a GLB from Luca's cache): selecting objects and moving the camera must not make shaders inside a frame
+// Real-browser check on a real scene (a GLB from the cache): selecting objects and moving the camera must not make shaders inside a frame
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const root = process.env.WEB || '/tmp/lt/new'; const port = 9200 + Math.floor(Math.random() * 80);
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); r.end(d); }); }).listen(port, async () => {

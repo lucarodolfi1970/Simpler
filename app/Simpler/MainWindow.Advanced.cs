@@ -14,10 +14,10 @@ namespace Simpler
     public sealed partial class MainWindow
     {
         static readonly Color AdvancedColor = Theme.C("#F08A24");
-        // (1.76.25, Luca) the box of «Avanzate» in the colours of the logo: a yellow bar as wide as the panel with
+        // (1.76.25) the box of «Avanzate» in the colours of the logo: a yellow bar as wide as the panel with
         // «Avanzate» in blue (a deeper blue than the buttons': the light one could not be read on the yellow); inside
         // a list (one per stone, one per model of the brush) the same bar, light: yellow edge, a hint of yellow
-        // (1.76.28, Luca: il giallo faceva troppo contrasto) azzurro; (1.76.29, Luca: troppo simile ai pulsanti
+        // (1.76.28: il giallo faceva troppo contrasto) azzurro; (1.76.29: troppo simile ai pulsanti
         // principali) un blu medio, più scuro dei pulsanti e più chiaro del pannello, con la scritta azzurra quasi
         // bianca: i pulsanti sono chiari con la scritta scura, «Avanzate» il contrario. Negli elenchi la barra
         // sottile con la scritta azzurra chiara

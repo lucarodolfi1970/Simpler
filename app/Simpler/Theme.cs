@@ -74,7 +74,7 @@ namespace Simpler
         // ------------------------------------------------------------- buttons
 
         public enum Kind { Ghost, Normal, Primary, Segment, Ai }
-        // (1.76.60, Luca: «fai questi due tasti arancio così li tipizziamo come AI») the buttons of the AI functions
+        // (1.76.60) the buttons of the AI functions
         public static readonly Color AiColor = C("#F08A24");
 
         static ControlTemplate ButtonTemplate(Brush hover, Brush pressed)
@@ -353,7 +353,7 @@ namespace Simpler
         public static readonly Geometry WaterDrop = G("M12 2.8c3.6 4.6 6.2 7.8 6.2 10.9a6.2 6.2 0 0 1-12.4 0C5.8 10.6 8.4 7.4 12 2.8z M8.8 14.2a3.2 3.2 0 0 0 2.7 3.1");
         public static readonly Geometry File = G("M12 2 3 7v10l9 5 9-5V7z m-9 5 9 5 9-5 M12 12v10");
         public static readonly Geometry Folder = G("M3 6h7l2 2h9v11H3z");
-        // (1.79.0, Luca: «tipizza le cartelle con delle icone… una bella icona evocativa nel centro») drawn inside the folders of the libraries
+        // (1.79.0) drawn inside the folders of the libraries
         public static readonly Geometry FPaw = G("M12 13c-3 0-5 3-5 5 0 1.5 1.3 2 2.4 2 1 0 1.6-.6 2.6-.6s1.6.6 2.6.6c1.1 0 2.4-.5 2.4-2 0-2-2-5-5-5z M4.3 10.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0 M16.3 10.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0 M7.6 6a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0 M13 6a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0");
         public static readonly Geometry FPerson = G("M8.5 7.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0 M4.5 21c0-4.2 3.3-7.5 7.5-7.5s7.5 3.3 7.5 7.5");
         public static readonly Geometry FSofa = G("M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3 M3 11h3v4h12v-4h3v6H3z M5 17v2 M19 17v2");
@@ -367,7 +367,7 @@ namespace Simpler
         public static readonly Geometry FTree = G("M12 21v-6 M12 15c-4 0-6.5-2.5-6.5-5.5S8 3.8 12 3c4 .8 6.5 4 6.5 6.5S16 15 12 15z M12 12l-2.5-2 M12 10.5l2.5-2");
         public static readonly Geometry FIngot = G("M3 18 6.5 12h11l3.5 6z M7.5 12l2-4h5l2 4");
         public static readonly Geometry FBottle = G("M10 3h4v3.2l2 3V21H8V9.2l2-3z M8 13h8");
-        // (1.79.0, Luca: «alcune ti sono sfuggite») trash, palms, sci-fi; the decals: cracks, dirt and grime, graffiti, rust and leaks
+        // (1.79.0) trash, palms, sci-fi; the decals: cracks, dirt and grime, graffiti, rust and leaks
         public static readonly Geometry FTrash = G("M4.5 7h15 M9.5 7V4.5h5V7 M6.5 7l1 13.5h9l1-13.5 M10 10.5v7 M14 10.5v7");
         public static readonly Geometry FPalm = G("M12.5 21c0-4.5.3-8.5 1.2-11.5 M13.7 9.5C12 6.5 8.5 6 5.5 8 M13.7 9.5c.4-3.2 3-5 6-4.3 M13.7 9.5c2.6-1.4 5.5-.6 6.8 2 M13.7 9.5c-2.4-.5-5 .8-6 3.2 M13.7 9.5c-.4-2.6-1.8-4.6-4-5.5");
         public static readonly Geometry FRocket = G("M12 2.8c3.4 2.4 5 5.8 5 9.7l-2.4 3.2H9.4L7 12.5c0-3.9 1.6-7.3 5-9.7z M10.7 10.3a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0 M7.3 13.5 5 16.5V19l3.6-2 M16.7 13.5 19 16.5V19l-3.6-2 M10.5 19.5c.5 1.2 1 1.8 1.5 2 .5-.2 1-.8 1.5-2");

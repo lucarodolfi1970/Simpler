@@ -36,7 +36,7 @@ namespace Simpler
             var stats = new MenuItem { Header = L.T("Statistiche e pulizia della libreria…") };
             stats.Click += (_, __) => ShowLibraryStats();
             m.Items.Add(stats);
-            // (1.79.0, Luca: «li metterei insieme in una sezione del menu separata») the packs of models made for Simpler
+            // (1.79.0) the packs of models made for Simpler
             m.Items.Add(new Separator());
             var packs = new MenuItem { Header = L.T("Pacchetti…"), ToolTip = L.T("I pacchetti di modelli per Simpler: quelli installati, quelli nuovi e gli aggiornamenti") };
             packs.Click += async (_, __) => await ShowInstalledPacks();
@@ -104,7 +104,7 @@ namespace Simpler
             bool _veg;
             readonly TextBlock _title, _intro;
             // the picture on the left: the models' one, or the plants' one (import_wizard_veg.jpg) for Vegetazione
-            // (1.78.5, Luca: «cosa è questa approssimazione») stretched both ways: centred it took its own height (from the
+            // (1.78.5) stretched both ways: centred it took its own height (from the
             // width) and the tall pictures left white bands above and below; UniformToFill now covers the whole panel
             readonly Image _picture = new Image { Stretch = Stretch.UniformToFill, VerticalAlignment = VerticalAlignment.Stretch, HorizontalAlignment = HorizontalAlignment.Stretch };
 
@@ -291,7 +291,7 @@ namespace Simpler
                 _go.Click += async (_, __) => await Run();
                 buttons.Children.Add(_close);
                 buttons.Children.Add(_go);
-                // (Luca: «serve una scroll bar verticale») with the scale check open the steps no longer fit on the screen:
+                // with the scale check open the steps no longer fit on the screen:
                 // the body scrolls, the buttons stay in sight at the bottom
                 buttons.Margin = new Thickness(0, 10, 2, 0);
                 Footer.Children.Add(buttons);
@@ -320,7 +320,7 @@ namespace Simpler
 
             protected override void OnCloseButton()
             {
-                // (Luca: «si resta in un loop infinito») closed while it waits for the scale check: hidden, it waited for an
+                // closed while it waits for the scale check: hidden, it waited for an
                 // answer nobody could give, and Simpler stayed busy («… sta lavorando in background») - closing it now
                 // is «Ferma l'importazione» (the models already imported stay in the library)
                 if (_checkWait is { Task.IsCompleted: false } wait) wait.TrySetResult(false);
@@ -680,7 +680,7 @@ namespace Simpler
                 return b;
             }
 
-            /// <summary>(1.78.4, Luca: «non si può avere questa lista più chiara? e partire da dove si trova la libreria?»)
+            /// <summary>(1.78.4)
             /// The folders of the library as a tree: «Modelli 3D» and «Vegetazione» with their branches, folder icons,
             /// branches that open and close, opened on the folder chosen now (shown and highlighted). The Simpler folders
             /// are left out when they are locked (nothing can be put there).</summary>
@@ -780,7 +780,7 @@ namespace Simpler
                 popup.IsOpen = true;
             }
 
-            /// <summary>(1.78.4, Luca: «non si può partire da dove si trova la libreria?») the folder the library shows now
+            /// <summary>(1.78.4) the folder the library shows now
             /// (models or plants, yours or Simpler's), when it suits the kind of import; never a locked Simpler folder.</summary>
             string StartFolder(bool veg)
             {

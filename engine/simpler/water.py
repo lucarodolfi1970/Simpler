@@ -356,7 +356,7 @@ def _effective_height(ob, height, size, level):
 # clipped to the rectangle of the surface. Made again when the camera moves enough (GRID_STEP, GRID_TURN).
 # The grid is its own internal object, rendered in place of the surface (it follows it with Copy Transforms and
 # carries the same waves): read through Object Info by the surface's modifier, the final render evaluated it
-# differently from the view - the water rose to the shoulders of a person (found on Luca's cathedral)
+# differently from the view - the water rose to the shoulders of a person (found on the cathedral)
 
 GRID_KEY = "simpler_water_grid"
 GRID_PX = 4.0                   # pixels between two columns inside the view

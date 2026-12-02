@@ -278,7 +278,7 @@ namespace Simpler
                 ("media", L.T("Medio"), L.T("Un punto ogni metro almeno nella zona delle onde vere: il giusto per la maggior parte delle scene")),
                 ("alta", L.T("Alto"), L.T("Un punto ogni 75 cm e il doppio della suddivisione nel render: onde più fini da vicino, più memoria e più tempo per il render")),
             }));
-            // (1.76.39, Luca: «io non uso sempre e solo la fotocamera? a cosa serve l'altra opzione?») where the sea has
+            // (1.76.39) where the sea has
             // its true waves: following the view (new) or fixed on the scene
             var where = Seg(L.T("Onde vere"), "center", S("center", "scena"), new[]
             {
@@ -318,7 +318,7 @@ namespace Simpler
                    L.T("Fino a che profondità si vede il fondo. 100% = quella tipica del colore dell'acqua scelto (tropicale più limpida, torbido meno)"), x => x / 100);
                 Sl(cadv.Body, Icons.WaterDrop, L.T("Fascia bagnata"), "wetBand", D("wetBand", 1) * 100, 0, 300, false, "0", "%",
                    L.T("Fin dove la riva e gli scogli sono bagnati sopra il livello del mare: 100% = dove arrivano le onde di questa altezza, 0% = asciutti"), x => x / 100);
-                // (1.76.33, Luca: «il bordo che tocca l'acqua è troppo netto») how much the water moves against what it touches
+                // (1.76.33) how much the water moves against what it touches
                 Sl(cadv.Body, Icons.Wind, L.T("Acqua mossa sul bordo"), "edgeMove", D("edgeMove", 1) * 100, 0, 300, false, "0", "%",
                    L.T("Quanto l'acqua si muove contro gli scogli e gli oggetti che tocca: la linea dove li incontra ondeggia invece di essere un taglio netto. Si vede nel path tracing; 0% = taglio netto"), x => x / 100);
                 cadv.Done((bool?)oc["coastAdvChanged"] ?? false, async () => await SetOcean(new JsonObject { ["resetCoast"] = true }));

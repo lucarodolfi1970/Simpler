@@ -1,5 +1,5 @@
 """(1.79.3) The light of glass and metal followed from the sun (glasscaustics.py + refcaustics.py), on small scenes made
-here. Each case failed once on Luca's kitchen (archinteriors48_7, 27-28/11):
+here. Each case failed once on the kitchen (archinteriors48_7, 27-28/11):
 - TABLE: the light a vase throws on a table must not show on the seat of a chair under the table (the images are
   projected along an axis: a layer of depths that held both surfaces lit both);
 - WINDOW: a caster behind a pane made see-through with Alpha gets the sun, also after the pane's material has been
@@ -191,9 +191,9 @@ def case_window():
 
 
 def case_shade():
-    """(1.79.3, Luca's video of 29/11: the light of the red bottle, which stands still, goes off in one frame) What stands
+    """(1.79.3, the video of 29/11: the light of the red bottle, which stands still, goes off in one frame) What stands
     between the light and a glass decides if the glass has light at all: it must be among the pieces the rays see
-    whatever the budget of triangles - in Luca's kitchen 154 pieces were left out (heavier or farther than others
+    whatever the budget of triangles - in the kitchen 154 pieces were left out (heavier or farther than others
     that do not matter), a bottle in the shade threw its light as if it were in the sun, and when a vase moved the
     list of the pieces changed and the light went off."""
     import bmesh as _bm

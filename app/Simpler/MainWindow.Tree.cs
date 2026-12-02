@@ -540,7 +540,7 @@ namespace Simpler
         // (a ContextMenu must be there for the right button to raise ContextMenuOpening; the real one is made then)
         readonly ContextMenu _rowMenuPlaceholder = new ContextMenu();
 
-        /// <summary>(Luca: «il menu di destra deve tenere conto del tipo oggetto! … se una voce non c'entra non deve esserci»)
+        /// <summary>
         /// what a row is, for the menus of the tree and of the view: each command only where it applies.</summary>
         readonly struct RowKind
         {
@@ -561,7 +561,7 @@ namespace Simpler
             public bool Copyable => Model || Scatter || EcoGroup || Decal || (Light && !Ambience);
         }
 
-        /// <summary>(15/11, Luca: «voglio un menu chiaro senza difetti») THE menu of the right button on an object, one for
+        /// <summary>(15/11) THE menu of the right button on an object, one for
         /// the tree and for the 3D view (before: two menus written apart, with different commands and different rules).
         /// The rules, the same for every command:
         /// - the commands work on the selection (the object under the mouse is selected first when it is not part of it);
@@ -590,7 +590,7 @@ namespace Simpler
 
             // ---- look
             Section();
-            // (19/11, Luca: «non riesco mai a trovarlo») the panel with the values of the object, whatever panel is open
+            // (19/11) the panel with the values of the object, whatever panel is open
             Item(L.T("Proprietà"), async () => await ShowRightPanel(""));
             Item(L.T("Inquadra (F)"), FrameSelection);
             if (fromView && !multi && one.Parent != "" && _scene.ById.TryGetValue(one.Parent, out var parentObj))
@@ -616,7 +616,7 @@ namespace Simpler
                 Item(L.T("Duplica (Ctrl+D)"), DuplicateSelected);
                 Item(L.T("Copia (Ctrl+C)"), async () => { await Task.Yield(); CopySelected(); });
             }
-            // (15/11, Luca: «incollare su un gruppo le metta dentro quel gruppo») on a group: inside it (unless the group itself
+            // (15/11) on a group: inside it (unless the group itself
             // is what was copied); on any other single object: next to it, in its group; with several selected: as Ctrl+V
             if (_clipboard.Count > 0)
             {
@@ -667,7 +667,7 @@ namespace Simpler
             var ecoBench = false;
             var ecoIds = !multi && (k.Scatter || k.EcoGroup || k.EcoLayer || k.Plot || k.Model || o.PaintModel != "") ? EcoScattersOf(o, out ecoBench) : null;
             if (ecoIds != null) Item(L.T("Salva nella libreria…"), async () => { await SaveEcosystemOf(ecoIds, ecoBench ? "" : o.Name); });
-            // (15/11, Luca: «un'auto e le sue luci … deve finire nella libreria come modello con le luci come fatto sempre finora»)
+            // (15/11)
             // a model goes into the library WITH the lights (and the decals) selected with it: at least one model, and nothing
             // that Simpler makes and keeps (ambience, terrain, ecosystem, distribution)
             else if (targets.Any(tt => new RowKind(tt).Model) && AllAre(q => q.Model || q.Decal || (q.Light && !q.Ambience)))
@@ -974,7 +974,7 @@ namespace Simpler
         {
             var objs = TopLevelSelection();
             if (objs.Count == 0) return;
-            // (1.78.5, Luca: «non chiedere MAI conferma, tanto se uno cancella per sbaglio fa Ctrl+Z») no question: it was
+            // (1.78.5) no question: it was
             // asked only for objects with pieces inside, so for some imported models yes and for others no
             using var busy = BeginBusy();
             _reloadOrigin = "action";

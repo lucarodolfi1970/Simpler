@@ -149,7 +149,7 @@ def _build_map(mat, users):
     open_ = ~seed
     d = _edt(seed) * cell
     dmax = float(d[open_].max()) if open_.any() else 1.0
-    # (17/11, Luca: «già oltre il 10% è tutto bianco: a cosa serve il valore tra 10 e 100?») the distance was blurred over
+    # (17/11) the distance was blurred over
     # 25 cells and divided by the largest of the whole map. On his valley the water is the material of the ground: under
     # the mountains (well above the water, no shore there) the «open water» reached 844 m from any shore, and the blur
     # crossed the banks of the river (7 cells wide) and gave it about 45 m everywhere - 0.05 of the largest, the same

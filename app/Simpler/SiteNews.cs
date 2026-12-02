@@ -11,13 +11,12 @@ using System.Threading.Tasks;
 namespace Simpler
 {
     /// <summary>
-    /// (1.79.3, Luca: «vorrei creare più gestione tra l'app e l'utente … qualcosa che posso gestire io dal sito … se
-    /// qualcuno non ha internet non deve esserci un errore, mettiamo altro di predefinito») The tiles of the start box
+    /// (1.79.3) The tiles of the start box
     /// that the site decides: www.rodluc.com/simpler/inapp/news.json lists them (title it/en, picture, page, for which
     /// versions and from/until which day); the app shows at most MaxTiles of those meant for its version and language,
     /// in place of «Modelli gratuiti» - which stays when there is nothing (never read, offline, a broken file).
     /// The file and the pictures are kept on the PC (the last good ones: offline the tiles stay as they were); read
-    /// again a little after every start, with «Controlla automaticamente gli aggiornamenti» on. Nothing of the user is
+    /// again a little after every start, with on. Nothing of the user is
     /// sent. Only text, a picture of rodluc.com and a page of rodluc.com (or github.com, in the browser): a tile can only
     /// open a page. No WPF here (tools/site_news_check: the choice of the tiles, offline, a broken file).
     /// </summary>

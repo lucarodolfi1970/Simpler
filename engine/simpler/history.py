@@ -407,7 +407,7 @@ def _swap(src, dst):
     if not src:
         raise ApiError(tr("Niente da annullare") if src is UNDO else tr("Niente da ripetere"))
     step = src.pop()
-    # (1.79.0, Luca: «i passi sono scomparsi») which step went back or forward: in engine.log, to find what undid what
+    # (1.79.0) which step went back or forward: in engine.log, to find what undid what
     from .core import log
     log("SIMPLER_UNDO", "undo" if src is UNDO else "redo", step["kind"], step.get("label", ""))
     if step["kind"] == "state":

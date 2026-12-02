@@ -329,10 +329,10 @@ SHADE_FAR = 200.0           # metres towards the light (as far as the rays look 
 
 def _blockers_box(lo, hi, max_tris=4_000_000, skip=(), toward=()):
     """BVH of the objects within REACH of the box lo..hi (the sea's caustics: their rectangle).
-    toward: unit vectors from the box towards its lights. (1.79.3, Luca's video of 29/11: «la bottiglia rossa che è
-    ferma perde le caustiche») What stands between the box and a light decides whether a glass has light at all: these
+    toward: unit vectors from the box towards its lights. (1.79.3, the video of 29/11)
+    What stands between the box and a light decides whether a glass has light at all: these
     pieces come first, with a budget of their own. Before, the pieces were taken by distance from the box only, up to
-    the budget: in Luca's kitchen 154 of 249 were left out (olives of 660,000 triangles next to the bottles used the
+    the budget: in the kitchen 154 of 249 were left out (olives of 660,000 triangles next to the bottles used the
     budget up), among them what shades one of the bottles - it threw its light as if it stood in the sun; and since the
     order follows the box, when a vase fell the list changed and that light went off between one frame and the next."""
     from mathutils.bvhtree import BVHTree
@@ -484,7 +484,7 @@ def _land(acc, co, tri, hit, hn, hd, hidx, power, blur_v, col, offsets, spread=F
     (colour included), hit...: per vertex. spread (the light of a lamp under the water, sent back down at a grazing
     angle): the patches of the triangles whose rays land apart are blurred by how far apart - before, each was a
     sharp patch with the shape of its water triangle: squares and dots on what lies just under the surface
-    (Luca, 18/11: «quei riquadri sugli oggetti in parte sommersi»)."""
+    ."""
     P, N, F, B, O = acc
     a, b, c = tri[:, 0], tri[:, 1], tri[:, 2]
     pw = power.sum(1)
@@ -689,7 +689,7 @@ def _trace(surfaces, emitters, bvh, owners, offsets, final=False):
             cast(co, no, V, np.nonzero(active)[0])
             # a lamp UNDER the water: its light comes back down at a grazing angle and what lies just under the surface
             # (a seat, a step) gets it from far away, stretched: the triangles of water whose three rays land wide
-            # apart split in four and their new vertices are traced, again and again (Luca, 18/11: squares of light
+            # apart split in four and their new vertices are traced, again and again (18/11: squares of light
             # on a sofa half under the water). Only there: nothing changes for the sun and the lamps above.
             lamp_under = (not sun) and float(em.matrix_world.translation.z) < float(co[:, 2].max())
             if lamp_under and (dn > 0.0).any():
@@ -836,7 +836,7 @@ def _splat(t, final, min_texel=None):
         # normal of the surface it shades. Before the weight was here (of the surface the light landed on) and the
         # shader took a facing whole as soon as the normal leaned that way by 0.6 degrees: each face of a seat
         # leaning a little towards a wall took all the light of that wall, the next face none - squares of light
-        # (Luca: «quei riquadri sugli oggetti»), seen in the Emission pass of his render, above the water too.
+        # seen in the Emission pass of his render, above the water too.
         flux = F[sel] * cosn[:, None]
         W, H = int(math.ceil((u1 - u0) / texel)) + 1, int(math.ceil((v1 - v0) / texel)) + 1
         want = np.clip(np.ceil(cover / (texel * texel) * 0.75), 1, 4096)
@@ -1471,7 +1471,7 @@ def _reuse(lv, key):
 def _rain_again():
     """(1.75.9) The wrappers changed: the rain (rain.ensure, right after this) must go through the materials again.
     It kept its cache: turned off and on, the light was wrapped around the rain's wet surface instead of inside it -
-    the bottom of the sea darker than without (Luca, «test oceano»: caustics at opening, gone after off/on)."""
+    the bottom of the sea darker than without («test oceano»: caustics at opening, gone after off/on)."""
     try:
         from . import rain
         rain.touch(geometry=False)

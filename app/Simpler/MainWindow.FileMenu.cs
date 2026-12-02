@@ -336,7 +336,7 @@ namespace Simpler
             row.Children.Add(SmallButton(Icons.Layers, L.T("Licenze e crediti"), () => { new CreditsWindow(this).ShowDialog(); return Task.CompletedTask; }));
             ver.Children.Add(row);
 
-            // ---- (1.78.4, Luca) updates: the automatic check (on by default) and «Controlla ora», its outcome always shown
+            // ---- (1.78.4) updates: the automatic check (on by default) and «Controlla ora», its outcome always shown
             var upd = Section(L.T("Aggiornamenti"), Icons.Refresh, Theme.Accent);
             var autoUpd = new Toggle(L.T("Controlla automaticamente gli aggiornamenti"), Settings.Load().UpdateCheck,
                 L.T("All'avvio, al massimo una volta al giorno, Simpler chiede al sito se c'è una versione nuova. Non scarica e non installa nulla da solo"));

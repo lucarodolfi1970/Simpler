@@ -30,7 +30,7 @@ namespace Simpler
             // and random scale / random turn instead of the general ones (null = the general ones)
             public double ScaleK { get; set; } = 1; public double RotOff { get; set; }
             public double? ScaleRand { get; set; } public double? RotRand { get; set; }
-            // (1.79.0, Luca: «se è una vegetazione puoi aggiungere season») the season of its leaves (0..1) and how much
+            // (1.79.0) the season of its leaves (0..1) and how much
             // it changes from plant to plant; both 0 = the season of its material
             public double Season { get; set; } public double SeasonRand { get; set; }
             public bool Custom => Math.Abs(ScaleK - 1) > 1e-6 || Math.Abs(RotOff) > 1e-6 || ScaleRand != null || RotRand != null || Season > 0 || SeasonRand > 0;
@@ -414,7 +414,7 @@ namespace Simpler
             newBtn.Margin = new Thickness(8, 0, 0, 0);
             DockPanel.SetDock(newBtn, Dock.Right);
             target.Children.Add(newBtn);
-            // (1.78.4, Luca: «mi serve un tasto elimina per togliere dai piedi questo che ho sbagliato») an outline being
+            // (1.78.4) an outline being
             // drawn is in no list (it becomes a distribution only when it has models): this takes it away; a distribution
             // already made is deleted (Ctrl+Z brings it back). The models chosen stay for the next one.
             if (_paintGroup != "" || area || spacing)
@@ -482,8 +482,7 @@ namespace Simpler
                 Item(L.T("Rotazione"), slot.RotOff, -180, 180, false, "0", "°", L.T("Si aggiunge alla Rotazione generale: per esempio 90° per un modello girato diversamente dagli altri"), x => slot.RotOff = x);
                 Item(L.T("Rotazione casuale"), (slot.RotRand ?? _paint.RotRand) * 100, 0, 100, false, "0", "%",
                      slot.RotRand == null ? L.T("Ora come la Rotazione casuale generale: spostalo per dare a questo modello la sua") : L.T("Rotazione casuale di questo modello, al posto di quella generale"), x => slot.RotRand = x / 100);
-                // (1.79.0, Luca: «se è una vegetazione puoi aggiungere season, così posso fare un mix di colori di foglie»)
-                // (Luca: «perché season c'è solo in una vegetazione?» - Old red oak 1, made before the vegetation kept its
+                // (1.79.0) (Old red oak 1, made before the vegetation kept its
                 // leaves in the library: no «veg») every model of the Vegetation library, or tagged as one
                 if ((entry?["veg"]?["leaves"] as JsonArray)?.Count > 0 || (entry != null && IsVegFolder((string?)entry["folder"] ?? "")))
                 {

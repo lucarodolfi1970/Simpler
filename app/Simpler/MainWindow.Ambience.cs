@@ -27,7 +27,7 @@ namespace Simpler
             await Run(async api => { var r = await api.Get("ambience"); if (seq == _ambSeq) _ambience = r; });
         }
 
-        /// <summary>(Luca: «ho modificato size e coverage è tornato a 70») Every command that changes the ambience goes through
+        /// <summary> Every command that changes the ambience goes through
         /// here: its answer is the new state only if no later change has been sent (the engine answers in order but a slow one
         /// can arrive after a newer one), and a reading asked before it (LoadAmbience, RefreshScene) never overwrites it:
         /// those compare the number of changes sent when they started.</summary>
@@ -82,7 +82,7 @@ namespace Simpler
         {
             // «Occupato» at once, until the view has its new sky and lights (a change to night or sunset took
             // seconds with nothing on screen: clicks went nowhere and it looked broken)
-            // (1.79.0, Luca: «ho portato lo slider ... non è successo nulla») when the change leaves the app: with the
+            // (1.79.0) when the change leaves the app: with the
             // engine's SIMPLER_SLOW (waited ms) the log says where a change stopped
             AppLog.Write("ambience change sent: " + change.ToJsonString());
             SendToWeb(new { type = "busyNow", what = L.T("Cambio dell'ambiente") });
@@ -965,7 +965,7 @@ namespace Simpler
             var fog = Card(L.T("Foschia e nebbia"), Icons.Fog, Theme.Teal);
             var dens = D("fog", "density", 0.15);
             S(fog, Icons.Haze, Theme.Teal, L.T("Densità"), "fog", "density", dens * 100, 0, 100, false, "0", "%", L.T("Le cose lontane si perdono nell'aria: poca = profondità naturale, tanta = nebbia"), x => x / 100);
-            // (1.79.2, Luca 15/11: «densità 0» and «260 m» together while the engine works) the visibility from the density shown,
+            // (1.79.2, 15/11: «densità 0» and «260 m» together while the engine works) the visibility from the density shown,
             // with the engine's formula (ambience.fog_visibility, nothing under 0.5%), not the one of the engine's last answer
             var vis = (string?)st["mode"] == "hdri" || dens < 0.005 ? 0 : 40000.0 * Math.Pow(30.0 / 40000.0, dens);
             fog.Children.Add(HintSmall(vis > 0 ? L.F("Visibilità circa {0}", vis >= 1000 ? (vis / 1000).ToString("0.#") + " km" : Math.Round(vis) + " m") : L.T("Aria limpidissima")));

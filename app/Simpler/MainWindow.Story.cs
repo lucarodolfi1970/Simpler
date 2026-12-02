@@ -13,7 +13,7 @@ namespace Simpler
     /// </summary>
     public sealed partial class MainWindow
     {
-        // (20/11, Luca) the official site in the language of Simpler: English or Italian
+        // (20/11) the official site in the language of Simpler: English or Italian
         static string SiteUrl => "https://www.rodluc.com/simpler/" + (L.Lang == "en" ? "en" : "it") + "/index.html";
 
         Border? _storyBox;
@@ -25,22 +25,21 @@ namespace Simpler
 
         void RenderStory()
         {
-            // (20/11, Luca: on a small screen at 120-150% the text was cut - «togliamo quel testo e mettiamo un altro box come gli
-            // altri con scritto sito ufficiale Simpler») only the tiles now, the official site first
+            // (20/11: on a small screen at 120-150% the text was cut) only the tiles now, the official site first
             _storyBody = null; _storyFoot = null;
             var tiles = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
-            tiles.Children.Add(OfficialSiteTile());   // (20/11, Luca: «i box allineati centralmente rispetto alla scheda»)
-            // (1.78.5, Luca) «Example #1» (the shop) and «Example #2» (the bedroom), one after the other
+            tiles.Children.Add(OfficialSiteTile());   // (20/11)
+            // (1.78.5) «Example #1» (the shop) and «Example #2» (the bedroom), one after the other
             for (int i = 0; i < Samples.Length; i++)
                 if (SampleTile(i) is FrameworkElement sample) tiles.Children.Add(sample);
             tiles.Children.Add(TutorialsTile());            // (21/11) the video tutorials, between the examples and the ideas
-            tiles.Children.Add(IdeasTile());                // (1.78.4, Luca) «Suggerisci un'idea»
-            tiles.Children.Add(RoadmapTile());              // (Luca, 13/11) the roadmap of the website, in the language of Simpler
-            // (1.79.3, Luca: «qualcosa che posso gestire io dal sito») the tiles the site decides (MainWindow.SiteNews.cs);
+            tiles.Children.Add(IdeasTile());                // (1.78.4) «Suggerisci un'idea»
+            tiles.Children.Add(RoadmapTile());              // (13/11) the roadmap of the website, in the language of Simpler
+            // (1.79.3) the tiles the site decides (MainWindow.SiteNews.cs);
             // none for this version, or the site never reached: «Modelli gratuiti», as before
             var news = NewsTiles();
             if (news.Count > 0) foreach (var t in news) tiles.Children.Add(t);
-            else tiles.Children.Add(FreeTile());                 // (Luca) where to find free models and vegetation
+            else tiles.Children.Add(FreeTile());                 // where to find free models and vegetation
             tiles.Children.Add(GitHubTile());               // (23/11) the repository of Simpler on GitHub, in the browser
             // (26/11) on a narrow window (low resolution, big text, both side panels open) the row of tiles did not fit and
             // the last ones were cut off: now it scrolls sideways, with its bar under it and the mouse wheel
@@ -79,7 +78,7 @@ namespace Simpler
             FitStory();
         }
 
-        /// <summary>(20/11, Luca) «Sito ufficiale Simpler»: a tile like the others (tiles\site.jpg) that opens the site in the
+        /// <summary>(20/11) «Sito ufficiale Simpler»: a tile like the others (tiles\site.jpg) that opens the site in the
         /// browser, in the language of Simpler.</summary>
         FrameworkElement OfficialSiteTile()
         {
@@ -135,7 +134,7 @@ namespace Simpler
             return tile;
         }
 
-        // (Luca: «sotto è tagliato») the library is one row high and does not scroll up and down: with the three tiles the
+        // the library is one row high and does not scroll up and down: with the three tiles the
         // text wraps on one more line and the signature fell out of sight. The text gets a little smaller until the box
         // fits in the height the library shows (13 → 11.5 px, then less margin inside), back to 13 as soon as there is room.
         void FitStory()
@@ -160,8 +159,7 @@ namespace Simpler
         // ---------------------------------------------------------------- (1.78.4) the example scene
 
         const string SampleFolder = "Cosmetic shop", SampleFile = "cosmetic shop.simpler";
-        // (1.78.5, Luca: «aggiungiamo un altro progetto di esempio … mettila dopo il progetto shop e rinominali in example
-        // #1 e #2») the example scenes in samples\<folder>, in the order of their tiles
+        // (1.78.5) the example scenes in samples\<folder>, in the order of their tiles
         static readonly (string Folder, string File)[] Samples = { (SampleFolder, SampleFile), ("Bedroom", "bedroom.simpler") };
 
         /// <summary>The example scene shipped with Simpler (samples\Cosmetic shop next to the exe): its picture with
@@ -203,7 +201,7 @@ namespace Simpler
         async System.Threading.Tasks.Task OpenSample(string dir, string folder, string file)
         {
             if (!await AskSaveChanges("Ci sono modifiche non salvate in «{0}».\nVuoi salvarle prima di aprire la scena di esempio?")) return;
-            // (16/11, Luca: «metterei tutto nella cartella scelta dall'utente») next to the library of the models - the folder
+            // (16/11) next to the library of the models - the folder
             // asked by the setup, changed in Impostazioni ▸ Cartelle - not in Documents any more (always there, whatever the user
             // chose; and Documents is what Windows keeps on OneDrive: its «download of files» notice at every example opened).
             // The copies already made in Documents\Simpler\Examples stay where they are.

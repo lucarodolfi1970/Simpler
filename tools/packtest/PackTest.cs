@@ -115,7 +115,7 @@ static class PackTest
             Check(info.Ok && info.Models == 3 && info.InstalledVersion == null, "inspect a new pack");
             Check(info.Folders.SequenceEqual(new[] { "Packages/Pack p_vic/Characters/Victorian era", "Packages/Pack p_vic/Vehicles/Carriages", "Vegetazione/Packages/Pack p_vic/Gardens/Victorian" }), "destinations: " + string.Join(", ", info.Folders));
             Check(File.Exists(info.CoverFile), "cover extracted for the window");
-            // (Luca: «Packages/Victorian era/Animals/Victorian era») the folders named as the pack are its folder already
+            // the folders named as the pack are its folder already
             Check(pi.Destination("models", "Animals/Victorian era", "Victorian era") == "Packages/Victorian era/Animals"
                   && pi.Destination("plants", "Gardens/victorian era/Roses", "Victorian era") == "Vegetazione/Packages/Victorian era/Gardens/Roses"
                   && pi.Destination("models", "Animals/Horses", "Farm") == "Packages/Farm/Animals/Horses", "destination: no folder named as the pack");
@@ -225,7 +225,7 @@ static class PackTest
             Check(Has("m_boy") && Entry("m_boy")!["pack"] == null, "author's library: his own model stays after uninstall");
             Check(!Has("m_coach") && !Has("m_hedge"), "author's library: the models that were not there go");
             Check(Folders().Contains((string?)Entry("m_boy")!["folder"] ?? "?"), "author's library: the folder of his model stays");
-            // (Luca: his models went into «Packages» and left his Simpler folders) back in the folder they had
+            // (his models went into «Packages» and left his Simpler folders) back in the folder they had
             Check((string?)Entry("m_boy")!["folder"] == "Simpler/Characters/Victorian era", "author's library: his model back in its folder after uninstall");
             pi.Install(v1);
             pi.Install(MakePack(Tmp, "p_vic", "1.1", new[] { new M("m_coach", "Coach", "models", "Vehicles/Carriages") }));
@@ -238,7 +238,7 @@ static class PackTest
             File.WriteAllText(regf, regj.ToJsonString());
             pi.Uninstall("p_vic");
             Check((string?)Entry("m_boy")!["folder"] == "Simpler/Characters/Victorian era", "author's library: back in its folder (older install)");
-            // (Luca moved the pack's models by hand inside «Packages», then updated) never left in «Packages» without its pack
+            // (the user moved the pack's models by hand inside «Packages», then updated) never left in «Packages» without its pack
             pi.Install(v1);
             var bf = Path.Combine(Lib, "m_boy.json");
             var bj = JsonNode.Parse(File.ReadAllText(bf))!; bj["folder"] = "Packages/Pack p_vic/Characters"; File.WriteAllText(bf, bj.ToJsonString());

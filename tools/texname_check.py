@@ -1,4 +1,4 @@
-"""(1.78.4, Luca: flowers yellow in path tracing, violet in the real-time view; Rumex with solid leaf cards) Pictures
+"""(1.78.4: flowers yellow in path tracing, violet in the real-time view; Rumex with solid leaf cards) Pictures
 for the real-time view:
 - a name used again for another picture (generic names of imported plants, «color map.015») gives the new picture,
   not the file remembered for the old one;

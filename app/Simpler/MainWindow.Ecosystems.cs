@@ -19,7 +19,7 @@ namespace Simpler
     public sealed partial class MainWindow
     {
         JsonArray _ecosystems = new JsonArray();
-        // (1.79, Luca: «anche ecosystem devono avere simpler e mine») Ecosistemi ▸ Simpler shows the folder «Simpler» of
+        // (1.79) Ecosistemi ▸ Simpler shows the folder «Simpler» of
         // the ecosystem library (the ones that will ship with Simpler: red and read only with SimplerLocked), I miei
         // all the rest; each tab keeps its own folder
         internal const string SimplerEco = "Simpler";
@@ -119,7 +119,7 @@ namespace Simpler
             _ecoEditing = ed != null && ((string?)ed["id"] ?? "") != "" ? ed : null;
         }
 
-        /// <summary>(1.79.0, Luca: «se ne apro un altro devo poterlo vedere, non rimanere intrappolato nel precedente») a
+        /// <summary>(1.79.0) a
         /// click on an ecosystem of the library opens it: on the bench as it was saved, framed, its scatters in the panel
         /// with «Salva modifiche» / «Salva come nuovo». The one open before, changed and not saved: asked first (save,
         /// leave, stay). The locked Simpler ones are opened only to look at them.</summary>
@@ -196,7 +196,7 @@ namespace Simpler
             RenderProps();
         }
 
-        /// <summary>(1.79.0, Luca: «come esco da qui!!») «Esci dal banco di prova»: what is on it, changed and not saved,
+        /// <summary>(1.79.0): what is on it, changed and not saved,
         /// asked first (save, leave, stay); then the bench goes with its scatters, the scene it hid is shown again and
         /// framed. One undo step.</summary>
         async Task ExitBench()
@@ -312,7 +312,7 @@ namespace Simpler
             return true;
         }
 
-        /// <summary>(Luca: «non vedo gli scatter? come faccio a selezionarne uno e a modificarlo») the scatters on the bench,
+        /// <summary> the scatters on the bench,
         /// one button each: it opens the Scatter panel on that scatter - its models (add one, change one, their weights)
         /// and the brush (Shift erases).</summary>
         void AddBenchScatters(Panel into, string plot)
@@ -335,7 +335,7 @@ namespace Simpler
             }
         }
 
-        /// <summary>(Luca: «ho fatto exit brush... ma come diavolo salvo le modifiche fatte?») while an ecosystem of the
+        /// <summary> while an ecosystem of the
         /// library is being changed on the bench, the Scatter panel and the properties of the bench and of its scatters
         /// start with «Stai modificando …» and its two saves (before, they were only in the Ecosystems panel).</summary>
         void EcoEditBar()
@@ -360,7 +360,7 @@ namespace Simpler
             _props.Children.Insert(Math.Min(1, _props.Children.Count), card);
         }
 
-        /// <summary>(1.79.0, Luca: «come salvo questo ecosistema? … perché non riesci a creare un'interfaccia chiara») the
+        /// <summary>(1.79.0) the
         /// scatters of what is selected - an object with scatters on it, a scatter, an ecosystem placed, the bench - can
         /// be saved as an ecosystem right there: the Scatter panel and the properties start with «Salva come ecosistema»
         /// (before, only in the Ecosystems panel, under Avanzate for the scatters of the scene).</summary>
@@ -524,7 +524,7 @@ namespace Simpler
             if (!Mine(cur) || (cur != root && !_ecoFolders.Contains(cur))) _ecoFolder = cur = root;
             RenderCrumbs(rootLabel, Rel(cur), f => _ecoFolder = Full(f), null, simpler ? root : null);
             if (cur != root) _libraryTiles.Children.Add(UpTile(ParentFolder(cur), f => _ecoFolder = f, true));
-            // (1.79, Luca: «perché new folder è in fondo a destra?») «Nuova cartella» first, with the tiles that add
+            // (1.79) «Nuova cartella» first, with the tiles that add
             if (!ro) _libraryTiles.Children.Add(NewFolderTile("eco", cur));
             else if (cur == root && UpdateAllTile() is FrameworkElement upAll) _libraryTiles.Children.Add(upAll);
             foreach (var f in _ecoFolders.Where(f => ParentFolder(f) == cur && Mine(f)).OrderBy(f => f, StringComparer.CurrentCultureIgnoreCase))
@@ -571,7 +571,6 @@ namespace Simpler
                     btn.BorderThickness = new Thickness(2);
                     btn.ToolTip = L.T("Aperto sul banco di prova") + "\n" + btn.ToolTip;
                 }
-                // (Luca: «facendo click sulla miniatura … si apra nel pannello degli ecosistemi in una modalità edit»)
                 btn.Click += async (_, __) => await OpenEcoInPanel(id);
                 var ro = ReadOnlyEco((string?)e["folder"] ?? "");
                 MakeDraggable(btn, name, async (x, y) => await DropEcosystem(id, name, x, y),
@@ -580,7 +579,7 @@ namespace Simpler
                 if (IsCut("eco", false, id)) btn.Opacity = 0.45;
                 var cm = new ContextMenu();
                 void Item(string text, Func<Task> act) { var i = new MenuItem { Header = text }; i.Click += async (_, __) => await act(); cm.Items.Add(i); }
-                // (Luca: «diversi ecosistemi hanno la stessa matrice»: a copy to change, also of a Simpler one into I miei)
+                // (a copy to change, also of a Simpler one into I miei)
                 Item(L.T("Copia"), async () => { await Task.Yield(); CopyEco(id, name); });
                 if (ro && cloud) Item(L.T("Scarica sul computer"), async () => await DownloadCloud(id));
                 else if (ro && inCat)
@@ -735,7 +734,7 @@ namespace Simpler
             if (r == null) return;
             await RefreshScene();
             var id = (string?)r["id"] ?? "";
-            // (1.76.31, Luca) the bench alone: the rest hidden by the engine (shown again from the scene panel), the
+            // (1.76.31) the bench alone: the rest hidden by the engine (shown again from the scene panel), the
             // bench seen three quarters from above, and a blue note in the view that says so
             _benchHidden = (r["hidden"] as JsonArray)?.Select(x => (string?)x ?? "").Where(x => x != "").ToList() ?? new List<string>();
             _benchId = id;
@@ -771,12 +770,12 @@ namespace Simpler
         async Task<bool> SaveEcosystemOf(IEnumerable<string>? only, string defaultName = "")
         {
             var plot = PlotInScene();
-            // (1.79.0, Luca: one of the two scatters of the bench was not saved) a scatter of the bench selected is not a
+            // (1.79.0: one of the two scatters of the bench was not saved) a scatter of the bench selected is not a
             // choice: the whole bench is saved; only distributions of the scene are saved on their own
             var dists = (only ?? _selection).Where(s => _scene.ById.TryGetValue(s, out var o) && (o.Paint || o.Eco == "group")
                                               && !(plot != "" && _scene.Ancestors(o).Any(a => a.Id == plot))).ToArray();
             if (plot == "" && dists.Length == 0) { Status(L.T("Prima crea il banco di prova (o seleziona le distribuzioni da salvare)"), true); return false; }
-            // (1.79.0, Luca: «salva in libreria mi mostra tutta la libreria tranne gli ecosistemi») name and folder among the
+            // (1.79.0) name and folder among the
             // folders of the ecosystems (the locked Simpler ones left out)
             var startFolder = ReadOnlyEco(_ecoFolder) ? "" : _ecoFolder;
             var ans = SaveToLibraryDialog.Ask(this, L.T("Salva nella libreria degli ecosistemi"), L.T("Nome dell'ecosistema"),
@@ -897,8 +896,8 @@ namespace Simpler
         /// <summary>The layer a library model clicked now joins («Aggiungi un modello» of «Strati di questo ecosistema»), -1: none.</summary>
         int _ecoAddLayer = -1;
 
-        /// <summary>(Luca: «A va bene ma solo se lo vincoliamo a quella particolare istanza di ecosistema nel progetto, senza
-        /// toccare l'originale in libreria») the layers of the ecosystem placed here: its models (presence, scale, turn,
+        /// <summary>
+        /// the layers of the ecosystem placed here: its models (presence, scale, turn,
         /// season, taken away, added from the library), a layer off, its density - changed only in this project (engine:
         /// ecosystems._effective); back as in the library, or saved in the library as a new one.</summary>
         void EcoLayersCard(JsonObject info)
@@ -1084,7 +1083,7 @@ namespace Simpler
             {
                 var card = new StackPanel();
                 var et = SectionTitle((string?)info["name"] ?? L.T("Ecosistema"));
-                et.Uid = "ecosystem";        // (1.76.35: its favourite commands are the same for every ecosystem, Luca)
+                et.Uid = "ecosystem";        // (1.76.35: its favourite commands are the same for every ecosystem)
                 et.DataContext = (Icons.Grass, Theme.AxisY);    // (the title is the ecosystem's name: its icon given here)
                 card.Children.Add(et);
                 var on = (string?)info["targetName"] ?? "";
@@ -1098,7 +1097,7 @@ namespace Simpler
                 var scl = new ValueSlider(L.T("Scala"), ((double?)info["scale"] ?? 1) * 100, 25, 400, true, "0", "%", null, L.T("Più grandi o più piccoli tutti insieme"));
                 scl.Committed += async v => await ChangeEco(new JsonObject { ["scale"] = Math.Round(v, 1) / 100.0 });
                 card.Children.Add(scl);
-                // (1.76.2) past the edge of the surface: no sharp line where a lawn meets the gravel (Luca)
+                // (1.76.2) past the edge of the surface: no sharp line where a lawn meets the gravel
                 var spill = (double?)info["spill"] ?? 0.0;
                 var spillD = (double?)info["spillDensity"] ?? 0.5;
                 var spS = new ValueSlider(L.T("Oltre il bordo"), spill, 0, 20, false, "0.0", "m", null,

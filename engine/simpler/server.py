@@ -204,7 +204,7 @@ def project_open(data):
     terrain.after_open()          # (1.76.1: no cut-out on the materials of a terrain)
     # what the file brought and nothing uses (the objects of a distribution deleted long ago, the textures of a
     # model deleted while it waited for undo when the project was saved): out of memory at once - before, «Libera
-    # memoria» right after opening found 6 objects, 23 materials and 57 textures (70 MB) in a project of Luca
+    # memoria» right after opening found 6 objects, 23 materials and 57 textures (70 MB) in a project
     try:
         memory.purge()
     except Exception as exc:
@@ -260,10 +260,9 @@ def project_open(data):
 
 
 def _ecosystems_after_open():
-    """(1.79.0, Luca: «un progetto che HA SEMPRE FUNZIONATO mostra questo nel path tracer» - the trees and the grass of the
+    """(1.79.0,  - the trees and the grass of the
     ecosystems pink in the path tracing after opening «terrain test»; «Ricalcola dalla vista» put everything right;
-    «all'apertura forziamo un ricalcolo della vista e degli ecosistemi … aprire un progetto grande ci sta che serva un
-    po' di pazienza») every ecosystem of the project made again from its own settings when the project is opened, as
+    ) every ecosystem of the project made again from its own settings when the project is opened, as
     «Ricalcola» does - before the first picture of the path tracing and of the view. Not an undo step."""
     from . import ecosystems
     groups = [o for o in bpy.context.scene.objects if o.get(ecosystems.ECO_KEY) and not o.get("simpler_trashed")]
@@ -289,7 +288,7 @@ def project_new(_data):
     render.STATE.camera = {"target": [0.0, 0.0, 160.0], "distance": 600.0, "yaw": -60.0, "pitch": 1.5, "lens": 50.0}
     render.STATE.config = render.default_config("alta")
     render.STATE.quality = "alta"
-    # (19/11, Luca: «sharp dovrebbe essere il valore di default») a new scene starts with the sharp caustics on: with
+    # (19/11) a new scene starts with the sharp caustics on: with
     # «Normali» a glass under a spot or the sun drew neither a shadow nor a caustic, and nobody would look for the
     # switch. The noise cleanup of the preset stays (it does not touch the traced caustics). Projects already saved
     # open as they were saved.
@@ -1140,7 +1139,7 @@ def _changes_scene(key, data):
 
 # commands that change materials only, never a shape: no shelter, mantle or coast computed again after them
 GEOMETRY_SAME = ("POST /api/dirt/paint", "POST /api/dirt/paint/clear",
-                 # (1.78.4, Luca: every stroke of the snow brush started «Calcolo del riparo dalla pioggia») painted
+                 # (1.78.4: every stroke of the snow brush started) painted
                  # puddles and snow, sculpted snow: the shelter, the coast and the drops follow shapes, not these
                  "POST /api/rain/paint", "POST /api/rain/paint/clear", "POST /api/rain/sculpt", "POST /api/rain/sculpt/clear",
                  # (audit 1.78.5: 0.24 s of checks after each on a scene of 3,000 objects) a light, a name, a scene saved
@@ -1210,7 +1209,7 @@ def _run_job_p(job):
                 st_ = pstats.Stats(pr, stream=out)
                 st_.sort_stats("cumulative").print_stats(18)
                 # (1.76.46) and who calls the heaviest functions of their own: «argsort 95 s» alone said nothing of
-                # where (Luca: «tutto super lento»)
+                # where
                 st_.sort_stats("tottime").print_callers(4)
                 core.log("SIMPLER_PROFILE", job.key, f"{(time.time() - t0) * 1000:.0f} ms\n" + out.getvalue()[-12000:])
                 if os.path.isdir(_PROFILE):                 # (a folder: the whole profile kept for a closer look)
@@ -1267,7 +1266,7 @@ def _run_job_(job):
                 label = {"Pozzanghere dipinte": "Neve dipinta", "Cancella pozzanghere dipinte": "Cancella la neve dipinta"}.get(label, label)
             step = history.begin(kind, label, ids_fn(job.data) if ids_fn else None)
         if job.key in ("POST /api/matrices", "POST /api/matrix") and _same_matrices(job.data):
-            # (Luca: «quando clicco su un oggetto parte il box rosso … non puoi fare una verifica preventiva») the
+            # the
             # objects are already there: nothing to do, no undo step, no update of the scene (rain, materials, path
             # tracing) - whoever sends it (a gizmo released without moving, a panel, an older view)
             if step is not None:
@@ -1305,7 +1304,7 @@ def _run_job_(job):
                 and not (job.key == "POST /api/views/ptthumb" and not (job.result or {}).get("replaced")):
             CHANGES["n"] += 1                     # (undoing a lost selection changes nothing to save)
             if job.key == "POST /api/camview/refresh" and views.APPLIED["n"] == CHANGES["n"] - 1:
-                # (1.78.4, Luca: «ha finito ma la miniatura non si è aggiornata») «Ricalcola dalla vista» before a path
+                # (1.78.4) «Ricalcola dalla vista» before a path
                 # tracing follows the framing of the scene itself: not a change of the scene for its thumbnail
                 views.APPLIED["n"] = CHANGES["n"]
         if job.key == "POST /api/views/apply" or (job.key == "POST /api/views/ptthumb" and (job.result or {}).get("replaced")):
@@ -1313,7 +1312,7 @@ def _run_job_(job):
             views.APPLIED.update(id=(job.data or {}).get("id"), n=CHANGES["n"])
         elif job.key in ("POST /api/views/save", "POST /api/views/update") and isinstance(job.result, dict) \
                 and (job.result.get("view") or {}).get("id"):
-            # (1.76.37, Luca: «scena finita ma la miniatura non si aggiorna con il path tracer») a scene just saved or
+            # (1.76.37) a scene just saved or
             # updated from the view is the one shown too: its finished path tracing becomes its thumbnail (before, only
             # a scene opened from its thumbnail)
             views.APPLIED.update(id=job.result["view"]["id"], n=CHANGES["n"])
@@ -1344,8 +1343,8 @@ def _run_job_(job):
         ms = int((time.time() - t0) * 1000)
         waited = int((t0 - job.__dict__.get("t_put", t0)) * 1000)
         if ms >= 300 or waited >= 300:
-            # (1.75.26) and how much of it was the command itself, the undo step and what follows it; (1.79.0, Luca:
-            # «ho portato lo slider ... non è successo nulla ... solo dopo aver mosso la viewport è partito») and how
+            # (1.75.26) and how much of it was the command itself, the undo step and what follows it; (1.79.0)
+            # and how
             # long it waited before the engine took it
             core.log("SIMPLER_SLOW", job.key, f"{ms} ms", f"(command {int(job.__dict__.get('_cmd_s', 0) * 1000)} ms, waited {waited} ms)")
         job.done.set()
@@ -1459,7 +1458,7 @@ def serve(port=8787, new_scene=True, parent_pid=0):
         # a short pause after commands: the app usually sends a few in a row (command, then scene and history);
         # (1.76.50) longer in a scene whose path tracing takes seconds to prepare (that part cannot be interrupted): a
         # few changes in a row (strokes, sliders, a camera moved and moved again) then wait for one preparation, not
-        # one each - 2,300 s of «Path tracing: Preparazione della scena» in Luca's logs
+        # one each - 2,300 s of in the logs
         pause = 0.25 if render.STATE.last_prep < render.PREP_SLOW else min(2.0, 0.5 * render.STATE.last_prep)
         if render.viewport_needs_pass() and time.time() - last_job > pause:
             try:

@@ -7,8 +7,7 @@ using System.Windows.Media;
 
 namespace Simpler
 {
-    /// <summary>(1.79.3, Luca: «togliendo free model e mettendo qualcosa che però posso gestire io dal sito … se qualcuno
-    /// non ha internet non deve esserci un errore, mettiamo altro di predefinito») The tiles of the start box that the site
+    /// <summary>(1.79.3) The tiles of the start box that the site
     /// decides (SiteNews: rodluc.com/simpler/inapp/news.json), where «Modelli gratuiti» was - which comes back when the
     /// site has nothing for this version, or was never reached. A tile opens its page in the space of the view (as the
     /// roadmap: only rodluc.com/simpler/inapp/ inside), or in the browser (rodluc.com, github.com).</summary>

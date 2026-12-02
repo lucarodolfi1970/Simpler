@@ -29,7 +29,7 @@ namespace Simpler
         readonly Dictionary<string, Button> _favTiles = new();              // kind|id -> the tile shown now
         readonly Dictionary<string, List<FrameworkElement>> _favHearts = new();
 
-        // the folders: (group, label, icon); (1.79, Luca) the plants in their own green folder after the models
+        // the folders: (group, label, icon); (1.79) the plants in their own green folder after the models
         static readonly (string group, string label, Geometry icon)[] FavGroups =
         {
             ("models", "Modelli 3D", Icons.Mesh), ("vegetation", "Vegetazione", Icons.Leaf),
@@ -144,7 +144,7 @@ namespace Simpler
                 heart.Visibility = IsFav(kind, id) ? Visibility.Visible : Visibility.Collapsed;
                 holder.Children.Add(heart);
                 tile.Children.Insert(0, holder);
-                // (1.76.31, Luca) the tick of «già scaricato» sits in the same corner: with the heart on, it moves to
+                // (1.76.31) the tick of «già scaricato» sits in the same corner: with the heart on, it moves to
                 // its left, so both show
                 if (visual is Panel pv && pv.Children.OfType<Border>().FirstOrDefault(b => (b.Tag as string) == "dl-tick") is Border tick)
                 {

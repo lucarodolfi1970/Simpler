@@ -66,7 +66,7 @@ bpy.app.handlers.render_stats.append(_stats)
 print(f"SIMPLER_JOB {scene.render.resolution_x}x{scene.render.resolution_y} samples={scene.cycles.samples} "
       f"device={scene.cycles.device} simplify={scene.render.use_simplify} images={len(bpy.data.images)}", flush=True)
 scene.render.filepath = out
-# (18/11, the squares of light on the sofa under the water: Luca's scene cannot be rendered outside his PC) with the file
+# (18/11, the squares of light on the sofa under the water: the scene cannot be rendered outside his PC) with the file
 # test_out/luce.on in the Simpler folder this render also keeps the light apart (emission = the light reflected by
 # the water, direct and indirect diffuse, colour, glossy, transmission) and writes it to test_out/luce/luce.exr, with
 # the images of the light reflected by the water and where they are projected. One render: the flag is removed.
@@ -176,7 +176,7 @@ if _luce:
         print(f"SIMPLER_LIGHTPASSES written to {_luce}", flush=True)
     except Exception as _exc:
         print(f"SIMPLER_LIGHTPASSES not written: {_exc}", flush=True)
-# (17/11, the dots of the haze on the clouds: Luca's scene cannot be rendered outside his PC) with the file
+# (17/11, the dots of the haze on the clouds: the scene cannot be rendered outside his PC) with the file
 # test_out/passi.on in the Simpler folder, the passes of this render (picture, Mist, Depth, alpha, Environment, guides of
 # the denoiser) are also written to test_out/passi/passi.exr - to rebuild the haze of the compositor on them and try
 # corrections on the real thing. One render: the flag is removed.

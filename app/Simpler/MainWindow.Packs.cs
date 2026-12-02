@@ -24,7 +24,7 @@ namespace Simpler
         async Task<PackInstaller?> PackInstallerNow(bool quiet = false)
         {
             if (_api == null) return null;
-            // (Luca: «questa resta valida anche con i package?») asked every time: the folder of the library can be
+            // asked every time: the folder of the library can be
             // moved in Cartelle while Simpler runs, and the packs (their models and packs\installed.json) move with it
             _packLibraryDir = "";
             {
@@ -293,7 +293,7 @@ namespace Simpler
             grid.Children.Add(band);
             grid.Children.Add(new Border { BorderBrush = Theme.B(Theme.LineStrong), BorderThickness = new Thickness(1), IsHitTestVisible = false });
             // the window is moved by dragging the picture - not the band below: DragMove takes the mouse, and the switch
-            // of the licence and the links (they act when the button goes up) got no click at all (Luca)
+            // of the licence and the links (they act when the button goes up) got no click at all
             grid.MouseLeftButtonDown += (_, e) =>
             {
                 for (var d = e.OriginalSource as DependencyObject; d != null;

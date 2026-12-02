@@ -1,5 +1,5 @@
-"""The «Home» button of the top bar (Luca: «aggiungi prima del pulsante new il pulsante Home che … esegue example scene
-aprendo la barra sotto con le icone e dal menu apri togli la riga di menu example scene»).
+"""The «Home» button of the top bar
+
 Reads the sources of the app (the C# is not run here): the button is the first of the file group, before «Nuovo», it
 opens the start box of the library (ShowLibraryTab("story")); the File menu no longer has «Scena di esempio».
     python tools/home_button_check.py        -> HOMEBUTTON_OK / HOMEBUTTON_FAIL <why>"""

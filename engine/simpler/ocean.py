@@ -95,7 +95,7 @@ DEFAULTS = {
     "sharpen": 0.0, "time": 1.0, "ripples": 0.35, "detail": "media", "center": "camera",
     # Costa (the sea near what it touches: beaches, rocks, piers)
     "coast": True, "coastFoam": 1.0, "shallow": True, "clarity": 1.0, "wetBand": 1.0,
-    # (1.76.33, Luca: «il bordo che tocca l'acqua è troppo netto») how much the water moves against what it touches
+    # (1.76.33) how much the water moves against what it touches
     "edgeMove": 1.0,
     # (1.76.16) with a terrain in the scene the sea is at its foot (follow_terrain) until «Livello del mare» is moved
     "levelAuto": True,
@@ -368,7 +368,7 @@ def _coast_fields(s, d, c, inside):
     surf = np.where(water, _smooth(0.75, 1.15, ratio) * (0.4 + 0.6 * np.exp(-((ratio - 1.15) / 0.35) ** 2)), 0.0) \
         if H > 0.05 else np.zeros(np.shape(d))
     # a ring of foam where the water touches something, as wide as the waves are high
-    # (1.76.33: a little wider and whiter with low seas too - the foam that clings to a rock or a hull, Luca)
+    # (1.76.33: a little wider and whiter with low seas too - the foam that clings to a rock or a hull)
     ring_w = max(0.6, 0.4 + 0.6 * H)
     ring = np.where(water & (c < COAST_CMAX), 1.0 - _smooth(0.0, ring_w, c), 0.0) * (0.55 + 0.45 * min(1.0, H / 0.6))
     # (and the foam of the swash where the waves run over the land)
@@ -425,7 +425,7 @@ def _fade_group():
     sp = n.new("GeometryNodeSetPosition")
     L.new(rest.outputs["Attribute"], a); L.new(pos.outputs["Position"], b); L.new(w.outputs["Attribute"], fac)
     L.new(gi.outputs[0], sp.inputs["Geometry"]); L.new(out, sp.inputs["Position"])
-    # (1.76.33, Luca: «il bordo che tocca l'acqua è troppo netto, se la camera è vicina dovrebbero vedersi le onde»)
+    # (1.76.33)
     # near what the sea touches the short waves become true shape: the faces of the band along the shore (where
     # the grid is fine) cut smaller (edge_sub: about 12 cm) and raised and lowered by a field of small waves, as
     # high as the sea allows (edge_amp), fading to nothing at the edge of the band (edge_band) - so the line where
@@ -452,7 +452,7 @@ def _fade_group():
 
     band = value("edge_band", 3.0)
     amp = value("edge_amp", 0.0)
-    # (1.76.36, Luca: «0%, 300%, 1200% non cambia nulla») the distance from what the sea touches measured on its own
+    # (1.76.36) the distance from what the sea touches measured on its own
     # shape (EDGE_OBJ: the triangles of the coast's objects around the water line), not from the points of the grid:
     # 2.5 m apart near a big terrain, they knew the shore to a metre or two and the band fell between them
     oi = n.new("GeometryNodeObjectInfo"); oi.name = "edge_obj"; oi.transform_space = "RELATIVE"
@@ -571,7 +571,7 @@ def _set_edge(ob, s, d0, levels):
     H = float(s["height"])
     amp = 0.0
     if s["coast"] and H > 0.0 and s["edgeMove"] > 0.0:
-        # (1.76.38, Luca: «la linea mi sembra dritta» with a 2 m sea - the ripples were 22 cm at most: lost against a
+        # (1.76.38,  with a 2 m sea - the ripples were 22 cm at most: lost against a
         # sphere of 12 m. Now about a fifth of the waves' height, up to half a metre)
         amp = min(0.5, 0.03 + 0.18 * H) * min(1.0, H / 0.1) * float(s["edgeMove"])
     band = 1.2 + 1.2 * H
@@ -649,7 +649,7 @@ def _material(s, hs):
             corners blended with sharpened weights and the sum scaled back to the spread of one map. -> the slope
             (x, y, 0), -1..1 - with third: z = the blend of the third channel (the foam of the far map, a plain
             weighted mean). The image nodes: name, name_1, name_2 (_set_far gives them the map). Before, the tile
-            repeated in rows and diagonals to the horizon (Luca)."""
+            repeated in rows and diagonals to the horizon."""
             su = n.new("ShaderNodeSeparateXYZ")
             L.new(uv, su.inputs[0])
             ux, uy = su.outputs["X"], su.outputs["Y"]
@@ -739,7 +739,7 @@ def _material(s, hs):
         # the foam of the open sea: the mask of the modifier broken up into lace - (1.76.21) where the grid has
         # grown wide the foam of the far map instead: the points of the grid there are far apart in one direction
         # (the rows in front of a camera: 1 m across, 30 m along), the foam drawn between them was long white streaks
-        # pointing at the horizon (Luca: in the path tracing and in the view)
+        # pointing at the horizon (in the path tracing and in the view)
         fmix = n.new("ShaderNodeMix"); fmix.data_type = "FLOAT"
         L.new(farw, fmix.inputs["Factor"]); L.new(attr("foam"), fmix.inputs[2]); L.new(sls.outputs["Z"], fmix.inputs[3])
         sea = rng(op("MULTIPLY", fmix.outputs[0], op("MULTIPLY_ADD", noise, 3.8, -1.6, clamp=True)), 0.15, 0.9, 0.0, 0.8, name="foam")
@@ -751,8 +751,8 @@ def _material(s, hs):
         patch = rng(nz2.outputs["Fac"], 0.35, 0.65, 0.45, 1.0)
         # (1.76.22) the foam of the surf as foam is: white patches with sharp edges and holes, more and bigger where
         # the surf is strong, not a veil. Before, its amount was the opacity of a faint pattern (Blender's noise
-        # spreads little: about 0.05 around 0.5) - a soft grey band a few metres off the shore (Luca: «così sfumata
-        # ... e così opaca rovina il realismo quando si è vicini»). Now a field (patches of a metre or two, a fine
+        # spreads little: about 0.05 around 0.5) - a soft grey band a few metres off the shore
+        # Now a field (patches of a metre or two, a fine
         # lace, more on the crests) cut at a level that the amount of surf lowers: the amount is how much of the
         # water is white, the edges stay sharp. The noises in units of their own spread (measured: 0.075 and 0.051).
         nzc = n.new("ShaderNodeTexNoise"); nzc.name = "coast_noise"
@@ -788,8 +788,7 @@ def _material(s, hs):
         # (1.76.23) the clear water a shader of its own (bs_clear, below), mixed with the opaque sea by T. Before, one
         # Principled took both: its base colour went from the sea's to white with T and only its transmission part
         # let the bottom through - half way (the depth where the water stops being clear) the other half was a
-        # diffuse almost white: a grey band all along the coast, a few metres out, whatever the foam (Luca: «0% o
-        # 200% non cambia nulla ... ancora molto opache»)
+        # diffuse almost white: a grey band all along the coast, a few metres out, whatever the foam
         L.new(white.outputs[2], bs.inputs["Base Color"])
         rough = n.new("ShaderNodeMix"); rough.name = "rough"; rough.data_type = "FLOAT"
         rough.inputs[3].default_value = 0.55
@@ -869,7 +868,7 @@ def _material(s, hs):
         aligned = rng(al.outputs["Value"], 0.9970, 0.9995, 0.0, 1.0)
         px, py = sep.outputs["X"], sep.outputs["Y"]
         # (1.75.12) the border fades over 1/caus_k metres, the same as the bottom's image (seacaustics.FEATHER): with
-        # half a metre the edge of the area was a straight line across the sea (Luca)
+        # half a metre the edge of the area was a straight line across the sea
         ck = val("caus_k", 2.0)
         inx = op("MULTIPLY", op("MULTIPLY", op("SUBTRACT", px, val("caus_x0", 0.0)), ck, clamp=True),
                  op("MULTIPLY", op("SUBTRACT", val("caus_x1", 0.0), px), ck, clamp=True))
@@ -1630,8 +1629,8 @@ def _coast_measure(ob, s, srcs, bed=None):
 # The coast was measured on the points of the sea's grid: fine near the centre of the scene, wider and wider away
 # from it - and, as the grid is made of rows and columns, long and thin where one direction is fine and the other
 # wide (1 m × 30 m). The foam of the coast, the clear water and the edge of the water drawn between those points
-# came out as straight bands along the rows, not around the shore (Luca: «la schiuma della costa è dritta invece di
-# circondare il modello»). Now the coast is also measured on a map of square cells over the part of the scene it is
+# came out as straight bands along the rows, not around the shore
+# Now the coast is also measured on a map of square cells over the part of the scene it is
 # in (up to RASTER_N a side), read by the material and the view where it reaches; the grid's points stay for the
 # waves (how much the depth lets them rise) and outside the map.
 COAST_IMG = "Simpler Oceano costa"
@@ -1641,7 +1640,7 @@ _RASTER = {"d": None, "c": None, "inside": None, "x0": 0.0, "y0": 0.0, "size": 0
 
 
 def _steep_edge(d, inside, pairs):
-    """(1.76.37, Luca: «il terreno fantasma appare anche nella 1.76.35») a point on land next to deep water (a rock, a
+    """(1.76.37) a point on land next to deep water (a rock, a
     pier's pillar, a sphere, a cliff - not a beach) takes the depth of that water, less a little: between the two the
     depth stays that of the sea. Before, «land» (minus its height) against 1.2 m of water made a shallow slope across the
     whole cell between them - 2.5 m near a big terrain - and the clear water and the edge of the water faded the sea
@@ -2084,7 +2083,7 @@ FOLLOW_WAIT = 1.0                   # (s: the camera still for so long before th
 
 
 def camera_moved():
-    """(1.76.39, Luca: «io non uso sempre e solo la fotocamera?») After every move of the camera: in «Segue
+    """(1.76.39) After every move of the camera: in «Segue
     l'inquadratura», if the point looked at has left the fine part of the sea (more than half of it away from its
     centre), the sea follows a moment after the camera stops (idle_follow). Only flags: nothing is computed here."""
     ob = _find()
@@ -2238,7 +2237,7 @@ def view_rev():
 def view_info():
     """For rain/info: the surface the view should have and (1.76.30) the coast's map with it - before only the
     surface came here, and after moving an object in the water the view kept the old map: where the object had been
-    the water stayed «land» (transparent: the bottom under it looked like ground that was not there, Luca)."""
+    the water stayed «land» (transparent: the bottom under it looked like ground that was not there)."""
     ob = _find()
     rev = view_rev()
     if ob is None or not rev:
@@ -2305,7 +2304,7 @@ def restore(snap):
 
 
 def terrain_level():
-    """(1.76.16, Luca: the terrain was under the sea) The level of the sea at the foot of the terrains of the scene:
+    """(1.76.16: the terrain was under the sea) The level of the sea at the foot of the terrains of the scene:
     their lowest point (the outer edge: it goes down to it) plus a little, so that the sea laps the edge band and the
     whole terrain rises out of it - wherever the terrain was moved. None without a terrain."""
     from mathutils import Vector

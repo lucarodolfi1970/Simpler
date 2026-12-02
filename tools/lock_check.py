@@ -1,4 +1,4 @@
-"""(1.78.4, Luca: «l'utente può fare azioni nelle cartelle rosse di Simpler che non deve fare») With SimplerLocked the
+"""(1.78.4) With SimplerLocked the
 engine refuses every change of the Simpler parts: rename, move in or out, delete, folders, orientation, size,
 thumbnail, conversion, material fixes; copying a model of Simpler into one's own folder is allowed; the library
 clean-up («broken») and the restore of material fixes leave them alone.

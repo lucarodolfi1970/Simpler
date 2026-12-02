@@ -6,7 +6,7 @@ using System.Windows.Media;
 
 namespace Simpler
 {
-    /// <summary>(1.78.4, Luca) A newer Simpler: a discreet strip above the status bar. The check runs in the background
+    /// <summary>(1.78.4) A newer Simpler: a discreet strip above the status bar. The check runs in the background
     /// after the start (no hourglass, nothing waits for it), at most once a day; it never downloads anything.</summary>
     public sealed partial class MainWindow
     {
@@ -37,7 +37,7 @@ namespace Simpler
             UpdateCheck.Found += (info, manual) => Dispatcher.BeginInvoke(() => ShowUpdateStrip(info, manual));
             var st = Settings.Load();
             if (!st.UpdateCheck) return;
-            // (Luca: «ho rimesso .4 ma appare ancora») the strip only from a real answer of the site, never from the one
+            // the strip only from a real answer of the site, never from the one
             // kept in the settings: a version taken back on the site disappears at once; a reminder at most once a day
             if (!UpdateCheck.Due(st.UpdateLastCheck, DateTime.UtcNow)) return;
             // a little after the start, on a background thread: the first seconds belong to the scene
@@ -55,7 +55,7 @@ namespace Simpler
             if (manual) _updateLater = "";
             var row = new DockPanel { LastChildFill = true };
             var required = info.Required;
-            _updateStrip.Background = Theme.B(required ? "#4A1C1C" : "#3A2A12");     // (Luca: «in arancio, così si nota subito»; non più supportata: rosso)
+            _updateStrip.Background = Theme.B(required ? "#4A1C1C" : "#3A2A12");     // (non più supportata: rosso)
 
             void Hide() => _updateStrip.Visibility = Visibility.Collapsed;
             Button Btn(string text, Theme.Kind kind, string tip, Action click)

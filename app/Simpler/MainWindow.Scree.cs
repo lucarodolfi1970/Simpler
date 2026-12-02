@@ -12,7 +12,7 @@ namespace Simpler
     /// <summary>(1.76.22) «Pietre e detriti» of a terrain (engine: scree.py): the stone models the user picks from the
     /// library, laid where a mountain sheds them - talus cones at the foot of the walls, stones in the gullies and where
     /// they open out - with the colour of the terrain's rock. A card of the Paesaggio panel, under the terrain's. Main:
-    /// the stones, «Quantità»; the rest in Avanzate (Luca: «avanzate piene di parametri»).</summary>
+    /// the stones, «Quantità»; the rest in Avanzate.</summary>
     public sealed partial class MainWindow
     {
         static readonly Geometry Stones = MakeGeometry("M2.5 19c0-3.2 2.2-5.5 5.2-5.5s4.8 2.3 4.8 5.5z M11.5 19c0-2.6 1.8-4.3 4.4-4.3s4.6 1.7 4.6 4.3z M7.5 12.2c0-2.2 1.5-3.7 3.6-3.7s3.4 1.5 3.4 3.7z");
@@ -20,12 +20,12 @@ namespace Simpler
 
         // the stones chosen before the first «Posa le pietre» (after: those of the scree, in the engine)
         readonly List<(string id, string name)> _screePending = new();
-        // (1.76.25, Luca) the size and amount of each stone, chosen also before the first «Posa le pietre»
+        // (1.76.25) the size and amount of each stone, chosen also before the first «Posa le pietre»
         readonly Dictionary<string, double> _screePendScale = new(), _screePendWeight = new();
         double _screePendSize = 1.0;          // (1.76.31: «Grandezza» of all the stones, also before placing them)
         bool _screePickOn;
         /// <summary>A click on a model of the library adds it to the stones: only while the Paesaggio panel is open
-        /// (1.76.24, Luca: the open panel decides where a click goes - leaving it, the clicks go to the scene again).</summary>
+        /// (1.76.24: the open panel decides where a click goes - leaving it, the clicks go to the scene again).</summary>
         bool _screePicking { get => _screePickOn && _rightPanel == "landscape"; set => _screePickOn = value; }
 
         JsonObject? ScreeOfTerrain() => (_terrain?["scree"] as JsonArray)?.OfType<JsonObject>().FirstOrDefault();
@@ -230,7 +230,7 @@ namespace Simpler
             card.Children.Add(HintSmall(L.F("{0} pietre", ((int?)sc["pieces"] ?? 0).ToString("N0"))
                 + ((bool?)sc["camOnly"] == true ? " · " + L.T("solo dove guarda la camera") : "")));
             S(card, L.T("Quantità"), V("amount", 0.5) * 100, 0, 200, false, "0", "%", L.T("Quante pietre: 50% = dove ne cadono di più coprono il terreno, 100% = ammucchiate"), x => new JsonObject { ["amount"] = Math.Round(x, 1) / 100.0 });
-            // (1.76.31, Luca) the size of all the stones at once (each one's own in its Avanzate multiplies it)
+            // (1.76.31) the size of all the stones at once (each one's own in its Avanzate multiplies it)
             S(card, L.T("Grandezza"), V("size", 1) * 100, 5, 2000, true, "0", "%", L.T("La grandezza di tutte le pietre insieme, rispetto ai modelli (quella di ogni pietra, nelle sue Avanzate, si moltiplica a questa). Più grandi: coprono uguale, quindi sono meno"), x => new JsonObject { ["size"] = x / 100.0 });
             var again = Theme.Button(Theme.IconText(Icons.Refresh, L.T("Altre posizioni"), null, 13), Theme.Kind.Ghost, L.T("Le stesse regole, le pietre messe in un altro modo"));
             again.HorizontalAlignment = HorizontalAlignment.Left; again.Margin = new Thickness(0, 0, 0, 8);

@@ -65,7 +65,7 @@ VERSION = 26          # (24, 1.76.33: the top of the shore's wet band ragged, as
 MASK_VERSION = 1
 GROUP = f"Simpler Pioggia v{VERSION}"
 NZJ_SCALE, NZJ_OFF, NZJ_AMP = 0.06, (0.23, 0.47), 0.35     # (v23) the slope of the snow shaken (see the snow below)
-# (v25, 1.76.45, Luca: «la neve con una quantità di 29,6 crea quegli strani disegni ripetuti») the noise of the snow: the
+# (v25, 1.76.45) the noise of the snow: the
 # map of 8 m alone decided where a little snow lies, and it repeats every 8 m - from far a mountain was a wallpaper of
 # the same white marks. Now the 8 m map is turned (37°) and pushed around by two big ones (37 m and 164 m, turned the
 # other way), so its repeats never line up, and the big ones weigh in too: patches of every size. Spread as before
@@ -339,7 +339,7 @@ def _math_group():
     zmin, zr, lo = val("sh_zmin", 0.0), val("sh_zr", 1.0), val("sh_lo", 0.5)
     # (1.75.17) the edge of the dry patch softened: the cover averaged over SH_TAPS points (the point and three rings
     # around it, out to SH_SOFT_R metres, more with «Morbidezza»), as the rain comes a little slanted - a single sample
-    # drew the outline of the map in steps of its cells, a hard line on the wet road (Luca)
+    # drew the outline of the map in steps of its cells, a hard line on the wet road
     rad = m("MULTIPLY", m("MULTIPLY_ADD", N["soft"].outputs[0], 0.5, SH_SOFT_R), sinv)
     img = None
     covers = []
@@ -394,7 +394,7 @@ def _math_group():
     # the shore (Paesaggio > Oceano > Costa, ocean.coast_band): wet from under the sea up to where the waves run,
     # whatever the rain - also under a shelter (the waves come from the side), never on «Sempre asciutto»
     c_on, c_top, c_soft = val("c_on", 0.0), val("c_top", 0.0), val("c_soft", 0.3)
-    # (1.76.33, Luca: «il bordo che tocca l'acqua è troppo netto») the top of the band ragged: where the spray and the
+    # (1.76.33) the top of the band ragged: where the spray and the
     # run of the waves reach, higher in places and lower in others (a noise of ~40 cm and one of ~2 m), not a level line
     cz_n = N.new("ShaderNodeTexNoise"); cz_n.inputs["Scale"].default_value = 2.5; cz_n.inputs["Detail"].default_value = 3.0
     cz_n2 = N.new("ShaderNodeTexNoise"); cz_n2.inputs["Scale"].default_value = 0.5; cz_n2.inputs["Detail"].default_value = 1.0
@@ -404,10 +404,10 @@ def _math_group():
     shore = m("MULTIPLY", m("MULTIPLY", m("SUBTRACT", 1.0, smooth(m("SUBTRACT", c_top, c_soft), c_top, cz)), c_on), keep)
     # (1.73.7) under the sea the bed is wet and dark but not a mirror: water over sand reflects almost nothing (the
     # two bend the light alike). A glossy bed under shallow water reflected the low sun, and the water, taking the
-    # red away, made it a bright green patch in the glint (Luca's beach at sunset). Glossy only above the level
+    # red away, made it a bright green patch in the glint (the beach at sunset). Glossy only above the level
     c_lo = val("c_lo", 0.0)
     # (1.75.0) glossy only ABOVE the level: from 15 cm under it the bed under the first centimetres of water was still a
-    # mirror - the green patch in the glint at sunset came back (Luca's test oceano, 1.74.0)
+    # mirror - the green patch in the glint at sunset came back (the test oceano, 1.74.0)
     # (the waves run up over the lower half of the wet band: glossy from there up, where the water has gone back)
     run = m("SUBTRACT", c_top, c_lo)
     shore_gloss = m("MULTIPLY", shore, smooth(m("MULTIPLY_ADD", run, 0.35, c_lo), m("MULTIPLY_ADD", run, 0.65, c_lo), sp.outputs["Z"]))
@@ -548,7 +548,7 @@ def _math_group():
     nsv = m("MULTIPLY_ADD", m("SUBTRACT", nsum, 0.5), K["spread"], 0.5)
     # (v23, 1.76.12) the slope of the snow shaken by the same map at a third scale: on a coarse mesh (a terrain far
     # away, a point every 7 m) the line where the slope lets it hold followed the triangles - patches with straight
-    # sides, crests «a dente di sega» (Luca); now ragged, inside the triangles too (snow.py, viewer.js: the same)
+    # sides, crests; now ragged, inside the triangles too (snow.py, viewer.js: the same)
     uvs4 = N.new("ShaderNodeCombineXYZ")
     L.new(m("MULTIPLY_ADD", sp.outputs["X"], NZJ_SCALE, NZJ_OFF[0]), uvs4.inputs["X"])
     L.new(m("MULTIPLY_ADD", sp.outputs["Y"], NZJ_SCALE, NZJ_OFF[1]), uvs4.inputs["Y"])
@@ -725,7 +725,7 @@ def _drops_nodes(N, L, m, smooth, val, gi, geo, sp, nz, open_wall, wet, unglass,
     h2, (gx2, gy2) = layer(X, Y, m("MULTIPLY", c, 0.5), q, off=(13.1, 7.7))
     up, gup = pick(h1, vec(gx1, gy1, 0.0), h2, vec(gx2, gy2, 0.0))
     # the sides: u across the face (horizontal), z down it.
-    # (v26, 17/11, Luca: the drops on the side of his cars «piuttosto irrealistiche», thin streaks and swirls) u was the
+    # (v26, 17/11: the drops on the side of his cars «piuttosto irrealistiche», thin streaks and swirls) u was the
     # world position projected on the horizontal across the face, u = (nx y - ny x) / |n|: on a curved body the normal
     # turns, and with it the projection of the whole distance from the origin of the world - a car 40 m away, its side
     # curving over 2 m, had u running 20 times faster than the surface: drops squeezed into lines, swirling where the
@@ -1381,7 +1381,7 @@ def _scatter_points():
 
 def _geometry_sig(shelter=True):
     """shelter False: also the objects with «Non fa riparo» - they carry snow (the mantle): moving such a car must make
-    the mantle again (1.75.12, Luca: the Qashqai moved, the final render had its snow where it was before)."""
+    the mantle again (1.75.12: the Qashqai moved, the final render had its snow where it was before)."""
     parts = []
     for ob in _scene_meshes(shelter) + _scatter_points():
         mw = ob.matrix_world
@@ -2041,7 +2041,7 @@ def _paint_store(arr, fr, layer="rain"):
     g = bpy.data.node_groups.get(GROUP)
     if g is not None and _paint_to_group(g, _snowing()):
         g.update_tag()
-    # (1.78.4, Luca: «snow brush… parte subito un'elaborazione con questo shelter rain») painted puddles or snow change
+    # (1.78.4) painted puddles or snow change
     # no shape: the shelter, the coast and the drops stay; the snow mantle follows its own painted map (snow.touch)
     touch(geometry=False)
     if layer == "snow":
@@ -2230,7 +2230,7 @@ def paint_clear(d=None):
     g = bpy.data.node_groups.get(GROUP)
     if g is not None and _paint_to_group(g, _snowing()):
         g.update_tag()
-    # (1.78.4, Luca: «snow brush… parte subito un'elaborazione con questo shelter rain») painted puddles or snow change
+    # (1.78.4) painted puddles or snow change
     # no shape: the shelter, the coast and the drops stay; the snow mantle follows its own painted map (snow.touch)
     touch(geometry=False)
     if layer == "snow":
@@ -2279,7 +2279,7 @@ def paint_restore(snap):
 
 
 def diag():
-    """(1.75.18) One line for the log before a final render: the rain as the copy for the render will carry it (Luca: the
+    """(1.75.18) One line for the log before a final render: the rain as the copy for the render will carry it (the
     final render without the wet road that the path tracing of the view had)."""
     g = bpy.data.node_groups.get(GROUP)
     if g is None:

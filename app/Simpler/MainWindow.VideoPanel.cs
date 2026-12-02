@@ -190,7 +190,7 @@ namespace Simpler
             // ---- 2. the keyframes
             var fr = new StackPanel();
             fr.Children.Add(SectionTitle(L.T("Fotogrammi")));
-            // (1.78.4, Luca: «generare video partendo da un solo frame e dal prompt») two keyframes, or the first one and
+            // (1.78.4) two keyframes, or the first one and
             // the text only: the model starts from the picture and follows the words (people walking away, children
             // playing), not forced to come back to a last frame
             bool one = settings.VideoOneFrame;
@@ -503,7 +503,7 @@ namespace Simpler
         /// <summary>The current view becomes the keyframe: the state of the scene kept by the engine, then a render at
         /// the size of the video (both keyframes the same size and the same render settings of the scene).
         /// <paramref name="startCamera"/>: first the camera goes back to the one of «Inizio» (the light timelapse).</summary>
-        /// <summary>(1.76.11, Luca) One click started the render of the keyframe at once: asked first (it takes a while,
+        /// <summary>(1.76.11) One click started the render of the keyframe at once: asked first (it takes a while,
         /// and replaces the keyframe there is).</summary>
         bool ConfirmFrameRender(string slot)
         {

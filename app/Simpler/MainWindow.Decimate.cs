@@ -84,7 +84,7 @@ namespace Simpler
             {
                 _mw = mw; _id = o.Id; _info = info;
                 Title = L.T("Ottimizza poligoni") + " — " + o.Name;
-                // (1.75.55) not Topmost: an owned window stays above Simpler only - other programs can go over it (Luca)
+                // (1.75.55) not Topmost: an owned window stays above Simpler only - other programs can go over it
                 ShowInTaskbar = false;
                 Background = Theme.B(Theme.Window);
                 Foreground = Theme.B(Theme.Text);

@@ -115,8 +115,8 @@ def _pal_of(layer):
 
 
 def _effective(e, own):
-    """(Luca: «A va bene ma solo se lo vincoliamo a quella particolare istanza di ecosistema nel progetto, senza toccare
-    l'originale in libreria») the ecosystem of the library with the layers changed in this project (own: {layers:
+    """
+    the ecosystem of the library with the layers changed in this project (own: {layers:
     [{off, density, palette: [{model, name, weight, scale, rot, season, seasonRand}]}]}, by the index of the layer):
     a model taken away takes its pieces with it; with models added or other presences the pieces of the layer get
     their model again by the presences (always the same draw); scale and turn of a model change its pieces by how much
@@ -300,7 +300,7 @@ def folder_op(data):
         raise ApiError(tr("Una cartella non può andare dentro sé stessa"))
 
     def moved(f):
-        # (1.78.5, Luca: «se elimino un folder padre i figli devono essere eliminati») deleting takes the subfolders
+        # (1.78.5) deleting takes the subfolders
         # with it: what they contain goes to the folder above the deleted one
         if action == "delete" and (f == path or f.startswith(path + "/")):
             return target
@@ -378,7 +378,7 @@ HIDDEN_KEY = "simpler_bench_hidden"  # on the plot: the objects of the scene it 
 
 
 def _bench_sig(plot):
-    """(1.79.0, Luca: «se ne apro un altro devo poterlo vedere») what the scatters of the bench are now: each one with
+    """(1.79.0) what the scatters of the bench are now: each one with
     its points object (a new one at every change of its pieces, the old one back with Ctrl+Z) and its place."""
     from . import paint
     out = []
@@ -554,7 +554,7 @@ def new_plot(d):
 
 
 def _hide_for_plot(plot):
-    """(1.76.31, Luca) the plot alone in the view while an ecosystem is made: the rest of the scene hidden (as the
+    """(1.76.31) the plot alone in the view while an ecosystem is made: the rest of the scene hidden (as the
     eye of the scene panel does: there it is shown again), in the same undo step. The lights stay (the plot lit as
     the scene) and so do the ground of the Ambiente and the sea (not in the scene panel). The ids hidden."""
     from .core import managed_objects
@@ -581,7 +581,7 @@ def _hide_for_plot(plot):
 
 
 def close(_d=None):
-    """POST ecosystems/close -> {closed, shown}: (1.79.0, Luca: «come esco da qui!!») the bench goes - with its scatters
+    """POST ecosystems/close -> {closed, shown}: (1.79.0) the bench goes - with its scatters
     (the app asked first about unsaved changes) - and the objects of the scene it hid are shown again. One undo step."""
     from . import scene_ops, trash
     refresh()
@@ -1342,10 +1342,10 @@ class _View:
         t = np.array(cam["target"], dtype=np.float64)
         f = t - self.pos
         self.dist0 = max(float(np.linalg.norm(f)), 1e-3)
-        # (1.76.37, Luca: «più rado in lontananza a 0% e 100% praticamente uguali») the thinning starts at FALL0 (or at
+        # (1.76.37) the thinning starts at FALL0 (or at
         # the point the camera looks at, when nearer): before, only beyond that point - with it on a far mountain,
         # nearly everything seen was nearer and nothing thinned
-        # (1.76.42, Luca: the grass gone after «Ricalcola dalla vista» with the camera far away) not nearer than a
+        # (1.76.42: the grass gone after «Ricalcola dalla vista» with the camera far away) not nearer than a
         # quarter of the distance to that point: from 25 m with a camera 900 m away almost nothing was left
         self.fall0 = min(self.dist0, max(FALL0, FALL_FRAC * self.dist0))
         f /= self.dist0
@@ -1706,8 +1706,8 @@ class _View:
 
     @staticmethod
     def fall_total(p_far, p_fall):
-        """(1.76.42, Luca: the grass gone after «Ricalcola dalla vista» with the camera far away - far away 1 in 12
-        pieces for the memory times 1 in 400 for «Più rado in lontananza») the part of the pieces kept with both:
+        """(1.76.42: the grass gone after «Ricalcola dalla vista» with the camera far away - far away 1 in 12
+        pieces for the memory times 1 in 400 for) the part of the pieces kept with both:
         «Più rado» thins on top of the other down to 1/FAR_GROW² (as far as the bigger pieces still cover the ground),
         past that at most FALL_COVER less than the other alone keeps: sparser, never bare."""
         import numpy as np
@@ -1860,7 +1860,7 @@ LODS_DISK_MIN = 50_000        # (1.76.48) models with at least these triangles: 
 
 def _lods_cached(T):
     """_lods, for a big model also from/into a cache on disk (by the bytes of its triangles): after opening the scene
-    again the trees of an ecosystem are not simplified again (seconds each, Luca: «ancora molto lento»)."""
+    again the trees of an ecosystem are not simplified again (seconds each)."""
     import hashlib
     import os
     import numpy as np
@@ -1894,7 +1894,7 @@ def _lods(T):
     """Levels of detail of opaque triangles (n, 3, 3): [(cell size, triangles)], the first the triangles as they are;
     then the corners snapped on coarser and coarser grids (vertex clustering): the shape stays within a cell, the
     small triangles merge. Chosen per copy by the size of a pixel there.
-    (1.76.47, Luca: «tutto super super lento») the cells and the triangles as single numbers (np.unique on rows of
+    (1.76.47) the cells and the triangles as single numbers (np.unique on rows of
     three sorted their bytes: about 0.5 s per call on a tree of a million triangles, 16 calls per model, all again
     at every ecosystem made again - 109 s of a terrain update); the same triangles as before."""
     import numpy as np
@@ -2224,7 +2224,7 @@ def apply(d):
             n_ok = int(tile_ok.sum())
             FAR.update(d0=0.0)
             if n_ok * per_tile > CAND_MAX:
-                # (1.76.2) before, the far tiles were left out: no grass at all past 300-500 m (Luca: a hill with
+                # (1.76.2) before, the far tiles were left out: no grass at all past 300-500 m (a hill with
                 # trees and bare ground behind). Now every tile seen stays; past a distance d0 the pieces thin out as
                 # (d0/d)^2 - about as fast as their size on screen shrinks - and grow by 1/sqrt of that (at most
                 # FAR_GROW times), so the ground stays as covered: far away a blade is less than a pixel anyway
@@ -2381,7 +2381,7 @@ def apply(d):
             smax = float(trs_[:, 7].max()) * sc if len(trs_) else sc
             hmax = max(hmax, max(hs or [1.0]) * smax)
             pre[li], heights[li] = lg, np.array(hs or [1.0])
-    # (1.76.52, audit: 5 s of each ecosystem made again after a sculpting, Luca) the count above was already made
+    # (1.76.52, audit: 5 s of each ecosystem made again after a sculpting) the count above was already made
     # with the heights of the models in the scene: when the models loaded now have the same heights, the pieces are
     # those - not made a second time (the same tiles, the same random numbers: the same pieces)
     if dry is not None and kh is not None and khmax == hmax and set(kh) == set(heights) \

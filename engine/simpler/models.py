@@ -42,7 +42,7 @@ def user_dir():
     return paths.get("models")
 
 
-# (15/11, Luca, first PC with Simpler in Italian: «in Modelli 3D ▸ I miei c'è Vegetation con 13 oggetti») the root of the
+# (15/11, first PC with Simpler in Italian) the root of the
 # plants has the name of the language («Vegetazione» / «Vegetation»), but the folders of the models are written in the
 # files with the name of the language they were made in - the plants of the cloud and of the packs (made in English), the
 # library of who changes the language. Read in the other language they were an ordinary folder of «I miei». The two
@@ -66,8 +66,7 @@ def _write_json(path, data):
 def _folders():
     path = os.path.join(user_dir(), "folders.json")
     if not os.path.isfile(path):
-        # (15/11, Luca: «non possiamo sapere come l'utente vorrà organizzare i suoi modelli, non lo facciamo per materiali e
-        # decal») a new library starts EMPTY: no folders made by Simpler (DEFAULT_FOLDERS stays only for the names
+        # (15/11) a new library starts EMPTY: no folders made by Simpler (DEFAULT_FOLDERS stays only for the names
         # other parts know). The libraries that already have their folders.json are not touched
         d = {"folders": []}
         _write_json(path, d)
@@ -151,7 +150,7 @@ def library_json(_data=None):
 
 def folder_op(data):
     """POST models/folder {action: create|rename|delete, path, newPath, items}. Deleting moves the contents up; with
-    «items» (1.78.4, Luca: «ho eliminato la cartella con i modelli dentro: è sparita ma i modelli ci sono tutti») the
+    «items» (1.78.4) the
     models inside it and in its subfolders are deleted too (as «Elimina» on each: models/delete), and its subfolders."""
     action = data.get("action")
     path = _clean(data.get("path"))
@@ -183,7 +182,7 @@ def folder_op(data):
         raise ApiError(tr("Una cartella non può andare dentro sé stessa"))
 
     def moved(f):
-        # (1.78.5, Luca: «se elimino un folder padre i figli devono essere eliminati») deleting takes the subfolders
+        # (1.78.5) deleting takes the subfolders
         # with it: what they contain goes to the folder above the deleted one
         if action == "delete" and (f == path or f.startswith(path + "/")):
             return target
@@ -229,7 +228,7 @@ def _pack_folder(f):
 
 
 def is_locked(f):
-    """(Luca: «c'è ancora delete folder») a folder that cannot be changed now: the packs always (only their installer
+    """a folder that cannot be changed now: the packs always (only their installer
     writes there), the Simpler parts with the lock on."""
     return _pack_folder(f) or (LOCK["on"] and _locked_folder(f))
 
@@ -262,7 +261,7 @@ def _eco_locked(f):
 
 
 def _eco_lock_check(key, d):
-    """(Luca: «le cartelle rosse non consentono modifiche») the ecosystems of the folder «Simpler»: only used and copied."""
+    """the ecosystems of the folder «Simpler»: only used and copied."""
     if not LOCK["on"]:
         return
     name = key.rsplit("/", 1)[1]
@@ -444,7 +443,7 @@ def save(data):
     if not ids:
         raise ApiError(tr("Seleziona un oggetto"))
     obs, tops = _pieces(ids)
-    # (19/11, Luca: «glass #1» saved as a grey thumbnail of 0.1 MB) what was selected was an empty of an imported
+    # (19/11: «glass #1» saved as a grey thumbnail of 0.1 MB) what was selected was an empty of an imported
     # hierarchy, with nothing under it: a model without any shape. Said, instead of saving it
     if not any(o.type != "EMPTY" or o.instance_collection is not None for o in obs):
         raise ApiError(tr("L'oggetto selezionato è un contenitore vuoto, senza nessuna forma: seleziona il modello da salvare"))
@@ -972,7 +971,7 @@ def apply_pivot(root, e):
 def insert_blend(path, name, entry=None, location=None, parent=None, types=None):
     """The objects of a .blend file in the scene. entry: a library entry (only the objects it saved);
     types: object types to take (e.g. no cameras or lights from a downloaded model)."""
-    # (1.75.26) the time of every phase in the log: an insert took 17 s in a big scene with SmartView on (Luca)
+    # (1.75.26) the time of every phase in the log: an insert took 17 s in a big scene with SmartView on
     import time as _time
     _tm = {"t": _time.perf_counter(), "parts": []}
 

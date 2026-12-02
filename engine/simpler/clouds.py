@@ -388,7 +388,7 @@ def _set_shape(obs, s, c, seed_add=0):
     lo, hi = _scene_box()
     cx, cy = (lo.x + hi.x) / 2, (lo.y + hi.y) / 2
     gz = lo.z
-    # (1.76.17: the height is the user's - with the camera inside or above the clouds if he wants: never raised, Luca
+    # (1.76.17: the height is the user's - with the camera inside or above the clouds if he wants: never raised, the user
     # «Non alzare niente!»)
     z0, z1 = gz + base, gz + base + thick
     for ob, (x0, x1, y0, y1) in zip(obs, _tiles()):

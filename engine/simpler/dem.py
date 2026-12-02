@@ -1,4 +1,4 @@
-"""(1.76.25) Real elevation files as terrains (Luca: «i file .dem non possono esserci utili nei terreni?»).
+"""(1.76.25) Real elevation files as terrains.
 
 - USGS DEM (.dem): the ASCII format of the US Geological Survey (7.5' quads, 10-30 m): a header record (A) with the
   units and the corners, then one profile (B) per column, each starting on a 1024-byte block, its heights as
@@ -165,7 +165,7 @@ def read(path):
 _INFO = {}
 _READ = {}
 
-# (1.76.34, Luca: «non ci serve portare 100 km di terreno») a big file: a square of it, chosen on its picture. The
+# (1.76.34) a big file: a square of it, chosen on its picture. The
 # terrain keeps at most MAX_SIDE of it (the grid of the terrain has 512 points: at 10 km, one every 20 m)
 MAX_SIDE = 10000.0
 DEFAULT_SIDE = 5000.0

@@ -1,4 +1,4 @@
-"""(15/11, Luca: «verifica uno per uno che tutti i comandi siano salvati as is quando si salva una scena»)
+"""(15/11)
 Run with the engine started on a new scene:  python tools/scene_audit.py <port> [file to save]
 Scene audit: every setting of the Ambiente and of the render changed to a value of its own, a scene saved, everything
 changed again, the scene opened: what comes back, key by key. Then the project saved, the engine started again on it."""
@@ -76,7 +76,7 @@ def diff(name, want, got, changed_ref):
 print("== scene saved and opened again in the same session")
 b1 = diff("Ambiente", A, A2, mid)
 b2 = diff("Render settings", B, B2, MIDS)
-# ---- 6. the project saved with the scene, and with a state DIFFERENT from the scene (as Luca: changes after the scene)
+# ---- 6. the project saved with the scene, and with a state DIFFERENT from the scene (as changes after the scene)
 call("POST", "ambience", {"fog": {"height": 77.0}, "clouds": {"puff": 0.33}})
 P = flat(call("GET", "ambience")["state"]); PS = flat(call("GET", "settings"))
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_scene_audit.simpler") if len(sys.argv) < 3 else sys.argv[2]

@@ -15,7 +15,7 @@ shortcut is turned off, so the light is not counted twice.
 (19/11) The light that passes loses at every surface of the glass the share the glass reflects (Fresnel, with the
 index of the glass): about 4% where the light meets the surface square on, much more where it grazes it. So a glass
 under a spot or the sun has a light shadow, darker along its outline and where it is thick - before it had none at all
-(Luca, a cake stand and glasses under spots, caustics «Normali»). Water keeps the plain shortcut (IOR input 1: no
+(a cake stand and glasses under spots, caustics «Normali»). Water keeps the plain shortcut (IOR input 1: no
 loss), its look was tuned with it.
 
 ensure() is called before every path-traced image: it wraps the materials that need it (once; a material rebuilt by

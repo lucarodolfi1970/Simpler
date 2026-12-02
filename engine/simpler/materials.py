@@ -389,7 +389,7 @@ def folder_op(data):
         raise ApiError(tr("Una cartella non può andare dentro sé stessa"))
 
     def moved(f):
-        # (1.78.5, Luca: «se elimino un folder padre i figli devono essere eliminati») deleting takes the subfolders
+        # (1.78.5) deleting takes the subfolders
         # with it: what they contain goes to the folder above the deleted one
         if action == "delete" and (f == path or f.startswith(path + "/")):
             return target
@@ -431,7 +431,7 @@ def in_simpler(folder):
 def locked_change(key, d):
     """True when the request would change the folder «Simpler» of the materials (models.lock_check)."""
     def entry_folder(mid):
-        # (Luca: «nel menu si possono togliere materiali dalle cartelle rosse»: also the built-in ones, whose folder is in
+        # (also the built-in ones, whose folder is in
         # presetFolders / their default, not in a file of the user)
         e = library_entry(mid or "")
         return (e or {}).get("folder", "")

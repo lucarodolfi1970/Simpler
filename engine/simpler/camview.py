@@ -20,7 +20,7 @@ import math
 import bpy
 
 KEY = "simpler_camview"
-ITEMS = ("snow", "eco", "scree")       # (1.76.25: «Pietre e detriti» too, Luca)
+ITEMS = ("snow", "eco", "scree")       # (1.76.25: «Pietre e detriti» too)
 FRAME = {"aspect": None}        # (a final render: the proportions of its image, while it is prepared)
 
 
@@ -221,7 +221,7 @@ def status(_d=None):
     n_scree = sum(1 for g in bpy.context.scene.objects
                   if g.get(scree.KEY) and not g.get(scree.LAYER_KEY) and not g.get("simpler_trashed"))
     # (1.76.31: screeTotal - the app asks again after the camera stops also when there are only stones: before, with
-    # no ecosystem, «Ricalcola» never showed bottom left for the stones, Luca)
+    # no ecosystem, «Ricalcola» never showed bottom left for the stones)
     return dict(s, ecoStale=len(stale) + len(sc), screeStale=len(sc), ecoTotal=len(_eco_groups()), screeTotal=n_scree)
 
 

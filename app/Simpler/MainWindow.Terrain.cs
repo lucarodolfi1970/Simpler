@@ -88,7 +88,7 @@ namespace Simpler
         }
 
         /// <summary>The Poly Haven textures of the zones: asked again every 2 s while they download, then put on.
-        /// (1.76.9, Luca) From the first moment there is something to wait for, «Occupato · attendi» with «Materiali del
+        /// (1.76.9) From the first moment there is something to wait for, «Occupato · attendi» with «Materiali del
         /// terreno» and the download's progress, and the commands locked: before, the terrain looked finished for tens
         /// of seconds, and a material put on meanwhile could be followed by the standard ones arriving. Esc stops only
         /// the waiting: the materials come by themselves when downloaded (a material chosen meanwhile stays).</summary>
@@ -258,12 +258,12 @@ namespace Simpler
             if (_rightPanel == "landscape") RenderProps();
         }
 
-        // ---- (1.76.53, Luca: «un'altra scheda dedicata che chiamerei "Rilievo 3D" con dentro tutto, miniature comprese»)
+        // ---- (1.76.53)
         // The relief of the rock in the shading of the path tracing (1.76.40 «Rilievo della roccia»: now «Attuale»), in
         // kinds with a picture each. The numbers are set on the materials in place (no wait); the kind makes them again.
         static readonly (string id, string name, string tip)[] ReliefKinds =
         {
-            // (1.76.54, Luca: «rinominerei current... decidi un ordine») the mixed one first (the default), then from the
+            // (1.76.54) the mixed one first (the default), then from the
             // softest to the most angular
             ("attuale", "Roccia mista", "Il rilievo di sempre, tutto insieme: cenge degli strati, canaloni che scendono lungo la parete e roccia spaccata in blocchi"),
             ("canaloni", "Canaloni erosi", "La parete scavata dall'acqua: canaloni che scendono dritti, speroni affilati fra l'uno e l'altro, canali più piccoli che si diramano e rigagnoli fini"),
@@ -276,13 +276,13 @@ namespace Simpler
         {
             var t = _terrain?["tone"] as JsonObject;
             var prm = TerrainParams();
-            // (1.76.54, Luca: «voglio che siano usati per modificare la maglia della roccia») the kind is in the shape
+            // (1.76.54) the kind is in the shape
             // of the rock (the terrain's params) and in the light on it; «Nessuno» only in the light
             var kind = (string?)prm["rockKind"] ?? (string?)t?["rtype"] ?? "attuale";
             double depth = (double?)t?["relief"] ?? 0.5;
             if (depth <= 0 || (string?)t?["rtype"] == "nessuno") kind = "nessuno";
             card.Children.Add(HintSmall(L.T("La forma della roccia sulle pareti ripide: canaloni, blocchi e cenge veri nella maglia del terreno (dove agisce «Roccia scolpita»), e il dettaglio più fine nella luce del path tracing. Scegli il tipo:")));
-            // (1.76.58, Luca: «true displacement deve avere anche l'opzione per caricare una displacement») a relief map
+            // (1.76.58) a relief map
             // of one's own replaces the kind in the light and in «Displacement vero»; the colour map of its set, just under
             var maps = _terrain?["reliefMaps"] as JsonObject;
             bool hasMap = maps?["rmap"] is JsonObject, hasCol = maps?["rcolor"] is JsonObject;
@@ -311,7 +311,7 @@ namespace Simpler
             if (hasMap || hasCol)
             {
                 double rms = (double?)t?["rmsize"] ?? 10.0, rmr = (double?)t?["rmrot"] ?? 0.0, rca = (double?)t?["rcamt"] ?? 1.0;
-                // (1.76.59, Luca: «due size non vanno bene descrivi meglio») the map's own, in metres, apart from the shapes'
+                // (1.76.59) the map's own, in metres, apart from the shapes'
                 var gs = new ValueSlider(L.T("Grandezza della mappa"), rms, 0.5, 500, true, "0.#", "m", null,
                   L.T("Quanti metri di parete copre una ripetizione delle tue mappe (rilievo e colore), in metri veri: 50 m = l'immagine intera disegnata su 50 m di roccia. Più grande = crepe e gradini più grandi e un rilievo più alto. Non cambia la forma vera della roccia nella maglia (quella è «Dimensione delle forme»). Si cambia subito"));
                 gs.Committed += async x => await SetTerrainTone(new JsonObject { ["rmsize"] = Math.Round(x, 2) });
@@ -359,8 +359,7 @@ namespace Simpler
                 at.Toggled += async v => await SetTerrainTone(new JsonObject { ["rmanti"] = v });
                 adv.Body.Children.Add(at);
             }
-            // (1.76.55, Luca: «metterei in avanzate il displacement, spento di default, se acceso messagebox che indica
-            // che i tempi di elaborazione si allungano») the same relief made real geometry, only in the final render
+            // (1.76.55) the same relief made real geometry, only in the final render
             bool rdisp = (bool?)t?["rdisp"] ?? false;
             var dsw = new Toggle(L.T("Displacement vero"), rdisp,
               L.T("Solo nel render finale, il rilievo della roccia diventa geometria vera: le crepe, i gradini e i bordi dei blocchi sporgono davvero, si vedono di profilo e fanno ombra. Spento: lo stesso rilievo resta solo nella luce, più veloce. La vista in tempo reale non cambia. Il render finale richiede più tempo e più memoria"));
@@ -483,11 +482,10 @@ namespace Simpler
             return tile;
         }
 
-        // ---- (1.76.44, Luca: «il pennello per alzare e abbassare la geometria del terreno») «Scultura»: the brush of
+        // ---- (1.76.44) «Scultura»: the brush of
         // the puddles with layer "terrain". The view deforms the zones at once (viewer.js terrainDab); the strokes come
         // to the engine only when the tool is left (switched off, another panel, path tracing, final render, save):
-        // terrain/update {sculptAdd}, one undo step, «Occupato · attendi» only then (Luca: «non un'interruzione
-        // continua ma fatto solo alla fine»).
+        // terrain/update {sculptAdd}, one undo step, «Occupato · attendi» only then.
         string _tsTool = "raise";
         double _tsRadius = 20, _tsStrength = 0.3, _tsSoft = 0.7;
         int _tsPending;
@@ -593,7 +591,7 @@ namespace Simpler
                 to.Children.Add(s);
                 return s;
             }
-            // (1.76.41, Luca: «guarda quante opzioni! raggruppale con macro voci come pietre e detriti») the terrain in
+            // (1.76.41) the terrain in
             // five sections, each with its own Avanzate: the terrain itself, its shape and rock, the zones, the colours
             // from the land, the flat area and the edge
             var mainCard = card;
@@ -1000,7 +998,7 @@ namespace Simpler
 
         static bool IsDemFile(string path) => System.IO.Path.GetExtension(path ?? "").ToLowerInvariant() is ".dem" or ".hgt" or ".asc";
 
-        /// <summary>(1.76.34, Luca: «se sono enormi meglio selezionare una parte di pochi km») an elevation file bigger
+        /// <summary>(1.76.34) an elevation file bigger
         /// than a few km: which part of it, in a window with its relief and a square to place. The body of the call with
         /// «hmCrop», or null (cancelled). A small file, or a picture: as it is.</summary>
         async Task<JsonObject?> WithDemPart(string path, JsonObject body, bool always = false)

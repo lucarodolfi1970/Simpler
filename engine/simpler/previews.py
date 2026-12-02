@@ -149,7 +149,7 @@ PREVIEW_MAX_CM = 200.0      # (1.76.56) a projected texture larger than this is 
 
 
 def _preview_size(tmp):
-    """(1.76.56, Luca: «la scala ho dovuto metterla a 12000 … così l'anteprima diventa irriconoscibile») a texture
+    """(1.76.56) a texture
     projected at tens of metres (an aerial or cliff photo: 50-120 m) showed a blurred patch of a few pixels of it on the
     1 m sphere: the copy for the preview gets it at 1 m - the whole picture, as a library thumbnail - and the other
     sizes of the material with it (large texture, grunge, displacement height). The material itself does not change."""
@@ -349,7 +349,7 @@ def material_preview(data):
     prm = ((materials._user_entries().get(mid) or {}).get("params") or {}) if entry.get("user") else {}
     uv = prm.get("uv") or {}
     big = uv.get("mode", "uv") != "uv" and float(uv.get("sizeCm") or 100.0) > PREVIEW_MAX_CM
-    # (1.79.0, Luca: «la sfera non fa capire nulla») an «Interni» material: its room through a window (preview_job), a
+    # (1.79.0) an «Interni» material: its room through a window (preview_job), a
     # name of its own so the sphere made before is not kept
     room = bool((prm.get("interior") or {}).get("enabled"))
     path = os.path.join(folder, f"{mid}_{entry['rev']}_v{PREVIEW_VERSION}{'w' if big else ''}{'i' if room else ''}.png")

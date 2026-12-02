@@ -1191,7 +1191,7 @@ GROUND_AUTO = "simpler_ground_z"       # the height Simpler gave it (another one
 
 def _ground_height(ob):
     """Where the ground goes: GROUND_Z, or GROUND_GAP under the lowest floor of the scene found within 10 cm under
-    z = 0. (Luca, 18/11, the cathedral: its floor ends at -6.5 mm, the ground at -4 mm lay 2.5 mm ABOVE it - in the
+    z = 0. (18/11, the cathedral: its floor ends at -6.5 mm, the ground at -4 mm lay 2.5 mm ABOVE it - in the
     real-time view the floor appeared and disappeared as the camera moved, in the path tracing the ground covered it.)
     Rays straight down from just above z = 0 over the extent of the scene: only what lies between +3 mm and -10 cm
     is met (not the furniture standing on the floor)."""
@@ -2008,7 +2008,7 @@ def _fog_tree():
     f = N.new("ShaderNodeMath"); f.operation = "SUBTRACT"; f.inputs[0].default_value = 1.0
     dz = _fog_view_dz(N, L, rl.outputs["Image"])          # (v12) the height direction of each pixel's ray
     L.new(_fog_tau(N, L, m3.outputs[0], dz), k.inputs[0]); L.new(k.outputs[0], ex.inputs[0]); L.new(ex.outputs[0], f.inputs[1])
-    # (v14, Luca: «con la nebbia la pioggia diventa macchioline nere»; a thick fog: bright and dark rims on every leaf in
+    # (v14,; a thick fog: bright and dark rims on every leaf in
     # front of something far) ONE distance per pixel is wrong whenever the pixel holds two things: a raindrop 3 m away
     # and the street 80 m behind it, the edge of a leaf and the hill behind, a lamp shade and the room seen through it.
     # With the distance of the first ray (the Depth pass: one ray) a pixel whose ray met the drop had the haze of 3 m
@@ -2091,12 +2091,12 @@ def _fog_tree():
     L.new(ex2.outputs[0], f2.inputs[1])
     fs = N.new("ShaderNodeMath"); fs.operation = "MULTIPLY"
     L.new(sh.outputs[0], fs.inputs[0]); L.new(f2.outputs[0], fs.inputs[1])
-    # (v14, Luca: a thick fog, mountains and woods kilometres away: a grey picture with black dots along the ridges and in
+    # (v14: a thick fog, mountains and woods kilometres away: a grey picture with black dots along the ridges and in
     # front of the clouds) the surfaces around are BEYOND the far end of the Mist pass (6 visibilities): the Mist of
     # everything is 1 there, the share above comes out 0 and the pixel (an edge whose first ray went past, a tree seen
     # through a cloud) got no haze at all among pixels completely hazed. With a surface around at any distance (a Depth
     # that is not the sky) and none inside the Mist pass, the pixel takes the whole haze of the far end.
-    # (v17, Luca 17/11: a light rim along every ridge of trees against a sunset sky) nmin5 is in units of the Mist pass
+    # (v17, 17/11: a light rim along every ridge of trees against a sunset sky) nmin5 is in units of the Mist pass
     # (Depth x 1/depth, z_to_mist), the sky there is 1e10/depth: 2e5 with a light haze (depth 50 km), under the 1e8 of
     # v14 - every pixel of open sky counted as «a surface beyond the far end» and took the whole haze of the far end,
     # except the two pixels next to a ridge, where a real surface is near: a band without haze along every crown.
@@ -2121,7 +2121,7 @@ def _fog_tree():
     fsel = N.new("ShaderNodeMix"); fsel.data_type = "FLOAT"; fsel.clamp_factor = True
     L.new(dinf.outputs[0], fsel.inputs[0]); L.new(f.outputs[0], fsel.inputs[2]); L.new(fs.outputs[0], fsel.inputs[3])
     f = fsel
-    # (v16, Luca 17/11, his own passes of the valley with the tower: thin volumetric clouds 1 km away in front of the wood)
+    # (v16, 17/11, his own passes of the valley with the tower: thin volumetric clouds 1 km away in front of the wood)
     # in a volume the Mist pass is not a distance: the samples that scatter in the cloud count as the far end (there the
     # mean was 5 km for a cloud and a wood at 1.1 km). Every formula above that reads the Mist went wrong in a different
     # way on the two kinds of pixel of the cloud, at random: those whose first ray stopped in the cloud (Depth = sky,
@@ -2146,7 +2146,7 @@ def _fog_tree():
     fv = N.new("ShaderNodeMix"); fv.data_type = "FLOAT"; fv.clamp_factor = True; fv.name = "fog_volume"
     L.new(use, fv.inputs[0]); L.new(f.outputs[0], fv.inputs[2]); L.new(avg, fv.inputs[3])
     f = fv
-    # (v15, Luca 16/11: «le nuvole sono granulose», volumetric clouds in front of a hillside in the haze) the haze of a pixel
+    # (v15,, volumetric clouds in front of a hillside in the haze) the haze of a pixel
     # comes from the Mist and Depth passes, which are NOT denoised (only the picture is): where a pixel is part cloud and part
     # hillside kilometres behind, each sample tells a different distance and the amount of haze jumps from pixel to pixel -
     # the grain on the clouds, the same with any number of samples worth waiting for. The amount of haze is now denoised like
@@ -2244,7 +2244,7 @@ def _sky_light(s, elev):
     """The light the sky gives the ground (units of the sky model), as the render has it. (19/11) The painted clouds
     of _world_nodes are lit by the sun up there and light the scene with that: under a sky almost all covered they
     give as much light as a clear noon, the sky alone 5 times less. The exposure counted the clouds as a dimmer sky
-    (x 0.6-0.7): an overcast was opened up 1.2 stops more than a clear noon and came out almost white (Luca, 18/11;
+    (x 0.6-0.7): an overcast was opened up 1.2 stops more than a clear noon and came out almost white (18/11;
     measured on «test caustics»: same light in the frame as at noon, automatic exposure +1.24 against 0). Volumetric
     clouds keep the estimate of before (they cast their own shadows; the painted ones stay only towards the horizon)."""
     amb = float(s["sky"].get("ambient", 1.0))

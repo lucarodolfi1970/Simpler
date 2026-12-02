@@ -27,10 +27,10 @@ namespace Simpler
         internal string _vegRoot = "Vegetazione";
         // (1.78.3) the plants and models «di Simpler» (the ones that will go into the installation): for now the folders
         // «Simpler» of the library (Vegetazione/Simpler, Simpler), shown as their own entries and still editable while
-        // Luca fills them; later read only (red)
+        // the user fills them; later read only (red)
         internal const string SimplerModels = "Simpler";
         internal string SimplerPlants => _vegRoot + "/Simpler";
-        // (Luca: «una voce package a cartelle blu») the models and plants of the packs: Modelli 3D ▸ Packages and
+        // the models and plants of the packs: Modelli 3D ▸ Packages and
         // Vegetazione ▸ Packages, blue folders, read only as the Simpler parts (an update or an uninstall of a pack
         // finds its models where it put them; «Copia nei miei» gives the user a copy of their own)
         internal const string PacksModelFolder = PackInstaller.PacksFolder;
@@ -47,16 +47,16 @@ namespace Simpler
         /// <summary>(1.78.4) settings.json «SimplerLocked» = 1: the Simpler parts are red and read only (the engine refuses
         /// every change there too: models/lock).</summary>
         internal bool SimplerLocked => _settings.SimplerLocked == 1 && !InStudio;
-        /// <summary>(1.78.4, Luca: «l'utente può fare azioni nelle cartelle rosse di Simpler che non deve fare») a folder
+        /// <summary>(1.78.4) a folder
         /// of the locked Simpler parts, a model in one: only looked at, inserted, scattered and copied (into one's own
         /// folders) - never renamed, moved, deleted or changed, and nothing is moved or pasted into them.
-        /// (Luca: «c'è ancora delete folder») the folders of the packs are read only always, whatever «SimplerLocked»:
+        /// the folders of the packs are read only always, whatever «SimplerLocked»:
         /// install, update and uninstall must find the models where they put them.</summary>
         internal bool ReadOnlyFolder(string? f) => (SimplerLocked && IsSimplerFolder(f ?? "")) || IsPackFolder(f ?? "");
         internal bool ReadOnlyModel(string id) =>
             _models.OfType<JsonObject>().Any(x => (string?)x["id"] == id && ReadOnlyFolder((string?)x["folder"]));
 
-        /// <summary>(1.78.4, Luca: «dopo avere salvato una vegetazione in una cartella la libreria si sposta qui») the tab
+        /// <summary>(1.78.4) the tab
         /// and folder of the library where a model of this folder is shown: Vegetazione (Simpler or I miei), Modelli 3D
         /// ▸ Simpler, or Modelli 3D ▸ I miei.</summary>
         internal string ModelTabFor(string fo, bool open)
@@ -111,10 +111,10 @@ namespace Simpler
             RenderCrumbs(rootLabel, Rel(cur), f => set(Full(f)), null, root);
             var ro = ReadOnlyFolder(root);   // (red / blue, read only: nothing is added or changed)
             if (cur != root) _libraryTiles.Children.Add(UpTile(ParentFolder(cur), f => set(f), true));
-            // (1.78.4, Luca: «metti import vegetation all'inizio») the tiles that add (import, the basic shapes) come
+            // (1.78.4) the tiles that add (import, the basic shapes) come
             // first, before the folders: always in the same place however many folders there are
             if (cur == extraAt) extra?.Invoke();
-            // (1.79, Luca: «perché new folder è in fondo a destra?») «Nuova cartella» first, with the tiles that add
+            // (1.79) «Nuova cartella» first, with the tiles that add
             if (!ro) _libraryTiles.Children.Add(NewFolderTile("model", cur));
             else if (cur == root && UpdateAllTile() is FrameworkElement upAll) _libraryTiles.Children.Add(upAll);      // (a newer version in the cloud)
             foreach (var f in _modelFolders.Where(f => ParentFolder(f) == cur && !hidden(f)).OrderBy(f => f, StringComparer.CurrentCultureIgnoreCase))
@@ -150,7 +150,7 @@ namespace Simpler
         }
 
         /// <summary>«Modelli 3D ▸ Simpler»: the basic shapes and the models of the folder «Simpler».</summary>
-        /// <summary>(1.78.4, Luca: «non riesco a spostarli nella cartella Primitives») the basic shapes are not files of
+        /// <summary>(1.78.4) the basic shapes are not files of
         /// the library: they stand in the folder «Simpler/Primitives» (made when missing), not loose at the top.</summary>
         internal string SimplerPrimitives => SimplerModels + "/Primitives";
 
@@ -257,7 +257,7 @@ namespace Simpler
             RenderLibrary();
         }
 
-        /// <summary>(1.78.1, Luca: «convert to vegetation serve anche nella viewport») «Converti in vegetazione» on objects
+        /// <summary>(1.78.1) «Converti in vegetazione» on objects
         /// of the scene: Fogliame on their materials, leaves or wood, at once (engine scene/vegetation; one Ctrl+Z).</summary>
         async Task SceneToVegetation(List<string> ids)
         {

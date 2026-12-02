@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Simpler
 {
     /// <summary>
-    /// (1.78.4, Luca) Checks on rodluc.com whether a newer Simpler exists. It sends only the version and the language,
+    /// (1.78.4) Checks on rodluc.com whether a newer Simpler exists. It sends only the version and the language,
     /// never downloads nor installs anything; links are opened only when they are https on rodluc.com or github.com.
     /// The automatic check runs at most once every 24 hours and is silent when the site does not answer.
     /// </summary>

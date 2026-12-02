@@ -452,7 +452,7 @@ def _update_group():
     # (1.75.51) never swapped for a reduced copy (proxies.py): the three maps are n × 3n pixels, often more than the
     # 1024 / 2048 of the path tracing view of a big project, and their G and B channels are the depth of the painted
     # surface in two bytes - a reduced copy mixed them, no surface matched its depth any more and the dirt painted
-    # in the real-time view was missing or faint in the path tracing (Luca, the cathedral). Older projects too.
+    # in the real-time view was missing or faint in the path tracing (the cathedral). Older projects too.
     if im is not None and not im.get("simpler_noproxy"):
         im["simpler_noproxy"] = 1
     vals = {"on": 1.0 if (fr and im is not None) else 0.0}

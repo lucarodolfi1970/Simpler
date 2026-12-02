@@ -1,6 +1,6 @@
 """«Terreno» (1.76.0): the shape of a terrain, made with numpy only (no Blender here: tested on its own).
 
-Realism comes from erosion, not from noise (Luca: «non devono sembrare picchi e valli senza senso»):
+Realism comes from erosion, not from noise:
 
 1. a base shape for the preset - gradient noise in octaves (fBm), the ridges of mountains (ridged multifractal), the
    whole bent by another noise (domain warping) so nothing looks gridded; octaves damped where the slope is already

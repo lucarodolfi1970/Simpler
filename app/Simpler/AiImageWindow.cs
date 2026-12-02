@@ -147,7 +147,7 @@ namespace Simpler
             Owner = owner;
             Title = title;
             _before = before; _after = after; _toAi = toAi; _externalPath = externalPath;
-            // (1.75.55) not Topmost: an owned window stays above Simpler only - other programs can go over it (Luca)
+            // (1.75.55) not Topmost: an owned window stays above Simpler only - other programs can go over it
             ShowInTaskbar = true;
             Background = Theme.B(Theme.Window);
             Foreground = Theme.B(Theme.Text);

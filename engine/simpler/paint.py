@@ -419,7 +419,7 @@ def _season_hash(xs, ys):
 
 
 def _seasons(palette, names, idx, xs, ys):
-    """(1.79.0, Luca: «se è una vegetazione puoi aggiungere season») the season of each piece from the settings of its
+    """(1.79.0) the season of each piece from the settings of its
     model in the brush (season, seasonRand: 0..1): 1 + season, 0 = the material's own; None when no model has one."""
     import numpy as np
     over = {}
@@ -1003,7 +1003,7 @@ def _maps_are_own(mat, rp):
 
 
 def _proto_mats(src):
-    """(1.78.4, Luca: «in realtime non funziona ma il path tracer sì») the materials of Simpler of a library piece, as
+    """(1.78.4) the materials of Simpler of a library piece, as
     the view draws them (materials.realtime_params): the prototype's glTF has only what the export understands - an
     inverted opacity map (a «Transparency» of PlantFactory) came out solid - and the materials sent to the view
     reached the prototype only when it was already loaded."""
@@ -1157,7 +1157,7 @@ def proto(data):
 # ---------------------------------------------------------------- «Appoggia alla superficie» (1.76.18)
 # The pieces of a distribution (pennello, area, spaziatura, the layers of an ecosystem) dropped again on the surface
 # under or over them, along the vertical: the ground moved (a terrain made again or moved, a model moved away) and
-# they stayed in the air or buried (Luca: «qualcosa che riposizioni gli item sulla superficie ... vale per tutto»).
+# they stayed in the air or buried.
 # Each piece goes to the nearer of the surface below it and the one above it (buried: up), within DROP_REACH; one
 # already on its surface (within DROP_KEEP: a piece sunk a little on purpose) stays. Rotation and scale stay. The
 # points object is replaced (undo: objects).

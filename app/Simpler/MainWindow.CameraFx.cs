@@ -196,7 +196,7 @@ namespace Simpler
         Image LutPreview(string id, double w, double h)
         {
             var img = new Image { Width = w, Height = h, Stretch = Stretch.UniformToFill };
-            // (15/11, Luca: «un arcobaleno di colori nelle miniature») without the picture of the view the engine drew the looks
+            // (15/11) without the picture of the view the engine drew the looks
             // on a chart of colours: no picture at all then, the tile says that the preview is coming (LutItem)
             if (_lutSrcKey == "") return img;
             try

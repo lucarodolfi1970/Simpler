@@ -1,9 +1,9 @@
-"""(1.78.4, Luca: «sul bordo del marciapiede ci sono tagli squadrati nella neve, il resto è ok») Along a kerb that
+"""(1.78.4) Along a kerb that
 does not follow the grid of the mantle the snow came in square teeth: the height of each cell is the one at its
 centre, so the rise of the kerb went in steps of a cell, and near 15 cm some squares across it joined the two sides
 and others did not. Here: the test scene with snow, a sidewalk 15 cm high turned 7 degrees off the view; seen from
 above (1 cm) along its edge the sheet must have no hole and no steep teeth.
-Run inside Blender with SIMPLER_CHECK_SCENE=<a .simpler>:  blender -b --python tools/kerb_check.py
+Run inside Blender with SIMPLER_CHECK_SCENE=<a.simpler>:  blender -b --python tools/kerb_check.py
 Prints KERB_OK or KERB_FAIL <why>."""
 import math
 import os

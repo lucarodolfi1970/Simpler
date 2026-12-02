@@ -33,7 +33,7 @@ namespace Simpler
             Status(objs.Count == 1 ? L.F("Copiato: {0}  (Ctrl+V per incollare)", objs[0].Name) : L.F("Copiati {0} oggetti  (Ctrl+V per incollare)", objs.Count));
         }
 
-        /// <summary>(15/11, Luca) into: where the copies go in the tree - null: next to their originals (Ctrl+V, as always);
+        /// <summary>(15/11) into: where the copies go in the tree - null: next to their originals (Ctrl+V, as always);
         /// "": at the top of the tree (the menu of the empty part); an id: inside that group (the menu on a group).
         /// In the scene they are always placed side by side along X, next to the originals.</summary>
         Task PasteClipboard() => PasteClipboard(null);

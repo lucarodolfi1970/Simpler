@@ -115,7 +115,7 @@ namespace Simpler
                 if (AppInstance.Prefix != "") return;
                 var st = GetState();
                 if (st.Consent != "auto") return;
-                // (15/11, Luca: «perché non si vede anche il secondo PC?») a computer where all goes well never sent anything and was
+                // (15/11) a computer where all goes well never sent anything and was
                 // not in the statistics. With the consent «auto» for the current text (which says it), once for each version: a
                 // report with no events - the version, Windows, the language, the memory and the video card with its rating
                 if (st.TextVersion == Diagnostics.ConsentTextVersion && st.HelloVersion != SettingsDialog.Version)

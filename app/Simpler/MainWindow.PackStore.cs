@@ -12,8 +12,7 @@ using System.Windows.Media;
 
 namespace Simpler
 {
-    /// <summary>(1.79.0, Luca: «immaginati fra qualche mese ci sono 5 pacchetti rilasciati e l'utente ne ha installati 3 come
-    /// lo aiutiamo a fare ordine … si chiama SIMPLER non può essere complicato») One window «Pacchetti»: every pack
+    /// <summary>(1.79.0) One window «Pacchetti»: every pack
     /// released (PackCatalog) and every pack installed, each with its state - Installato (green), Nuovo (blue),
     /// Aggiornamento (orange) - and Dettagli / Installa / Aggiorna / Licenza / Disinstalla. The filters Tutti · Installati ·
     /// Da installare. A pack downloaded is then installed as one chosen from the disk (PackInstallWindow: licence,

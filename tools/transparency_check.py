@@ -1,4 +1,4 @@
-"""(1.78.4, Luca: «problema di opacità con plantfactory») A picture called «…_Transparency» plugged into the Alpha
+"""(1.78.4) A picture called «…_Transparency» plugged into the Alpha
 (as the FBX import does with PlantFactory plants: white = no surface) is read as an inverted opacity map, so the card
 is cut out around the leaf - not solid with a hole in the shape of the leaf; one with a black border (an opacity map
 under the same name) stays as it is. Run inside Blender:
@@ -36,7 +36,7 @@ try:
     p, adv = matedit.read_material(mat)
     if adv or not (p["opacity"]["map"].get("image") and p["opacity"]["map"].get("invert")):
         bad.append(f"not read as an inverted opacity map: {p['opacity']}")
-    # (Luca: «se faccio inverti diventa tutto bianco») the same name on an opacity map (black border, white leaf - other
+    # the same name on an opacity map (black border, white leaf - other
     # plants of the same program): read as it is, at the import and at «Converti in vegetazione», also when an older
     # conversion had inverted it, and with the user's «Inverti» kept
     px2 = np.zeros((h, w, 4), np.float32)

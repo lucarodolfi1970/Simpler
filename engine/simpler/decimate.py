@@ -35,7 +35,7 @@ SWAPS = []                                               # (old, new) of the com
 ADDED = []                                               # ids of objects the command made for its new meshes (1.76.8)
 REMOVED = []                                             # ids of objects it put in the trash (1.76.15: ecosystems made again)
 # (1.75.55) the progress inside a piece: Blender's Decimate says nothing while it works (a piece of 5 million
-# triangles: 30 s with the bar still - Luca). The speed measured on the pieces done (triangles a second, kept for the
+# triangles: 30 s with the bar still). The speed measured on the pieces done (triangles a second, kept for the
 # next time) gives an estimate of how far the piece on is; GET progress reads it from the HTTP thread (live_fraction).
 LIVE = {"on": False, "done": 0, "total": 1, "piece": 0, "t0": 0.0, "rate": 150000.0}
 
@@ -326,7 +326,7 @@ def apply(d):
 
 def geometry_ids(mesh_names):
     """The objects of the scene drawing these meshes (their ids): the real-time view takes them again (before 1.75.52
-    fix the view kept the old model after «Applica» - Luca: «sembra rimasto uguale»)."""
+    fix the view kept the old model after «Applica» -)."""
     names = set(mesh_names)
     return sorted({o.get("simpler_id") for o in bpy.data.objects
                    if o.type == "MESH" and o.data is not None and o.data.name in names and o.get("simpler_id")
@@ -387,7 +387,7 @@ _TMP_N = {"n": 0}
 
 def view(d):
     """POST decimate/view {id, which: before|after, ratio}: the model as a GLB for the 3D preview of the window (two views
-    side by side that turn together, Luca: «sulle anteprime non si può agire con il mouse»). Copies of its pieces
+    side by side that turn together,). Copies of its pieces
     (temporary objects, the reduced meshes for «after») go through the same export as the parts of the real-time view
     (textures reduced as there); the scene is not touched. Returns {state, key, triangles} - preview/part/status
     and preview/part.glb follow."""

@@ -128,7 +128,7 @@ namespace Simpler
                 _modelCount.VerticalAlignment = VerticalAlignment.Center;
                 top1.Children.Add(_modelCount);
                 sp.Children.Add(top1);
-                sp.Children.Add(Box(_modelList, BoxHeight(0.58, 110, 230)));   // (1.78.4, Luca: the models list taller, the materials one shorter)
+                sp.Children.Add(Box(_modelList, BoxHeight(0.58, 110, 230)));   // (1.78.4: the models list taller, the materials one shorter)
                 _scan = Theme.Button(Theme.IconText(Icons.Sliders, L.T("Analizza i materiali"), Theme.Accent, 14), Theme.Kind.Normal,
                                      L.T("Un secondo Blender apre i modelli scelti e legge i loro materiali: la scena non viene toccata"));
                 _scan.HorizontalAlignment = HorizontalAlignment.Left;

@@ -105,8 +105,7 @@ namespace Simpler
 
         Button? _notesButton;    // the ? of the header
         bool _notesAll;          // the whole text of the version is open (otherwise its first lines)
-        // (1.76.62, Luca: «una casella di ricerca con vicino un tastino con la lente … l'elenco delle release con il pezzo
-        // di frase che contiene il testo evidenziato in arancione, se clicca va a quella nota») the words looked for, the
+        // (1.76.62) the words looked for, the
         // results shown (else the version), the words to light up in the version opened from a result
         string _notesQuery = "";
         bool _notesResults;

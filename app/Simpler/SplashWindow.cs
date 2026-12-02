@@ -23,7 +23,7 @@ namespace Simpler
             ResizeMode = ResizeMode.NoResize;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             ShowInTaskbar = true;
-            Topmost = false;      // (1.75.55) the other programs can go over it while Simpler starts (Luca)
+            Topmost = false;      // (1.75.55) the other programs can go over it while Simpler starts
             Title = "Simpler";
             Background = Theme.B("#0A1730");
             UseLayoutRounding = true;
@@ -65,7 +65,7 @@ namespace Simpler
             _status = new TextBlock
             {
                 FontSize = 12, Foreground = Theme.B("#E4EAF4"), HorizontalAlignment = HorizontalAlignment.Right,
-                // (15/11, Luca: on a smaller screen the step was written over the small print of the band) just ABOVE the band,
+                // (15/11: on a smaller screen the step was written over the small print of the band) just ABOVE the band,
                 // at the right under the ring: the band keeps only its own text, at every size of the splash
                 VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, -24, 18, 0), FontFamily = Theme.Sans,
                 Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 6, ShadowDepth = 0, Opacity = 0.9 },

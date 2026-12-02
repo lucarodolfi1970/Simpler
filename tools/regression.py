@@ -222,10 +222,10 @@ def scenarios(st):
         ("rain_off2", "POST", "ambience", {"rain": {"wet": 0.0, "puddles": 0.0}}),
         ("ph_to_brush", "PHLIB", "", None),
         # (1.75.10) «Luce riflessa dall'acqua» off and on again with the rain on: the same image as the first time
-        # (the rain kept its cache and the bottom of the sea came back darker, without caustics - Luca, «test oceano»)
+        # (the rain kept its cache and the bottom of the sea came back darker, without caustics - the user, «test oceano»)
         ("sea_glow_offon", "SEAGLOW", "", None),
         # (1.75.23) the samples of a final render with tiles: Cycles writes the next tile with the samples of the last
-        # one still at the end, and the chart of the samples jumped a tile ahead and stayed there (Luca, 4K, 4 tiles)
+        # one still at the end, and the chart of the samples jumped a tile ahead and stayed there (4K, 4 tiles)
         ("tile_samples", "TILEPROG", "", None),
         # (1.75.23) a final render whose file cannot be written (open in another program): Blender went on as if
         # nothing were wrong and Simpler showed the old file with that name - now saved next to it with a number
@@ -246,10 +246,10 @@ def scenarios(st):
         # (1.76.8) «Dividi zona»: a part of the meadow by the ground (wet hollows), changed, taken away, Ctrl+Z
         ("terrain_split", "TERRSPLIT", "", None),
         # (1.76.2) an ecosystem past the edge of its surface (a lawn into the gravel next to it), and the far pieces
-        # thinned instead of left out (a hill behind with no grass at all - Luca)
+        # thinned instead of left out (a hill behind with no grass at all)
         ("eco_spill", "ECOSPILL", "", None),
         # (1.76.15) an ecosystem on a zone of a terrain: made again when the terrain changes (new layers), the old ones
-        # back with Ctrl+Z (Luca: the pieces stayed where they were - buried, in the air)
+        # back with Ctrl+Z (the pieces stayed where they were - buried, in the air)
         ("terrain_eco", "TERRECO", "", None),
         # (1.76.16) the sea at the foot of a terrain: added there, follows it when moved, Ctrl+Z; set by hand: stays
         ("terrain_ocean", "TERROCEAN", "", None),
@@ -268,60 +268,60 @@ def scenarios(st):
         # (1.78.0) «Importa vegetazione»: a plant imported into the library, its leaves and wood recognised (by name and
         # by colour), Fogliame on them, the plant in Vegetazione/<kind>; «Foglie e legno…» changes one by hand
         ("vegetation", "VEGETATION", "", None),
-        # (1.78.1, Luca: «convert to vegetation serve anche nella viewport») an object of the scene made a plant; Ctrl+Z
+        # (1.78.1) an object of the scene made a plant; Ctrl+Z
         ("scene_veg", "SCENEVEG", "", None),
         # (1.78.2) Impostazioni > Cartelle: ecosystems and the user's decals have their own folder; moving the models
         # does not take the ecosystems away any more
         ("paths_folders", "PATHSFOLDERS", "", None),
-        # (1.78.4, Luca) settings «SimplerLocked» = 1: the Simpler parts of the library are read only (the engine refuses
+        # (1.78.4) settings «SimplerLocked» = 1: the Simpler parts of the library are read only (the engine refuses
         # every change there); 0: normal folders
         ("simpler_lock", "SIMPLERLOCK", "", None),
         # (1.76.18) «Appoggia alla superficie»: pieces of a distribution in the air dropped on the terrain; when the
         # terrain changes they follow by themselves; Ctrl+Z
         ("paint_drop", "PAINTDROP", "", None),
-        # (1.78.4, Luca: «il senso del gizmo viola è poter spostare dove voglio il gizmo») the pivot placed by hand on a
+        # (1.78.4) the pivot placed by hand on a
         # library model is kept in the library: a new copy and the distributions (also one made before) stand on it
         ("pivot_paint", "PIVOTPAINT", "", None),
-        # (1.78.4, Luca: «problema di opacità con plantfactory») a «…_Transparency» picture on the Alpha: an inverted
+        # (1.78.4) a «…_Transparency» picture on the Alpha: an inverted
         # opacity map (tools/transparency_check.py, in Blender)
         ("transp_map", "TRANSPMAP", "", None),
-        # (1.78.4, Luca: «foglie fucsia in realtime») pictures renumbered by Blender: the channels follow them
+        # (1.78.4) pictures renumbered by Blender: the channels follow them
         ("heal_names", "TRANSPMAP", "heal_check.py", None),
-        # (1.78.4, Luca: «cambio lo slider stagione e boom foglie bianche») a black imported emission stays off
+        # (1.78.4) a black imported emission stays off
         ("emission_black", "TRANSPMAP", "emission_check.py", None),
-        # (1.78.4, Luca: flowers yellow in path tracing and violet in the real-time view; Rumex solid cards) pictures of
+        # (1.78.4: flowers yellow in path tracing and violet in the real-time view; Rumex solid cards) pictures of
         # the view by what they are, not by their name; GIF masks as still pictures
         ("texture_names", "TRANSPMAP", "texname_check.py", None),
-        # (1.78.4, Luca: a folder deleted with its models inside, the models stayed) folder delete with its models
+        # (1.78.4: a folder deleted with its models inside, the models stayed) folder delete with its models
         ("folder_delete", "TRANSPMAP", "folderdelete_check.py", None),
-        # (1.78.4, Luca: actions allowed in the red Simpler folders) every change refused by the engine when locked
+        # (1.78.4: actions allowed in the red Simpler folders) every change refused by the engine when locked
         ("simpler_lock", "TRANSPMAP", "lock_check.py", None),
         # (1.78.4) packs of models: install, uninstall, reinstall, over, update, shared, refused (tools/packtest)
         ("packs", "PACKS", "", None),
-        # (1.78.4, Luca: square cuts in the snow along the kerb) the sheet over a kerb off the grid
+        # (1.78.4: square cuts in the snow along the kerb) the sheet over a kerb off the grid
         ("snow_kerb", "TRANSPMAP", "kerb_check.py", None),
-        # (1.78.4, Luca: «snow brush… parte subito un'elaborazione con questo shelter rain») a stroke of painted snow
+        # (1.78.4) a stroke of painted snow
         # makes the mantle again but never the shelter of the rain (nor the coast): no shape changed
         ("snow_paint", "SNOWPAINT", "", None),
         # (1.76.22) «Pietre e detriti»: stones of the test library at the foot of the walls and in the gullies of a
         # terrain, their colour moved to the rock's; made again with the terrain; Ctrl+Z
         ("scree", "SCREE", "", None),
         # (1.76.23) a Poly Haven model with levels of detail: their list, only the chosen one placed, one library
-        # entry per level (Luca: all the LODs came in the scene, one inside the other)
+        # entry per level (all the LODs came in the scene, one inside the other)
         ("ph_lod", "PHLOD", "", None),
-        # (1.76.25) real elevation files as terrains (Luca: «i file .dem ... possiamo sfruttarli?»): an ESRI grid and an
+        # (1.76.25) real elevation files as terrains: an ESRI grid and an
         # SRTM tile made here - the true width and relief, no erosion added
         ("terrain_dem", "TERRDEM", "", None),
-        # (1.76.44, Luca: «il pennello per alzare e abbassare la geometria del terreno») «Scultura»: raise, lower and
+        # (1.76.44) «Scultura»: raise, lower and
         # smooth with the same numbers as the view (SCULPT_RATE: 100 dabs of 10 m at 100% = 30 m), Ctrl+Z, the strokes
-        # kept by «Un'altra versione», «Togli tutte le modifiche»
+        # kept by «Un'altra versione»,
         ("terrain_sculpt", "TERRSCULPT", "", None),
-        # (1.76.47, Luca: «tutto super super lento ... simpler lento equivale a nessuno lo userà») the times of the
+        # (1.76.47) the times of the
         # terrain with an ecosystem: made again after a sculpting (its materials must not be made again for nothing,
         # its ecosystem made again in seconds) and «Ricalcola dalla vista»; over the limits = a regression
         ("perf_terrain", "PERFTERR", "", None),
         # (1.76.50) «Sfumatura dei bordi» changed: the numbers set on a copy of each material (not the trees made
-        # again: 28 s in Luca's logs), the same picture as made again, Ctrl+Z
+        # again: 28 s in the logs), the same picture as made again, Ctrl+Z
         ("blend_inplace", "BLENDINPLACE", "", None),
         ("terrain_reopen", "TERRREOPEN", "", None),
         # (1.76.7) the folders next to a project: the textures it no longer uses (after the save before) to the
@@ -513,7 +513,7 @@ def run_scene(args, scene):
                     jpg = ""
                 bad = []
                 vid = ((eng.call("POST", "views/save", {"name": "reg PT", "thumb": jpg})[0] or {}).get("view") or {}).get("id")
-                # (1.76.37, Luca: «scena finita ma la miniatura non si aggiorna») a scene just saved, not opened: its
+                # (1.76.37) a scene just saved, not opened: its
                 # path tracing becomes its thumbnail too
                 r0 = eng.call("POST", "views/ptthumb", {"id": vid, "thumb": jpg})[0] or {}
                 if jpg and not r0.get("replaced"):
@@ -824,7 +824,7 @@ def run_scene(args, scene):
                 print(f"  {name:16s} {rec['status']:5s} {rec['secs']:8.2f} s  {rec.get('error', '')}", flush=True)
                 continue
             if method == "ECOFALL":
-                # (1.76.37, Luca: «più rado in lontananza a 0% e 100% praticamente uguali») the slider must change the
+                # (1.76.37) the slider must change the
                 # count: 100% clearly fewer pieces than 0% (the thinning starts at 25 m, not at the far point looked at)
                 rec = {"step": name, "secs": 0.0, "idle": 0.0, "rssGB": round(eng.rss(), 2), "status": "ok"}
                 t = time.time()
@@ -841,8 +841,8 @@ def run_scene(args, scene):
                         covers.append(float((r_ or {}).get("cover") or 0))
                         return (r_ or {}).get("pieces") or 0
                     eng.idle()
-                    # (the camera looking at a point far away, as Luca's mountain: before, nothing thinned nearer than it)
-                    # (a low camera looking at a point 600 m away over the ground, as Luca's mountain; the sea of the
+                    # (the camera looking at a point far away, as the mountain: before, nothing thinned nearer than it)
+                    # (a low camera looking at a point 600 m away over the ground, as the mountain; the sea of the
                     # steps before taken away meanwhile - the ground of this scene is at its level: nothing grows)
                     cam0 = ((eng.call("GET", "settings")[0] or {}).get("view") or {})
                     pos, tgt = cam0.get("position"), cam0.get("target")
@@ -860,7 +860,7 @@ def run_scene(args, scene):
                     if not c0 or c1 > 0.75 * c0:
                         rec["status"], rec["error"] = "FAIL", f"«Più rado in lontananza» 0% {c0} pieces, 100% {c1} {errs}"
                         out["errors"] += 1
-                    # (1.76.42, Luca: after «Ricalcola dalla vista» the grass was gone) fewer pieces, but the ground
+                    # (1.76.42: after «Ricalcola dalla vista» the grass was gone) fewer pieces, but the ground
                     # still covered: the pieces kept far away are bigger
                     elif covers[0] > 0 and covers[1] < 0.55 * covers[0]:
                         rec["status"], rec["error"] = "FAIL", f"«Più rado in lontananza» 100% bares the ground: cover {covers[1]:.0f} of {covers[0]:.0f}"
@@ -871,7 +871,7 @@ def run_scene(args, scene):
                 print(f"  {name:16s} {rec['status']:5s} {rec['secs']:8.2f} s  {rec.get('error', '')} {rec.get('counts', '')}", flush=True)
                 continue
             if method == "ROCKRELIEF":
-                # (1.76.40, Luca: «tranne la parte dietro dei monti») «Rilievo della roccia» must change the picture of
+                # (1.76.40) «Rilievo della roccia» must change the picture of
                 # distant walls (the shading of the rock where the mesh is coarse)
                 rec = {"step": name, "secs": 0.0, "idle": 0.0, "rssGB": round(eng.rss(), 2), "status": "ok"}
                 t = time.time()
@@ -890,7 +890,7 @@ def run_scene(args, scene):
                         import numpy as _np
                         eng.call("POST", "camera", {"action": "lookat", "position": [-180000, -160000, 60000], "target": [0, 0, 20000], "vfov": 35, "aspect": 1.78})
                         pics = []
-                        # (1.76.42, Luca: «dovrebbe essere in Forma e roccia») with «Colori dal terreno» off too
+                        # (1.76.42) with «Colori dal terreno» off too
                         eng.call("POST", "terrain/tone", {"id": r["id"], "on": False}); eng.idle()
                         for rv in (0.0, 1.0):
                             eng.call("POST", "terrain/tone", {"id": r["id"], "relief": rv}); eng.idle()
@@ -901,7 +901,7 @@ def run_scene(args, scene):
                         rec["diff"] = round(dif, 2)
                         if dif < 1.5:
                             bad.append(f"«Rilievo della roccia» 0% and 100% the same ({dif:.2f})")
-                        # (1.76.53, Luca: «Rilievo 3D») each kind its own picture; its numbers set in place, nothing
+                        # (1.76.53: «Rilievo 3D») each kind its own picture; its numbers set in place, nothing
                         # sent again to the view
                         kinds = {}
                         for kd in ("canaloni", "fratture", "cenge"):
@@ -937,7 +937,7 @@ def run_scene(args, scene):
                 print(f"  {name:16s} {rec['status']:5s} {rec['secs']:8.2f} s  {rec.get('error', '')} {rec.get('diff', '')}", flush=True)
                 continue
             if method == "ROCKMAP":
-                # (1.76.58, Luca: «true displacement deve avere anche l'opzione per caricare una displacement») a relief
+                # (1.76.58) a relief
                 # map of one's own replaces the kind; its size set in place; the colour map on the rock zone only (also
                 # in the view); without the maps the picture of the kind comes back exactly
                 rec = {"step": name, "secs": 0.0, "idle": 0.0, "rssGB": round(eng.rss(), 2), "status": "ok"}
@@ -1396,7 +1396,7 @@ def run_scene(args, scene):
                 if e_:
                     bad.append(f"locked: my own models refused: {e_}")
                 eng.call("POST", "models/lock", {"on": False})
-                # (Luca: «c'è ancora delete folder») the packs stay read only with the lock off too
+                # the packs stay read only with the lock off too
                 for what, path_, data_ in (("a new folder in Packages (unlocked)", "models/folder", {"action": "create", "path": "Packages/reg_pack/x"}),
                                            ("a model moved into Packages (unlocked)", "models/move", {"id": mid, "folder": "Packages/reg_pack"})):
                     if path_ == "models/move" and not mid:
@@ -1424,8 +1424,7 @@ def run_scene(args, scene):
                 print(f"  {name:16s} {rec['status']:5s} {rec['secs']:8.2f} s  {rec.get('error', '')}", flush=True)
                 continue
             if method == "MATEDITFAST":
-                # (1.76.56, Luca: «sto semplicemente aggiungendo delle mappe a un materiale e devo attendere 20-30
-                # secondi ogni volta») an edit of a terrain zone's material answers at once (the six materials of
+                # (1.76.56) an edit of a terrain zone's material answers at once (the six materials of
                 # the terrain left for later), and Cycles still draws the edit (made before the picture)
                 rec = {"step": name, "secs": 0.0, "idle": 0.0, "rssGB": round(eng.rss(), 2), "status": "ok"}
                 t = time.time()
@@ -1468,7 +1467,7 @@ def run_scene(args, scene):
                         if not made:
                             bad.append("the materials left for later not made before the picture")
                         elif float(made[-1][1]) > 6.0:
-                            # (1.76.56, Luca: «ha funzionato ma dopo un sacco di attesa» - 53 s before the path tracing)
+                            # (1.76.56,  - 53 s before the path tracing)
                             bad.append(f"the terrain's materials took {made[-1][1]} s to make for Cycles")
                         else:
                             rec["diff"] = times + [f"made {made[-1][0]} in {made[-1][1]} s"]
@@ -1487,7 +1486,7 @@ def run_scene(args, scene):
                 print(f"  {name:16s} {rec['status']:5s} {rec['secs']:8.2f} s  {rec.get('error', '')} {rec.get('diff', '')}", flush=True)
                 continue
             if method == "ROCKDISP":
-                # (1.76.55, Luca: «metterei in avanzate il displacement, spento di default») «Displacement vero» of
+                # (1.76.55) «Displacement vero» of
                 # «Rilievo 3D»: the relief becomes geometry in the final render only (nothing sent to the view), its
                 # numbers in place, the final render in its own process works, off gives the picture of before
                 rec = {"step": name, "secs": 0.0, "idle": 0.0, "rssGB": round(eng.rss(), 2), "status": "ok"}
@@ -1568,7 +1567,7 @@ def run_scene(args, scene):
                 print(f"  {name:16s} {rec['status']:5s} {rec['secs']:8.2f} s  {rec.get('error', '')} {rec.get('diff', '')}", flush=True)
                 continue
             if method == "ROCKKINDS":
-                # (1.76.54, Luca: «voglio che siano usati per modificare la maglia della roccia») the kinds of «Rilievo
+                # (1.76.54) the kinds of «Rilievo
                 # 3D» change the real shape of the rock; «Attuale» chosen gives the shape of before exactly
                 rec = {"step": name, "secs": 0.0, "idle": 0.0, "rssGB": round(eng.rss(), 2), "status": "ok"}
                 t = time.time()
@@ -1625,7 +1624,7 @@ def run_scene(args, scene):
                 print(f"  {name:16s} {rec['status']:5s} {rec['secs']:8.2f} s  {rec.get('error', '')} {rec.get('diff', '')}", flush=True)
                 continue
             if method == "OCEANFOLLOW":
-                # (1.76.39, Luca: «io non uso sempre e solo la fotocamera?») «Segue l'inquadratura»: the camera looking far
+                # (1.76.39) «Segue l'inquadratura»: the camera looking far
                 # away, still - the fine part of the sea goes there; a small move inside it - nothing is done again
                 rec = {"step": name, "secs": 0.0, "idle": 0.0, "rssGB": round(eng.rss(), 2), "status": "ok"}
                 t = time.time()
@@ -1668,7 +1667,7 @@ def run_scene(args, scene):
                 print(f"  {name:16s} {rec['status']:5s} {rec['secs']:8.2f} s  {rec.get('error', '')}", flush=True)
                 continue
             if method == "ECOBENCH":
-                # (1.76.31, Luca) the bench of an ecosystem alone: the rest of the scene hidden (shown again from the
+                # (1.76.31) the bench of an ecosystem alone: the rest of the scene hidden (shown again from the
                 # scene panel), in one undo step
                 rec = {"step": name, "secs": 0.0, "idle": 0.0, "rssGB": round(eng.rss(), 2), "status": "ok"}
                 t = time.time()
@@ -1717,14 +1716,14 @@ def run_scene(args, scene):
                     lv = lambda: float(((((eng.call("GET", "ambience")[0] or {}).get("ocean") or {}).get("settings")) or {}).get("level", 0))
                     if eo or abs(lv() - want) > 0.6:
                         bad.append(f"sea not at the foot of the terrain: {eo} {lv()} (foot {lo:.1f}, want {want:.1f})")
-                    # (1.76.20) a camera 5 m from its target still sees the terrain and the sea far away (Luca: the
+                    # (1.76.20) a camera 5 m from its target still sees the terrain and the sea far away (the
                     # path tracing without the mountain - the far clip was 100 x the orbit distance)
                     eng.call("POST", "camera", {"action": "lookat", "position": [0, -150000, 3000], "target": [0, -149500, 2950],
                                                 "vfov": 40, "aspect": 1.7})
                     sc_, _e = eng.call("GET", "selfcheck")
                     if "camera_far" in ((sc_ or {}).get("problems") or {}):
                         bad.append("camera: " + "; ".join(sc_["problems"]["camera_far"])[:200])
-                    # (1.76.36, Luca: «Acqua mossa sul bordo» did nothing) the sea at the foot of a terrain: the ripples of
+                    # (1.76.36,  did nothing) the sea at the foot of a terrain: the ripples of
                     # the shore have the shape of its water line
                     if "ocean_maps" in ((sc_ or {}).get("problems") or {}):
                         bad.append("sea: " + "; ".join(sc_["problems"]["ocean_maps"])[:200])
@@ -1732,7 +1731,7 @@ def run_scene(args, scene):
                     eng.idle()
                     if abs(lv() - (want + 50.0)) > 0.6:
                         bad.append(f"sea did not follow the terrain moved up 50 m: {lv()} (want {want + 50:.1f})")
-                    # (1.76.30, Luca: an object moved in the water left «ground» where it had been) the view's poll
+                    # (1.76.30: an object moved in the water left «ground» where it had been) the view's poll
                     # brings the coast's map of now, not only the surface
                     am = ((eng.call("GET", "ambience")[0] or {}).get("ocean") or {}).get("coastMap")
                     ri = ((eng.call("GET", "rain/info")[0] or {}).get("ocean") or {})
@@ -2011,7 +2010,7 @@ def run_scene(args, scene):
                             bad.append(f"half the amount: {eb} {b and b.get('pieces')} of {a['pieces']}")
                         eng.call("POST", "undo", {}, timeout=900)
                         eng.idle()
-                        # (1.76.31, Luca) «Grandezza» of all the stones: twice as big, as covered - about a quarter
+                        # (1.76.31) «Grandezza» of all the stones: twice as big, as covered - about a quarter
                         g2, eg2 = eng.call("POST", "scree/apply", {"group": a["group"], "size": 2.0}, timeout=1800)
                         eng.idle()
                         if eg2 or not g2 or not (0.12 * a["pieces"] < g2["pieces"] < 0.45 * a["pieces"]) \
@@ -2035,7 +2034,7 @@ def run_scene(args, scene):
                         eng.call("POST", "camera", {"action": "lookat", "position": [(392 - 0.96 * 200) * 100, (-275 - 0.27 * 200) * 100, (72 + 120) * 100],
                                                     "target": [392 * 100, -275 * 100, 72 * 100], "vfov": 45, "aspect": 1.78})
                         cv = eng.call("GET", "camview")[0] or {}
-                        # (1.76.31, Luca: with stones and no ecosystem «Ricalcola» never showed bottom left) the app
+                        # (1.76.31: with stones and no ecosystem «Ricalcola» never showed bottom left) the app
                         # asks after a camera move when there are stones: they are counted
                         if cv.get("screeTotal") != 1:
                             bad.append(f"camview: stones not counted ({cv.get('screeTotal')}): «Ricalcola» would not show")
@@ -2154,7 +2153,7 @@ def run_scene(args, scene):
                     steps += 1
                     rec["times"] = times
                     # (here, a cloud CPU without GPU: 1.76.46 took about the same - the limits catch a step that
-                    # comes back, as the 109 s of 1.76.44-46 on Luca's PC)
+                    # comes back, as the 109 s of 1.76.44-46 on an RTX 4080)
                     if times["update"] > PERF_LIMITS["update"] or times["refresh"] > PERF_LIMITS["refresh"]:
                         bad.append(f"too slow: {times} (limits {PERF_LIMITS})")
                     for _i in range(steps):
@@ -2222,7 +2221,7 @@ def run_scene(args, scene):
                 print(f"  {name:16s} {rec['status']:5s} {rec['secs']:8.2f} s  {rec.get('error', '')} {rec.get('inplace_s', '')} {rec.get('diff', '')}", flush=True)
                 continue
             if method == "TERRREOPEN":
-                # (1.76.51, audit: Luca's terrain opened again made its five materials again, 23 s each opening) a
+                # (1.76.51, audit: the terrain opened again made its five materials again, 23 s each opening) a
                 # terrain saved and opened again keeps its materials: nothing made again, nothing set
                 rec = {"step": name, "secs": 0.0, "idle": 0.0, "rssGB": round(eng.rss(), 2), "status": "ok"}
                 t = time.time()
@@ -2329,7 +2328,7 @@ def run_scene(args, scene):
                         f.write(" ".join(f"{v:.2f}" for v in row) + "\n")
                 hgt = os.path.join(d, "N45E009.hgt")
                 (_np.full((1201, 1201), 300) + _np.arange(1201)[None, :] // 4).astype(">i2").tofile(hgt)     # (big-endian, as SRTM)
-                # (1.76.34, Luca: «non ci serve portare 100 km di terreno») the SRTM tile is ~92 km: with no square chosen
+                # (1.76.34) the SRTM tile is ~92 km: with no square chosen
                 # its middle 5 km (the ramp across it: 300 m over 1200 cells, so ~16 m there); a square chosen on the
                 # .asc: half of it, the hill inside
                 for path, want_size, want_h, crop in ((asc, 2400.0, 150.0, None), (hgt, 5000.0, 16.3, None),
@@ -2457,7 +2456,7 @@ def run_scene(args, scene):
                         sid = (z1[sk] or {}).get("id")
                         upd([])
                         z2 = zs()
-                        # (1.76.31, Luca) the part taken away is gone from the scene tree too
+                        # (1.76.31) the part taken away is gone from the scene tree too
                         if sid and any(o["id"] == sid for o in (eng.call("GET", "scene")[0] or {}).get("objects", [])):
                             bad.append("the split taken away is still in the scene tree")
                         if sk in z2 or abs(z2["prato"]["faces"] - f0) > max(50, f0 * 0.002):

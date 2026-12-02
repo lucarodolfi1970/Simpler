@@ -96,7 +96,7 @@ def _dimensions(path):
             if head[:6] in (b"GIF87a", b"GIF89a"):
                 return struct.unpack("<HH", head[6:10])
             if head[:2] == b"BM" and len(head) >= 26:
-                # (Luca: «ficus tree senza materiale») BMP: size unknown = never a copy the view can show
+                # BMP: size unknown = never a copy the view can show
                 w, h = struct.unpack("<ii", head[18:26])
                 return (abs(w), abs(h)) if w and h else None
             if head[:2] == b"\xff\xd8":
@@ -163,7 +163,7 @@ def _original(node):
     im = node.image
     # (1.75.38) the node shows an image that is not a proxy: someone put a new image there after the swap (the rain,
     # every new shelter map). The name of the "original" kept on the node is stale: the final render put back the
-    # old image, its file already deleted - no shelter map, the road dry (Luca, archmodel palazzi, scene 8)
+    # old image, its file already deleted - no shelter map, the road dry (archmodel palazzi, scene 8)
     if name and im is not None and not im.get(PROXY_TAG):
         del node[NODE_ORIG]
         name = ""
@@ -253,7 +253,7 @@ def _still(path):
 
 def source_of(im):
     """File with the original pixels of an image: its file, or the packed bytes written once to the cache."""
-    # (1.78.4, Luca: flowers yellow in path tracing, violet in the real-time view) the names of the pictures of
+    # (1.78.4: flowers yellow in path tracing, violet in the real-time view) the names of the pictures of
     # imported plants are generic («color map.015») and come back for another picture when models are loaded and
     # removed: the file remembered for the name was another plant's. The name counts only for the same picture.
     ident = _ident(im)
@@ -466,7 +466,6 @@ def file_for(im, px, view=False):
     ext = os.path.splitext(src)[1].lower()
     srgb = view and bool(im.get(VIEW_SRGB)) and ext not in DIRECT_EXT
     if view and ext not in DIRECT_EXT:
-        # (Luca: «perché questi materiali, eppure erano a posto» - «verifica che sia gestito per tutti i tipi di file»)
         # a picture other than JPEG/PNG (TIFF, TGA, EXR, HDR, BMP, WebP, DDS, JPEG 2000...) had no copy when it was
         # small, of a size not read from its header, or kept as it is (TIFF and EXR: never reduced for the render), so
         # the real-time view got nothing and the leaves of a plant drawn with its Simpler material came white and

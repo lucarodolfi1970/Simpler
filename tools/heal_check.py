@@ -1,4 +1,4 @@
-"""(1.78.4, Luca: «in realtime ci sono foglie fucsia, path tracer ok») Two trees whose pictures have the same names
+"""(1.78.4) Two trees whose pictures have the same names
 (Maxtree: «Bitmaptexture.0NN»): Blender renumbers the second tree's pictures and the channels of its materials must
 follow them (matedit._heal_images) - the leaf's colour went to another tree's normal map in the real-time view.
 Run inside Blender: blender -b --factory-startup --python tools/heal_check.py   Prints HEAL_OK or HEAL_FAIL <why>."""

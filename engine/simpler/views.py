@@ -118,7 +118,7 @@ def _thumbnail():
 
 
 # (1.75.57) the scene opened last from its thumbnail, and the count of the changes to the project right after: the
-# path tracing of that scene, finished with nothing changed since, becomes its thumbnail (pt_thumb - Luca's idea)
+# path tracing of that scene, finished with nothing changed since, becomes its thumbnail (pt_thumb - the idea)
 APPLIED = {"id": None, "n": -1}
 
 
@@ -240,7 +240,7 @@ def apply_snapshot(v):
     render.STATE.config.update(keep)
     render.STATE.quality = v.get("quality", "alta")
     render.apply_caustics(bool(v.get("caustics", False)))
-    # (1.79, Luca: «è sparito il materiale asfalto del pavimento ... mi ha tolto anche la pioggia») a scene with a sky or
+    # (1.79) a scene with a sky or
     # a photographed sky is set by its ambience below: going through set_environment first took the scene to a studio
     # background for a moment - and that deletes the ground (with the material the user gave it and the decals
     # projected on it), made again as Simpler's by the ambience. Only a scene without a sky sets its background here.

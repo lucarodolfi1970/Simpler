@@ -375,8 +375,7 @@ def _volume_preview(sphere, mat):
 
 
 def _interior_preview(scene, sphere, mat):
-    """(1.79.0, Luca: «se il materiale è di tipo Interni possiamo mettere come miniatura l'anteprima della stanza? la
-    sfera non fa capire nulla») an «Interni» material: one window of the size of its rooms, seen a little from the side
+    """(1.79.0) an «Interni» material: one window of the size of its rooms, seen a little from the side
     (the depth of the room shows), instead of the sphere. Returns the function that puts the studio back, or None."""
     try:
         it = (json.loads(mat.get("simpler_mat") or "{}").get("interior") or {})
@@ -695,7 +694,7 @@ def _hull2d(p):
 
 
 def _bake_rotation(objs):
-    """(Luca: «se prendo il gizmo per appoggiare la pianta al pavimento ruota di 90 gradi») the turn a file gives to
+    """the turn a file gives to
     its top objects (an OBJ written with Y up: 90° on X, kept on the object) goes into the meshes, the objects keep
     no rotation: the model stands as before and its own up is the vertical (Z) again - the view straightens a model
     by its up when it rests on a surface, and a lying «up» laid it on its side. Meshes shared by several objects are

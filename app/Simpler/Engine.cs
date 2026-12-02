@@ -228,7 +228,7 @@ namespace Simpler
         }
     }
 
-    /// <summary>(1.78.4, Luca: «se tolgo il focus da Simpler … rallenta tantissimo») Windows 11 runs a process with no
+    /// <summary>(1.78.4) Windows 11 runs a process with no
     /// window in front at a low quality of service (slow cores, lower clock on processors with two kinds of cores):
     /// the engine has no window at all. Power throttling off («high QoS») for Simpler and the engine; the engine's
     /// jobs ask the same (engine/simpler/fullspeed.py). The priority stays as it is.</summary>
@@ -406,7 +406,7 @@ namespace Simpler
         public string NavSpeed { get; set; } = "walk";
         public bool TouchpadPan { get; set; } = true;
         public bool MergeOnImport { get; set; } = false;
-        // (1.76.32, Luca) favourite commands of the right panel: the hearts, the filter of the toolbar, the presets
+        // (1.76.32) favourite commands of the right panel: the hearts, the filter of the toolbar, the presets
         public System.Collections.Generic.List<string> FavCommands { get; set; } = new();
         public bool FavFilter { get; set; } = false;
         public System.Collections.Generic.List<FavPreset> FavPresets { get; set; } = new();      // «Unisci in un solo oggetto» when importing (scene and library)
@@ -426,7 +426,7 @@ namespace Simpler
         public string LastSeenVersion { get; set; } = "";
         // (1.75.28) the license agreement accepted: "version|date" ("" = never; another version = asked again)
         public string LicenseAccepted { get; set; } = "";
-        public double LeftPanelWidth { get; set; } = 288;   // (1.78.4, Luca) first start: his proportions
+        public double LeftPanelWidth { get; set; } = 288;   // (1.78.4) first start: his proportions
         public double RightPanelWidth { get; set; } = 366;
         public double LibraryHeight { get; set; } = 200;     // (1.2.2; replaced by LibraryRows)
         public int LibraryRows { get; set; } = 0;              // rows of tiles in the bottom library: 1-3 (0 = not chosen yet)
@@ -448,11 +448,11 @@ namespace Simpler
         public long AiTokensIn { get; set; }                     // tokens used since the last reset (OpenAI usage)
         public long AiTokensOut { get; set; }
         public System.Collections.Generic.List<WeatherPreset> WeatherPresets { get; set; } = new();   // the user's own presets of rain and snow
-        // (1.78.4, Luca) the «Simpler» parts of the library (Modelli 3D ▸ Simpler, Vegetazione ▸ Simpler): 0 = normal folders
-        // (while they are being filled), 1 = red and read only. (1.79.0, Luca: «ricordati di mettere di default il parametro che
-        // rende rosse le cartelle») 1 by default: a user who never touched it has them red; 0 only by hand in settings.json.
+        // (1.78.4) the «Simpler» parts of the library (Modelli 3D ▸ Simpler, Vegetazione ▸ Simpler): 0 = normal folders
+        // (while they are being filled), 1 = red and read only. (1.79.0)
+        // 1 by default: a user who never touched it has them red; 0 only by hand in settings.json.
         public int SimplerLocked { get; set; } = 1;
-        // (1.78.4, Luca) update check on rodluc.com: on by default, at most once a day; the last answer, the version skipped
+        // (1.78.4) update check on rodluc.com: on by default, at most once a day; the last answer, the version skipped
         public bool UpdateCheck { get; set; } = true;
         public string UpdateLastCheck { get; set; } = "";       // UTC, ISO 8601 ("" = never)
         public string UpdateLast { get; set; } = "";            // the last valid answer (JSON)

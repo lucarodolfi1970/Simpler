@@ -195,8 +195,7 @@ namespace Simpler
             await OpenProjectPath(path);
         }
 
-        /// <summary>(20/11, Luca: «nel .simpler mettere la versione così se con un Simpler vecchio apri un progetto nuovo esce un
-        /// avviso») the project was saved by a newer Simpler than this one: it is open, but some things may be missing or wrong.
+        /// <summary>(20/11) the project was saved by a newer Simpler than this one: it is open, but some things may be missing or wrong.
         /// Projects saved before 1.79.1 have no version: no warning.</summary>
         void WarnNewerProject(string savedWith)
         {
@@ -256,7 +255,7 @@ namespace Simpler
                 if (s["view"] is JsonNode view) SendToWeb(new { type = "setCamera", view = view.DeepClone() });
                 // (kept: if the view falls while the project opens, it is put back when the view starts again)
                 if (s["view"] is JsonObject keep) { _cameraToRestore = keep.DeepClone() as JsonObject; _lastCamera = keep.DeepClone() as JsonObject; }
-                // (15/11, Luca: a project opened with the camera on the bare ground, once; the second time in its place) what
+                // (15/11: a project opened with the camera on the bare ground, once; the second time in its place) what
                 // is sent, in the log: with the line «camera set» of the view it says where the framing was lost
                 AppLog.Write("open: framing of the project " + (s["view"] is JsonObject vo ? "sent to the view: position " + (vo["position"]?.ToJsonString() ?? "?") + " target " + (vo["target"]?.ToJsonString() ?? "?") : "NOT in the settings (hasView " + hasView + ")"));
             });

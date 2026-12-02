@@ -20,7 +20,7 @@ def _protected():
     from . import matedit
     keep = [m for m in bpy.data.materials
             if not m.use_fake_user and (m.get(DRAFT_KEY) or m.name.startswith("Simpler Preview"))]
-    # (1.87.4, Luca: «perché non ci sono le texture?» - a terrain saved and opened again, all white in the view) a
+    # (1.87.4,  - a terrain saved and opened again, all white in the view) a
     # material whose node tree is left for later (matedit.apply_deferred: the terrain's) names its pictures only in
     # its params: nothing uses them in Blender's eyes, and the cleaning that follows the opening of a project took
     # them away - the view and then the path tracing found no picture.

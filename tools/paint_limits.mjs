@@ -29,7 +29,7 @@ return { paint, posts, run(n, tris) { protoTris = tris; paintResetItems();
   return { items: paint.items.length, alive: paintAlive, ms: performance.now() - t0, localMs: tl, blocks: scatter.sets.get('').blocks.map(b => b.count) }; },
   erase(p, r) { paintApplyStroke({ p, n: [0,0,1], r, e: 1 }, 0); scatterLocalSet('', paint.items, paint.local); return { alive: paintAlive, blocks: scatter.sets.get('').blocks.map(b => b.count) }; } };`;
 const T = new Function('THREE', 'ground', env)(THREE, ground);
-// (1.78.4, Luca: a brush of 10.55 m with a distance of 0.17 m made 120,806 pieces of a grass of 8,176 triangles in a
+// (1.78.4: a brush of 10.55 m with a distance of 0.17 m made 120,806 pieces of a grass of 8,176 triangles in a
 // few seconds and the view froze) the same brush: at most PAINT_DAB_MAX per touch, the distribution held by its
 // triangles, the view's arrays only grow by the new pieces, an erase still works
 const bad = [];

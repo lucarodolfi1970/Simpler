@@ -28,7 +28,7 @@ GROUP_VERSION = 5
 DEFAULTS = {"w": 50.0, "l": 50.0, "d": 20.0, "opacity": 1.0, "tint": [1.0, 1.0, 1.0], "rough": 0.6,
             "metal": 0.0, "emit": 0.0, "order": 0, "image": "", "file": "", "maps": {}, "mode": "alpha", "source": "",
             "nstr": 1.0, "ndx": False, "angle": 90.0}
-# angle (Luca: «una decal con un motivo di sporcizia su un sacco tondeggiante … con un buon risultato»): the decal fades
+# angle: the decal fades
 # where the surface turns more than this away from the direction it projects (degrees; 90 = everywhere, as before).
 # New decals start at NEW_ANGLE (no smear on tyres, steps, posts in the box); saved ones stay at 90.
 NEW_ANGLE = 70.0
@@ -494,7 +494,7 @@ def _hit(location, normal):
 
 def _load(path):
     """The picture of a file for a decal: the one already in the project when it is the same file, otherwise a new one.
-    (Luca: «sul pavimento bagnato non si vedono») check_existing alone gave back the copy packed in the project even
+    check_existing alone gave back the copy packed in the project even
     after the file had changed on disk: a decal of the library made again (lighter mud) was dropped with the old
     picture, every time, in a project that had used it once."""
     im = bpy.data.images.load(path, check_existing=True)
@@ -530,7 +530,7 @@ def add(data):
     cam = Vector([float(v) for v in data.get("camera") or (0, -5, 2)]) * CM
     target = _hit(loc, n)
     if target is None:
-        # (Luca: «non capisco il messaggio rosso, la decal sembra funzionare bene») the short ray along the normal can
+        # the short ray along the normal can
         # miss the piece the view itself hit (log: view hit a shop display, ray found nothing, the decal was projected
         # anyway on the 4 pieces its box reaches): that piece is the one under the point, as the view saw it
         try:
@@ -589,7 +589,7 @@ def add(data):
             ob.matrix_parent_inverse = target.matrix_world.inverted()
     apply(ob)
     if target is None:
-        # (Luca: «leggi il messaggio sotto, non capisco») a decal with nothing under it: where it was dropped and what
+        # a decal with nothing under it: where it was dropped and what
         # is below that point, in the engine log, to find what the view hit there
         try:
             from .core import log

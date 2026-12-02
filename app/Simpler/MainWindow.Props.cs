@@ -19,7 +19,7 @@ namespace Simpler
         /// <summary>force: the user asked for another panel (a click on its button): never held back.</summary>
         void RenderProps(bool force = false)
         {
-            // (1.79.0, Luca: «sposto lo slider sotto e quello sopra cambia e torna a un valore precedente») never under
+            // (1.79.0) never under
             // the mouse: a slider held, or a number being typed in a box - made when it is let go (ValueSlider)
             if (!force && ValueSlider.Interacting)
             {
@@ -223,7 +223,7 @@ namespace Simpler
             ra.Done(objs.Any(x => x.Dry || x.NoSnow) || openS != false || nmS != false || objs.Any(x => x.SnowDetail != "auto"), null);
             _props.Children.Add(Theme.Card(rc, 16));
 
-            // (19/11, Luca) «Genera caustiche»: on by default; off, this model draws no sharp caustic (glass, metal,
+            // (19/11) «Genera caustiche»: on by default; off, this model draws no sharp caustic (glass, metal,
             // water). A value of the model like the ones above; with many objects selected: one click for all
             var cc = new StackPanel();
             cc.Children.Add(SectionTitle(L.T("Caustiche")));
@@ -291,7 +291,7 @@ namespace Simpler
             val.ToolTip = L.T("Larghezza × profondità × altezza del modello, lungo i suoi assi (con la scala)");
             Grid.SetColumn(val, 1);
             g.Children.Add(val);
-            // (1.75.56) and its triangles (copies counted), when it has a surface - Luca
+            // (1.75.56) and its triangles (copies counted), when it has a surface - the user
             g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             var triL = Theme.Label(L.T("Triangoli"), 12, Theme.TextMuted);

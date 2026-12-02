@@ -258,8 +258,8 @@ def status(data):
 
 # ---------------------------------------------------------------- levels of detail (1.76.23)
 # Poly Haven models often come with the same shape at several levels of detail: rock_LOD0 (the most triangles) to
-# rock_LOD3, all in the file. Inserted whole, all of them were in the scene, one inside the other (Luca: «si
-# importano mesh in più per niente»): the app asks which one, the others stay out.
+# rock_LOD3, all in the file. Inserted whole, all of them were in the scene, one inside the other
+# the app asks which one, the others stay out.
 import re as _re
 LOD_RE = _re.compile(r"_LOD(\d+)(\.\d+)?$", _re.IGNORECASE)
 

@@ -10,7 +10,7 @@ using Microsoft.Web.WebView2.Wpf;
 namespace Simpler
 {
     /// <summary>
-    /// (1.78.4, Luca) «Suggerisci un'idea»: next to the example scene, a tile that opens the ideas page of rodluc.com in
+    /// (1.78.4) «Suggerisci un'idea»: next to the example scene, a tile that opens the ideas page of rodluc.com in
     /// the space of the 3D view, with «× Torna alla scena». Only that page is shown inside; any other address opens in
     /// the browser (only https on rodluc.com / github.com). If the site cannot be reached: one plain message, the view
     /// with the scene stays as it was - never an error.
@@ -33,24 +33,22 @@ namespace Simpler
             "Pagina delle idee: «Torna alla scena» la chiude", "Chiude la pagina delle idee e torna alla vista con la scena",
             "Il sito delle idee non è raggiungibile ora", "ideas", Array.Empty<string>());
 
-        // (Luca: «una miniatura con modelli e vegetazioni gratuiti … una pagina web sopra la viewport con link e info … poi
-        // ci penserà l'utente a recuperarli per i fatti propri») where to find free models: the links open in the browser
+        // where to find free models: the links open in the browser
         const string FreeUrl = "https://www.rodluc.com/simpler/free/index.php";
         static readonly Geometry TreeIcon = Geometry.Parse("M12 2l5 7h-3l4 6h-4l3 5H7l3-5H6l4-6H7z M12 20v2");
         static readonly SitePage FreePage = new(FreeUrl, "/simpler/free/", "Modelli e vegetazione gratuiti", TreeIcon, "Apro la pagina dei modelli gratuiti…",
             "Modelli gratuiti: i collegamenti si aprono nel browser · «Torna alla scena» chiude la pagina",
             "Chiude la pagina dei modelli gratuiti e torna alla vista con la scena",
             "La pagina dei modelli gratuiti non è raggiungibile ora", "free models",
-            // (Luca, 13/11: «una pagina che elenca i vari siti dove prendere modelli come megascan sketchfab e altri») every
+            // every
             // website the page lists (server/free/index.php) must be here, or its link does not open
             new[] { "maxtree.org", "www.maxtree.org", "www.bentley.com", "bentley.com", "polyhaven.com", "www.polyhaven.com",
                     "fab.com", "www.fab.com", "sketchfab.com", "www.sketchfab.com", "blenderkit.com", "www.blenderkit.com",
                     "cgtrader.com", "www.cgtrader.com", "3d.si.edu", "science.nasa.gov" });
 
-        // (Luca, 13/11: «un tasto Roadmap prima di free model che punta a … en/roadmap.html … oppure … it/roadmap.html se
-        // italiano») the roadmap of the website in the language of Simpler, in the space of the view like the others
+        // the roadmap of the website in the language of Simpler, in the space of the view like the others
         static readonly Geometry RoadmapIcon = Geometry.Parse("M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15");
-        // (Luca, 19/11: «una versione identica … senza nessun link: l'utente deve accedere solo alla roadmap») the copy of the site's
+        // the copy of the site's
         // roadmap made for Simpler by tools/make_inapp_roadmap.py: no menu, no links; the folder /simpler/inapp/ holds only these pages
         static SitePage RoadmapPage => new("https://www.rodluc.com/simpler/inapp/roadmap-" + (L.Lang == "en" ? "en" : "it") + ".html",
             "/simpler/inapp/", "Roadmap di Simpler", RoadmapIcon, "Apro la roadmap…",
@@ -97,7 +95,7 @@ namespace Simpler
 
         FrameworkElement SiteTile(SitePage page, string caption, Brush back, string picture, string tip)
         {
-            // (Luca, 14/11: «usa queste immagini come miniature») the picture; without the file the old gradient with the icon
+            // the picture; without the file the old gradient with the icon
             var img = TilePicture(picture);
             var pic = new Border
             {
@@ -149,7 +147,7 @@ namespace Simpler
         async Task OpenSitePage(SitePage page)
         {
             if (_ideasOpening || _webEnv == null) return;
-            // (Luca: «se clicco roadmap non vedo nulla» with the free models open) another page of the site replaces the open one
+            // ( with the free models open) another page of the site replaces the open one
             if (_ideasPanel != null)
             {
                 if (_ideasPageLog == page.Log) return;

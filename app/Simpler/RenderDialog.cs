@@ -176,7 +176,7 @@ namespace Simpler
                 (L.T("Piene"), L.T("Texture originali: massimo dettaglio, ma se non stanno nella memoria video il render diventa lentissimo")),
                 ("4K", L.T("Texture ridotte a 4096 pixel")),
                 ("2K", L.T("Texture ridotte a 2048 pixel: dettaglio pieno per immagini fino a circa 4K")),
-                // (15/11, Luca) the lightest: for the scenes that fill the card (the engine already had it: Auto goes down to it)
+                // (15/11) the lightest: for the scenes that fill the card (the engine already had it: Auto goes down to it)
                 ("1K", L.T("Texture ridotte a 1024 pixel: le più leggere per la scheda video; da vicino i materiali perdono dettaglio")));
             tx.Margin = new Thickness(0, 8, 0, 22);
             tx.HorizontalAlignment = HorizontalAlignment.Left;

@@ -84,7 +84,7 @@ namespace Simpler
             RenderCrumbs(rootLabel, Rel(_matFolder), f => _matFolder = Full(f), null, mine || ro ? null : root);
             if (ro) _dropFolders.Clear();                     // (locked: nothing is dropped into the folders of Simpler)
             if (_matFolder != root) _libraryTiles.Children.Add(UpTile(ParentFolder(_matFolder), f => _matFolder = f, !ro));
-            // (1.79, Luca: «perché new folder è in fondo a destra?») «Nuova cartella» first, with the tiles that add
+            // (1.79) «Nuova cartella» first, with the tiles that add
             if (!ro) _libraryTiles.Children.Add(NewFolderTile("material", _matFolder));
             foreach (var f in all.Where(f => ParentFolder(f) == _matFolder).OrderBy(f => f, StringComparer.CurrentCultureIgnoreCase))
             {
@@ -152,8 +152,7 @@ namespace Simpler
             return btn;
         }
 
-        /// <summary>(1.79.0, Luca: «tipizza le cartelle con delle icone, una bella icona evocativa nel centro, almeno per quelle
-        /// della root») the icon drawn inside a folder of the first level, by the words of its name (Italian or English: the
+        /// <summary>(1.79.0) the icon drawn inside a folder of the first level, by the words of its name (Italian or English: the
         /// folders of Simpler and the user's); null when no word is known - a plain folder.</summary>
         static readonly (string[] keys, Geometry icon)[] FolderIcons =
         {
@@ -270,7 +269,7 @@ namespace Simpler
             // Poly Haven folders: how many of their contents are already on disk (e.g. 3/88, in green)
             // the folders of Simpler (its materials, the primitives) are red: they cannot be changed and take no paste
             var locked = scope is "simplermat" or "primitive" or "simplermodel" or "simplereco";
-            // (Luca) the folders of the packs are blue, locked or not: what a pack brought is seen at once
+            // the folders of the packs are blue, locked or not: what a pack brought is seen at once
             FrameworkElement visual = FolderIcon(scope is "model" or "simplermodel" && IsPackFolder(folder) ? Theme.C("#4C9DFF") : locked ? Theme.C("#E5534B") : Theme.Warm,
                                                  FirstLevelFolder(folder) ? FolderBadge(FolderName(folder)) : null);
             if (downloaded > 0 || counter || updates > 0)          // (cloud) the red folders show «here/in all» also at 0
@@ -382,7 +381,7 @@ namespace Simpler
         string PasteScope()
         {
             if (_libraryTab == "mymaterials" && !(_matFolder == SimplerMats || _matFolder.StartsWith(SimplerMats + "/"))) return "material";
-            // (1.78.4, Luca: «Simpler è una cartella come le altre se il parametro è 0») unlocked, it takes a paste too
+            // (1.78.4) unlocked, it takes a paste too
             if (_libraryTab == "simplermats" && !SimplerLocked) return "material";
             if (_libraryTab is "packplants" or "packmodels" || (_libraryTab is "simplerplants" or "primitives" && SimplerLocked)) return "";
             if ((_libraryTab == "objects" && _objFolder != PrimitiveFolder) || _libraryTab is "myplants" or "simplerplants" or "primitives") return "model";
@@ -497,7 +496,7 @@ namespace Simpler
                 i.Click += async (_, __) => await MoveFolder(folder, t, scope);
                 move.Items.Add(i);
             }
-            // (1.78.5, Luca: «perché non posso muovere la cartella in Mine?») the main folder of models and materials is «I miei»
+            // (1.78.5) the main folder of models and materials is «I miei»
             Target("", scope == "eco" ? L.T("Ecosistemi (cartella principale)") : L.T("I miei (cartella principale)"));
             foreach (var f in ScopeFolders(scope).Where(f => !InFolder(f, folder)).OrderBy(f => f, StringComparer.CurrentCultureIgnoreCase))
                 Target(f, new string(' ', 4 * f.Count(c => c == '/')) + FolderName(f));
@@ -514,7 +513,7 @@ namespace Simpler
             m.Items.Add(new Separator());
             Item(L.T("Elimina cartella"), async () =>
             {
-                // (1.78.4, Luca: «ho eliminato la cartella con i modelli dentro: è sparita ma i modelli ci sono tutti»)
+                // (1.78.4)
                 // a folder of models with models inside: delete them too, or only the folder (they go up)
                 var inside = scope == "model" ? _models.OfType<JsonObject>().Count(x => { var f = (string?)x["folder"] ?? ""; return f == folder || f.StartsWith(folder + "/", StringComparison.Ordinal); }) : 0;
                 if (inside > 0)
@@ -696,7 +695,7 @@ namespace Simpler
             });
             _folder = Theme.Input(folder);
             _folder.Margin = new Thickness(0, 10, 0, 4);
-            // (Luca: «perché dovrei scriverlo a mano?») the folder is chosen in the tree, a new one with «Nuova cartella»: the path
+            // the folder is chosen in the tree, a new one with «Nuova cartella»: the path
             // below only shows where the model goes
             _folder.IsReadOnly = true; _folder.Focusable = false; _folder.IsTabStop = false; _folder.Cursor = Cursors.Arrow;
             _folder.ToolTip = L.T("La cartella scelta: scegline un'altra nell'albero, o creane una con «Nuova cartella»");

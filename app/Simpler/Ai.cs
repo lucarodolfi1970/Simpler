@@ -342,11 +342,9 @@ namespace Simpler
         /// <summary>The classic AI icon: two four-pointed sparkles, filled.</summary>
         static readonly Geometry SparklesIcon = Geometry.Parse("M9.5,6 Q11.37,12.63 18,14.5 Q11.37,16.37 9.5,23 Q7.63,16.37 1,14.5 Q7.63,12.63 9.5,6 Z M18.5,1 Q19.49,4.51 23,5.5 Q19.49,6.49 18.5,10 Q17.51,6.49 14,5.5 Q17.51,4.51 18.5,1 Z");
 
-        /// <summary>(1.76.60, Luca: «una mini macchina fotografica con le stelline della AI in alto a destra … mini ciack
-        /// e stelline in alto a sinistra») the icon of an AI function: its picture, outlined, with the two sparkles of
+        /// <summary>(1.76.60) the icon of an AI function: its picture, outlined, with the two sparkles of
         /// the AI small in a corner.</summary>
-        /// (1.76.61, Luca: «i 3 tasti devono avere la stessa larghezza e le icone allineate … alla blu un altro simbolino
-        /// che identifichi un render normale in alto a destra») badge: a small outlined symbol in place of the sparkles
+        /// (1.76.61) badge: a small outlined symbol in place of the sparkles
         /// (the render: the sun of the light simulation) - the three buttons of the top right one style.
         static FrameworkElement AiIcon(Geometry picture, bool sparklesRight, Color color, Geometry? badge = null)
         {

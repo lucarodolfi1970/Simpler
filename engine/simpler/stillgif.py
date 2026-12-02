@@ -1,4 +1,4 @@
-"""(1.78.4, Luca: Rumex Crispus with solid leaf cards in the real-time view) GIF pictures as still images.
+"""(1.78.4: Rumex Crispus with solid leaf cards in the real-time view) GIF pictures as still images.
 
 Some plant exports keep a cut-out mask as a GIF. Blender opens a GIF as a movie: Cycles shows it, but the picture
 was not copied next to the model in the library (only still images were), and the real-time view could not get it

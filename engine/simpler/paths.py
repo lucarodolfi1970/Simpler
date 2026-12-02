@@ -55,7 +55,7 @@ def _config_file():
 
 def _load():
     """The settings of the folders. (1.76.50) read again only when the file changed: the library asked for them once
-    per model - 400 reads and 800 «make this folder» at every listing (3 s at the start, Luca's log)."""
+    per model - 400 reads and 800 «make this folder» at every listing (3 s at the start, the log)."""
     p = _config_file()
     try:
         st = os.stat(p)

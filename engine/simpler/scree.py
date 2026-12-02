@@ -1,7 +1,7 @@
 """(1.76.22) «Pietre e detriti» of a terrain: the stone models the user picks, laid where a mountain sheds them.
 
-Luca (with photos of talus slopes and boulder fields): not a fixed ecosystem, but «indicando i modelli di pietra li
-posizioni direttamente secondo pendii canaloni». The terrain says where its walls, gullies and fans are; this puts
+the user (with photos of talus slopes and boulder fields): not a fixed ecosystem, but
+The terrain says where its walls, gullies and fans are; this puts
 the stones there:
 - talus cones at the foot of the walls: the debris runs down the fall line from every wall, as far as the wall is
   high; small stones near the wall, the big ones rolled farther (sorted by size); in cones, not an even apron;
@@ -30,7 +30,7 @@ SRC_KEY = "simpler_scree_src"           # on a material copied for the stones: t
 MAX_PIECES = 300_000
 GRID_MAX = 640                           # cells a side of the grid the places are worked out on
 DEFAULTS = {
-    "models": [], "amount": 0.5, "seed": 1, "size": 1.0,     # (1.76.31, Luca: «grandezza» of all the stones at once)
+    "models": [], "amount": 0.5, "seed": 1, "size": 1.0,     # (1.76.31: «grandezza» of all the stones at once)
     # Avanzate
     "talus": 1.0, "gully": 0.6, "sizeMin": 0.5, "sizeMax": 2.0, "sort": 0.7, "bury": 0.35, "reach": 1.0,
     # colour
@@ -88,7 +88,7 @@ def _bilinear(a, fi, fj):
 def _talus_spread(D, top, src, h, is_wall, up_i, up_j, cell, steps):
     """From every wall down the fall line, one cell a step: the distance from the wall (D), the top of the wall above
     (top), the debris it sheds (src). Each cell reads its uphill point (bilinear in the four cells around it).
-    (1.76.52, audit: 3.6 s of the 10 s of «Pietre e detriti» after a sculpting, Luca) the same steps as before, but
+    (1.76.52, audit: 3.6 s of the 10 s of «Pietre e detriti» after a sculpting) the same steps as before, but
     each step looks only at the cells whose uphill cells changed in the step before (the front going down the
     slopes), and the four cells and weights of every uphill point are found once - the same numbers as before."""
     n0, n1 = D.shape
@@ -277,7 +277,7 @@ def _recolour(coll, gid, s, target):
     from . import matedit
     copies, done, kept = {}, 0, 0
     for o in list(coll.all_objects):
-        if o is None or o.type != "MESH" or o.data is None:      # (1.76.24: an empty slot of the collection - Luca)
+        if o is None or o.type != "MESH" or o.data is None:      # (1.76.24: an empty slot of the collection)
             continue
         for slot in o.material_slots:
             m = slot.material
@@ -470,7 +470,7 @@ def _lay(d, s, prev, g, p, f, xs, M, h, dens, srt, zs, names, entries, lg, group
         mw = np.array(zs[0].matrix_world) if zs else np.eye(4)
         # (only what the camera sees, as the ecosystems: «Calcola solo l'area inquadrata» · Pietre e detriti, unless
         # «Sempre intero»; the view of when it was made, until «Ricalcola dalla vista». 1.76.25: decided per cell
-        # BEFORE the stones are made - before, the whole terrain was made first (3 million stones, Luca) and cut
+        # BEFORE the stones are made - before, the whole terrain was made first (3 million stones) and cut
         # evenly to the limit, so the frame got the same few as everywhere; and farther than d0 from the camera
         # fewer stones, bigger as they thin out - the ground as covered, the near ones all there)
         cam = None

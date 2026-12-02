@@ -95,7 +95,7 @@ namespace Simpler
             var id = (string?)node["id"] ?? "";
             void Item(string text, Func<Task> act) { var i = new MenuItem { Header = text }; i.Click += async (_, __) => await act(); m.Items.Add(i); }
             Item(L.T("Modifica"), async () => await OpenLibraryMaterial(id));
-            // (Luca: «le cartelle rosse non consentono modifiche»: the materials of Simpler cannot be restored, removed or
+            // (the materials of Simpler cannot be restored, removed or
             // moved while they are locked; «Modifica» opens a copy in the project)
             if (SimplerLocked && InSimplerMats(node)) return m;
             if (((bool?)node["overrides"] ?? false) || ((bool?)node["simpler"] ?? false))
@@ -685,7 +685,7 @@ namespace Simpler
             if (lib != null) ls.ToolTip = L.F("Nella libreria: {0}", string.IsNullOrEmpty((string?)lib["folder"]) ? L.T("Materiali") : L.T("Materiali") + " / " + ((string?)lib["folder"])!.Replace("/", " / "));
             head.Children.Add(ls);
             var save = new WrapPanel();
-            // (Luca: «le cartelle rosse non consentono modifiche») the material of a locked Simpler folder is not replaced:
+            // the material of a locked Simpler folder is not replaced:
             // only «Aggiungi come nuovo…» (into one's own folders)
             bool libRo = SimplerLocked && lib != null && InSimplerMatPath((string?)lib["folder"] ?? "");
             var saveBtn = Theme.Button(Theme.IconText(Icons.Save, lib != null ? L.T("Aggiorna la libreria") : L.T("Aggiungi alla libreria…"), dirty || lib == null ? Theme.AccentText : null, 14),
@@ -1025,7 +1025,7 @@ namespace Simpler
             if (invert) MatToggle(more, L.T("Inverti la mappa"), path + ".invert", L.T("Bianco diventa nero e viceversa"));
             if (strength) MatSlider(more, L.T("Peso mappa"), path + ".strength", 1, 0, 100, false, "0", "%",
                                     L.T("100% = conta solo la mappa · 0% = conta solo il valore del cursore"), 100);
-            // (1.75.60) the map bigger than the material's UV, on its own (Luca: a glossiness map over many tiles)
+            // (1.75.60) the map bigger than the material's UV, on its own (a glossiness map over many tiles)
             if (scale) MatSlider(more, L.T("Scala mappa"), path + ".scale", 1, 0.1, 50, true, "0.##", "×",
                                  L.T("1 = come le altre texture del materiale · 4 = la mappa quattro volte più grande: le sue macchie non si ripetono più su ogni piastrella"), 1, true);
         }
@@ -1139,7 +1139,7 @@ namespace Simpler
             var a = Advanced(sp, "mat:macro");
             MapRow(a.Body, L.T("Texture grande"), "macro.map", strength: false, channel: false, invert: false);
             MapRow(a.Body, L.T("Normal map grande"), "macro.normal", strength: false, channel: false, invert: false);
-            // (1.76.56, Luca: «manca "m" come unità di misura») in metres, with the unit beside the box like the others
+            // (1.76.56) in metres, with the unit beside the box like the others
             MatSlider(a.Body, L.T("Dimensione della texture grande"), "macro.sizeCm", 2000, 1, 200, true, "0.#", "m",
                       L.T("Quanto è grande una ripetizione della texture grande, in misure vere (le texture aeree di Poly Haven: 15-90 m)"), scale: 0.01);
             MatSlider(a.Body, L.T("Dimensione delle macchie di tono"), "macro.toneSizeM", 30, 2, 300, true, "0", "m",
@@ -1825,13 +1825,12 @@ namespace Simpler
 
         /// <summary>(1.77.1) «Tessuto»: pieno (the fuzz: the sheen of the Principled, with its mask) or sottile (seen
         /// through, more opaque edge on, light through); the tint by a mask. Engine matedit.fabric_color, view useFabric.</summary>
-        /// <summary>(1.79.0, Luca: «parallax room») type Interni: a room behind every window (interior mapping). Engine
+        /// <summary>(1.79.0: «parallax room») type Interni: a room behind every window (interior mapping). Engine
         /// matedit.interior, view useInterior.</summary>
         void InteriorSection()
         {
             var sp = Section(L.T("Interni"));
             sp.Children.Add(HintSmall(L.T("Le stanze seguono gli assi dell'oggetto: su ogni facciata piatta la superficie si divide in stanze della misura scelta. Sulle facce quasi orizzontali resta solo il vetro")));
-            // (Luca: «queste sono parallax credo standard ma se le carico il tuo materiale non funziona»)
             MapRow(sp, L.T("Stanza"), "interior.map", strength: false, channel: false, invert: false);
             sp.Children.Add(HintSmall(L.T("Un'immagine di stanza a croce, divisa in 3×3: al centro la parete di fondo, sopra il soffitto, sotto il pavimento, ai lati le pareti; negli angoli, con la trasparenza, il telaio della finestra e due file di mobili. Senza immagine: la stanza di prova")));
             MatSlider(sp, L.T("Larghezza stanza"), "interior.roomW", 4, 1, 20, false, "0.0", "m",
@@ -1840,12 +1839,10 @@ namespace Simpler
                       L.T("L'altezza di un piano dell'edificio: la distanza tra una fila di finestre e quella sopra"), 1, true);
             MatSlider(sp, L.T("Profondità"), "interior.depthM", 4, 1, 20, false, "0.0", "m",
                       L.T("Quanto è profonda la stanza dietro il vetro"), 1, true);
-            // (Luca: «vorrei un check button per lo scaling: se flaggato è il materiale che si ridimensiona in base a come resizo il modello»)
             MatToggle(sp, L.T("Si adatta al modello"), "interior.stretch",
                       L.T("Prima sistema le stanze con le misure qui sopra, poi accendilo: le stanze restano come sono adesso e, se poi cambi la scala del modello, si allungano, si schiacciano, crescono e rimpiccioliscono con lui. Spento: le stanze restano delle misure scelte e il modello ne contiene più o meno"), true);
             MatSlider(sp, L.T("Luce della stanza"), "interior.bright", 0.4, 0.001, 20, true, "0.###", null,
                       L.T("Quanto è illuminata la stanza di giorno, vista da fuori. Quando l'Ambiente è buio scende da sola a 0,005, una luce debolissima: di notte la luce la danno «Luci accese»"), 1, true);
-            // (Luca: «serve anche la versione notturna con luci accese, dusk to dawn, l'intensità e il calore»)
             MatToggle(sp, L.T("Luci accese"), "interior.lightsOn", L.T("Le luci delle stanze accese: una parte delle stanze si illumina, con la luce calda o fredda scelta"), true);
             if (Bo("interior.lightsOn"))
             {
@@ -1911,7 +1908,7 @@ namespace Simpler
             var sp = Section(L.T("Sottosuperficie"));
             MatSlider(sp, L.T("Sottosuperficie"), "subsurface.weight", 0, 0, 100, false, "0", "%", L.T("La luce entra e si diffonde: marmo, cera, pelle, frutta, latte"), 100, true);
             if (D("subsurface.weight") <= 0) return;
-            // (1.76.58, Luca: il bosco buio - «le foglie sono un materiale standard») a leaf, a petal, a curtain: a thin
+            // (1.76.58: il bosco buio) a leaf, a petal, a curtain: a thin
             // sheet the light goes through (Blender: Thin Wall - the subsurface becomes translucency). The same switch
             // as «Parete sottile» of the glass, which shows only with some Trasparenza
             MatToggle(sp, L.T("Foglio sottile (luce attraverso)"), "transmission.thin",

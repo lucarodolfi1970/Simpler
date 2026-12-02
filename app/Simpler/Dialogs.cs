@@ -242,8 +242,7 @@ namespace Simpler
             head.Margin = new Thickness(0, 4, 0, 14);
             Body.Children.Add(head);
 
-            // (1.80.39, Luca: «mostra anche le dimensioni e la possibilità di ridimensionarlo, così già in importazione si
-            // può importare corretto») the size in the file (measured by the second Blender, as the library import does)
+            // (1.80.39) the size in the file (measured by the second Blender, as the library import does)
             // and the scale: a factor, or the height it must have. Several files: the same factor for all (aligned).
             Body.Children.Add(Theme.Label(files.Count == 1 ? L.T("Dimensioni") : L.F("Dimensioni di «{0}»", System.IO.Path.GetFileName(files[0])), 12, Theme.TextMuted));
             var sizeText = Theme.Label(probe != null ? L.T("misuro…") : "–", 12.5, Theme.TextSoft);
@@ -470,8 +469,8 @@ namespace Simpler
 namespace Simpler
 {
     /// <summary>(1.76.23) A Poly Haven model with several levels of detail (rock_LOD0 … rock_LOD3, all in its file):
-    /// which one goes in the scene - the others stay out (Luca: «si importano mesh in più per niente»).</summary>
-    /// <summary>(1.76.34, Luca: «se sono enormi meglio selezionare una parte di pochi km») The part of a big
+    /// which one goes in the scene - the others stay out.</summary>
+    /// <summary>(1.76.34) The part of a big
     /// elevation file to use: its shaded relief, a square to drag on it, its side in km (up to a limit: the terrain
     /// has 512 points a side). Returns [x0, y0, side] as fractions of the file (from the north-west), or null.</summary>
     public sealed class DemCropDialog : ThemedDialog

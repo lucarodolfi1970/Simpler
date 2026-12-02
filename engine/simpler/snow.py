@@ -60,7 +60,7 @@ KERB_MAX = 0.30                             # ... to this: a kerb, the snow goes
 GROUND_MARGIN = 8.0                         # metres of ground around the scene that get the mantle (fading out)
 
 M = {"sig": None, "meta": None, "rev": 0, "dirty": True, "changes": -1, "cam": None}
-# (1.78.4, Luca: «cosa ne dici se lo fa in automatico Simpler?») while the snow brush is on (POST snow/brushing) the
+# (1.78.4) while the snow brush is on (POST snow/brushing) the
 # mantle is made lighter - at most BRUSH_DETAIL, the slider of the user stays as it is - and only after a pause of
 # BRUSH_WAIT without strokes: one stroke after another, one computation (about 20 s at full detail on a big street,
 # each stroke). The brush off: made again once at the detail chosen. A final image is always at the detail chosen.
@@ -85,7 +85,7 @@ def _no_mantle(ob):
 
 
 def _water_surface(ob):
-    """(16/11, Luca: «qualunque cosa faccia sull'acqua congelata resta sempre tutta bianca») an object made only of water (a
+    """(16/11) an object made only of water (a
     material «Acqua»: a lake, a river, a plane of water on the ground): no mantle on it - snow does not lie on water, and on
     frozen water the ice shows its own dusting of snow (ice.py). Before, the mantle was laid over it like over any ground:
     a white slab over the whole lake, and the sliders of the ice changed nothing that could be seen. It shelters what is
@@ -154,7 +154,7 @@ def _ground_bare(g):
 
 def _cutout(mat):
     """A material with holes (leaves, fences): its triangles hold no mantle. And water (16/11): a river or a lake
-    painted on the ground as a material of the ground (Luca: «On: Ground») - no mantle on its faces either."""
+    painted on the ground as a material of the ground («On: Ground») - no mantle on its faces either."""
     from . import rain
     if mat is None or not mat.use_nodes or mat.node_tree is None:
         return False
@@ -885,7 +885,7 @@ SCATTER_TILT = 10.0
 PART_KEY = "simpler_snow_part"
 
 # ---------------------------------------------------------------- copies pressed by the sculpted snow (1.79.0)
-# (Luca: «sculpt neve footprint non va niente» - the steps were there, under the snow of 19,398 tufts of grass of an
+# (the steps were there, under the snow of 19,398 tufts of grass of an
 # ecosystem: each tuft has its own mantle and they covered the ground) Where the snow is trodden or dug (footprints,
 # tyres, digging: snowsculpt D below -1 cm or pressed), the copies of the distributions standing there are pressed
 # into the snow: left out of the path tracing (Delete Geometry in their node tree, paint._press_node), of the real-time
@@ -1208,7 +1208,7 @@ def _mesh(pos, loops, sizes, mat, comp=None, thin=None):
     me.loops.foreach_set("vertex_index", np.asarray(loops, dtype=np.int32))
     me.polygons.add(len(sizes))
     # (1.76.25: no faces - a shell of a variant that came out empty - gave one start for none, and the path tracing
-    # stopped with «sequence length mismatch given 1, needed 0», Luca)
+    # stopped with «sequence length mismatch given 1, needed 0»)
     starts = np.concatenate([[0], np.cumsum(sizes)[:-1]]).astype(np.int32) if len(sizes) else np.zeros(0, np.int32)
     me.polygons.foreach_set("loop_start", starts)
     me.update()
@@ -1288,7 +1288,7 @@ def _cover(x0, y0, nx, ny, cell):
 
 def _wet(x0, y0, nx, ny, cell):
     """(16/11) The height of the water over every cell (-inf: none), or None when there is no water: the objects made
-    of water and the faces of water of any other mesh (a river painted on the ground: Luca, «On: Ground»)."""
+    of water and the faces of water of any other mesh (a river painted on the ground: the user, «On: Ground»)."""
     np = _np()
     from . import rain
     g = _ground()          # (Simpler's ground is not among the meshes of the scene: its own, the ground of the grid)
@@ -1547,7 +1547,7 @@ def _grid_field(st, obs, grid_obs, cut, budget, frame=None, box=None):
                 same = np.abs(nbv - tf) < 0.05
                 acc += np.where(same, nbv, 0); wsum += same
         top = np.where(real, acc / np.maximum(wsum, 1), top)
-        # (1.78.4, Luca: «sul bordo del marciapiede tagli squadrati») a kerb (a step of 5 to 30 cm, KERB_MIN,
+        # (1.78.4) a kerb (a step of 5 to 30 cm, KERB_MIN,
         # KERB_MAX): the height of each cell is the one at its centre, so along a kerb that does not follow the grid the
         # rise came in steps of a cell - square teeth in the snow all along it. There the heights averaged (only the cells
         # beside such a step, only with cells on the same surface): the rise lies along the kerb
@@ -2053,7 +2053,7 @@ def _grid_mesh(F):
     sizes = np.concatenate([np.full(int(full.sum()), 4, dtype=np.int64), rs]).astype(np.int64)
     pos = _smooth_edge(pos, loops, sizes, thin, rimv)
     # (1.75.16) closed borders: where the sheet ends still thick (against an object, a hole, a cut of the sculpted
-    # snow) its open edge let one see under the snow - dark slits along the sidewalk (Luca). A skirt from the edge
+    # snow) its open edge let one see under the snow - dark slits along the sidewalk. A skirt from the edge
     # down to the surface under it (1 cm into it)
     topz = np.concatenate([base[:, 2], pb[:, 2] - (EPS + LIFT)])
     pos, loops, sizes, comp, thin = _skirt(pos, loops, sizes, comp, thin, topz)

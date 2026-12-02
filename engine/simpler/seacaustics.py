@@ -551,13 +551,13 @@ def _cycles_bottom(sun, final, bvh, progress):
     if lit.any():
         # (1.75.8) the net as it is seen at sea: the light gathered into its lines CAUSTIC_GAIN times further from the
         # average (the average stays: the same light as without caustics). With the light of Cycles alone the net was
-        # a faint grey grain seen through the waves (Luca, «Scene 7»: «only darker water»)
+        # a faint grey grain seen through the waves («Scene 7»: «only darker water»)
         m = float(img[lit].mean())
         img = np.maximum(0.0, m + (img - m) * CAUSTIC_GAIN)
     # (1.75.12) only the light the waves gather ABOVE the even sun: the sun is no longer held back under the sea
     # (refcaustics passes no area to ocean.set_caustic_area). Holding it back and putting it again as an image left
-    # a seam at the border of the area and a dark band along the shore, where the bottom's image had nothing (Luca,
-    # «Scena 1»: «un disastro»). Now the bright lines are added and the rest stays as without: nothing can get darker
+    # a seam at the border of the area and a dark band along the shore, where the bottom's image had nothing
+    # («Scena 1»: «un disastro»). Now the bright lines are added and the rest stays as without: nothing can get darker
     flat = T * e0
     img = np.maximum(0.0, img - flat)
     # the last centimetres at the shore: the lines fade out (the waves there cut into the sand in the patch)

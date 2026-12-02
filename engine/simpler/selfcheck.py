@@ -1,7 +1,7 @@
 """Self-check of the engine: the things that must always hold in a scene, one rule per bug found (GET selfcheck).
 
 tools/regression.py asks it after opening a project, after the steps and after saving and opening it again: a rule
-broken is a failure of the check, whatever the version. Every bug that reaches Luca adds its rule here (or a step in
+broken is a failure of the check, whatever the version. Every bug that reaches the user adds its rule here (or a step in
 the regression), so it cannot come back unseen.
 
 Each rule: (name, function) -> list of problems (empty: holds). Kept cheap: a few loops over the data, no rays.
@@ -77,16 +77,16 @@ def _ocean_maps():
     if not any(nd.type == "MIX" and nd.data_type == "FLOAT" and nd.inputs[2].is_linked and nd.inputs[2].links[0].from_node.type == "ATTRIBUTE"
                and nd.inputs[2].links[0].from_node.attribute_name == "foam" for nd in nt.nodes):
         out.append("sea: the foam of the points drawn where the grid is wide (no blend with the far map)")
-    # (1.76.22) the foam of the surf as a lace cut at a level (coast_noise, coast_cut), not a grey veil (Luca)
+    # (1.76.22) the foam of the surf as a lace cut at a level (coast_noise, coast_cut), not a grey veil
     # (1.76.23) the clear water its own shader: a single one went half white where the water stops being clear - a
-    # grey band along the coast whatever the foam (Luca)
+    # grey band along the coast whatever the foam
     if nt.nodes.get("bs_clear") is None or nt.nodes.get("sea_clear_mix") is None:
         out.append("sea: the clear water mixed in the base colour (grey band along the coast)")
     if nt.nodes.get("coast_noise") is None or nt.nodes.get("coast_cut") is None:
         out.append("sea: the foam of the surf drawn as a veil (no coast_noise / coast_cut)")
     if ob.data.get("simpler_grid", 1) != ocean.GRID_VERSION:
         out.append("sea: grid of an older version")
-    # (1.76.33, Luca: «il bordo che tocca l'acqua è troppo netto») the shore's ripples in true shape for the path
+    # (1.76.33) the shore's ripples in true shape for the path
     # tracing: the fade group cuts and raises the band along the shore
     fd = ob.modifiers.get(ocean.MOD_FADE)
     g = fd.node_group if fd is not None else None
@@ -99,7 +99,7 @@ def _ocean_maps():
     elif s.get("coast") and float(s.get("height") or 0) > 0.05 and float(s.get("edgeMove", 1)) > 0 \
             and g.nodes["edge_amp"].outputs[0].default_value <= 0.0:
         out.append("sea: the ripples of the shore off with the coast on")
-    # (1.76.27, Luca: «la schiuma della costa è dritta invece di circondare il modello») with the coast on and
+    # (1.76.27) with the coast on and
     # something at the water line, the material reads the coast from its map of square cells (ocean._raster_image)
     if s.get("coast") and ocean._COAST.get("objects") and ocean._RASTER["d"] is not None:
         t = nt.nodes.get("coast_tex")
@@ -188,8 +188,8 @@ def _coast_sign():
 
 
 def _snow_closed():
-    # 1.75.16: the snow mantle has no open edge standing above the surface under it (dark slits along a sidewalk,
-    # Luca: «servono bordi chiusi ovunque») - a ray down from a sample of its open edges finds the surface at once
+    # 1.75.16: the snow mantle has no open edge standing above the surface under it (dark slits along a sidewalk)
+    # - a ray down from a sample of its open edges finds the surface at once
     from . import snow
     import bmesh
     from mathutils import Vector
@@ -216,7 +216,7 @@ def _snow_closed():
 
 
 def _terrain_diagonals():
-    # 1.76.12: a crest across the cells of the terrain grid stays one line of edges (Luca: «creste a dente di sega»):
+    # 1.76.12: a crest across the cells of the terrain grid stays one line of edges:
     # the diagonal chosen follows a ridge in either direction; a plane keeps the alternating split
     import numpy as np
     from . import terrain
@@ -238,7 +238,7 @@ def _terrain_diagonals():
 
 
 def _snow_no_repeats():
-    # 1.76.45 (Luca: «la neve con una quantità di 29,6 crea quegli strani disegni ripetuti»): the noise of the snow must
+    # 1.76.45: the noise of the snow must
     # not repeat every 8 m (the tile of its map) - the same values one tile away are a wallpaper from far
     import numpy as np
     from . import snow
@@ -276,7 +276,7 @@ def _snow_slope_shaken():
 
 def _snow_empty_part():
     # 1.76.25: a variant of the snow's shells that came out with no faces stopped the path tracing («foreach_set(..)
-    # sequence length mismatch given 1, needed 0», Luca with a terrain and trees): an empty mesh must be made
+    # sequence length mismatch given 1, needed 0», the user with a terrain and trees): an empty mesh must be made
     from . import snow
     try:
         me = snow._mesh([], [], [], None)
@@ -288,7 +288,7 @@ def _snow_empty_part():
 
 def _clouds_height():
     # 1.76.17: the clouds are where the user put them (their «height» over the ground of the scene) - never raised by
-    # Simpler above the terrain (Luca: «Non alzare niente!»)
+    # Simpler above the terrain
     from . import ambience, clouds
     st = ambience.state()
     if not clouds.active(st):
@@ -306,7 +306,7 @@ def _clouds_height():
 
 def _camera_far():
     # 1.76.20: the camera sees the whole scene and the sea - before, its far clip was 100 x the orbit distance (at
-    # least 1 km): close to its target, the path tracing lost a terrain of 3 km and the sea past 1 km (Luca)
+    # least 1 km): close to its target, the path tracing lost a terrain of 3 km and the sea past 1 km
     from mathutils import Vector
     from . import ambience, ocean, render
     cam = bpy.context.scene.camera

@@ -63,7 +63,7 @@ THREE.Mesh.prototype.raycast = acceleratedRaycast;
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1); // Blender is Z-up
 
 // ------------------------------------------------------------------ why a shader was made inside a frame
-// (15/11, Luca: «non ragionare sul caso particolare») the rule of the view is: NO shader is made inside a frame, they are all
+// (15/11) the rule of the view is: NO shader is made inside a frame, they are all
 // prepared before (prepareShaders). When one is made in a frame anyway, the log now says WHY, for any material of any project:
 // which shader of the same material had been prepared, and what is different in the one the frame asked for (a light more, a
 // shadow, the fog, the tone, instances, transmission…), or that the material had no shader at all. The causes are few and each
@@ -139,10 +139,10 @@ function shaderWhy(made, before) {
 
 // Every change that can make three.js prepare a new shader (a material changed - needsUpdate -, a mesh with a material
 // never drawn added, a material swapped) marks _shaderRev; the next frame prepares the shaders in the background
-// (prepareShaders) instead of drawing, so the page never freezes inside a frame (1.67.4, logs of Luca: «slow frame:
+// (prepareShaders) instead of drawing, so the page never freezes inside a frame (1.67.4, the logs: «slow frame:
 // 12156 ms, 16 new shaders» right after a model was put in the scene)
 let _shaderRev = 0, _shaderRevSeen = 0, _inCompile = false, _shaderNew = false, _addRev = 0;   // (_inCompile: three.js itself flips needsUpdate there)
-// (1.75.25) SmartView: speed before faithfulness (Luca). While it is on no shader is made for the lit materials:
+// (1.75.25) SmartView: speed before faithfulness. While it is on no shader is made for the lit materials:
 // - a material changed in a way that needs a new shader keeps the one it has (_smartPending), made at the exit;
 // - a mesh whose material has no shader yet (a model put in the scene, a material swapped) is drawn meanwhile with a
 //   plain stand-in (its colour and image, no light: made in milliseconds, see smartStandIns); the real one at the exit;
@@ -155,7 +155,7 @@ const _smartPending = new Set(), _smartSwapped = new Set();
 const FOL = { mats: new Set(), dirty: false };
 // (15/11) a material put in place of another: never let pass without a check (see marksPassable)
 function shadersDirty() { _shaderRev++; _shaderNew = true; _revWho('shadersDirty'); if (FOL.mats.size) FOL.dirty = true; }
-// (15/11, Luca's log: «slow frame: 30103 ms … differs from the prepared one in: own part of the material (rain, snow…)» after the
+// (15/11, the log: «slow frame: 30103 ms … differs from the prepared one in: own part of the material (rain, snow…)» after the
 // rain was turned on) the marks «let pass» after 3 checks with nothing new (1.75.3: something marks its materials at every
 // frame) were let pass blindly: the rain marking every material of the scene passed too, and their shaders were made inside
 // the frame. Now a mark passes only if it comes from a material known to mark for nothing (it was among those of a check that
@@ -997,7 +997,7 @@ function snowState(present, hidden) {
 // (1.75.9) SmartView (the orange button of the app): the engine computes nothing of the view by itself and the app
 // keeps the shadows off; here only the reminder (what the engine has not made again simply does not come)
 // (1.75.9) the shadows in SmartView: never the shadow level (off/on made every shader of the scene again - SmartView
-// was slower than without, Luca): the shadows only faded to 0 and their maps no longer drawn - nothing to rebuild
+// was slower than without): the shadows only faded to 0 and their maps no longer drawn - nothing to rebuild
 const SMART = { on: false, saved: new Map(), sig: null, base: new Set(), hidden: new Set(), fillers: [] };
 // (1.76.50, audit) the lights Simpler knows every time (a few), the whole scene only when something was added to it
 // since the last look: a walk through every object of a big scene twice a second was SmartView's own cost
@@ -1168,7 +1168,7 @@ async function mantleSync(m) {
   invalidate();
 }
 // The mantle of the distributions in the real-time view: drawn whole on every copy it was 2.685 million triangles in
-// a forest of Luca. As the trees themselves (scatterUpdate), only the copies big enough on the screen get it - from
+// a forest. As the trees themselves (scatterUpdate), only the copies big enough on the screen get it - from
 // MANTLE_MIN of the height of the view (times the automatic LOD of the trees), the biggest first, within
 // MANTLE_TRIS; the far ones keep the white of their materials. The path tracing has all of them.
 const MANTLE_MIN = 0.12;
@@ -1265,7 +1265,7 @@ async function wetPoll() {
         if (inf.ocean && OCEAN.info && inf.ocean.rev && inf.ocean.rev !== OCEAN.rev && inf.ocean.rev !== OCEAN.info.rev) {
           OCEAN.info.rev = inf.ocean.rev;      // (the coast measured again after an object moved: ocean.idle_coast)
           // (1.76.30) and its map with it: before the view kept the old one, and where the object had been the
-          // water stayed «land» - transparent, the bottom under it looked like ground that was not there (Luca)
+          // water stayed «land» - transparent, the bottom under it looked like ground that was not there
           if ('coastMap' in inf.ocean) { OCEAN.info.coastMap = inf.ocean.coastMap; oceanCoastMap(OCEAN.info.coast ? inf.ocean.coastMap : null); }
           oceanFetch();
         }
@@ -1364,8 +1364,8 @@ function setPuddleBrush(msg) {
   renderer.domElement.style.cursor = puddle.on ? 'crosshair' : '';
 }
 // (1.75.52) the arrow of the mouse is hidden only while the ring of the brush is there to see: on the sky, or a brush
-// of a few cm seen from far (a few pixels), the crosshair stays - before, the mouse «vanished» in the view (Luca,
-// «Dipingi lo sporco» of 4.85 cm left on, the cathedral seen whole)
+// of a few cm seen from far (a few pixels), the crosshair stays - before, the mouse «vanished» in the view
+// («Dipingi lo sporco» of 4.85 cm left on, the cathedral seen whole)
 function brushCursor(hit, radius) {
   let px = 0;
   if (hit) {
@@ -1375,7 +1375,7 @@ function brushCursor(hit, radius) {
   const c = hit && px >= 8 ? 'none' : 'crosshair';
   if (renderer.domElement.style.cursor !== c) renderer.domElement.style.cursor = c;
 }
-// (1.78.4, Luca: «il cerchio per dipingere così chiaro sulla neve non si vede») the brushes used on the snow in strong
+// (1.78.4) the brushes used on the snow in strong
 // colours: white and pale blue vanished on the white mantle
 const SNOW_BRUSH = 0x1e7bff, SCULPT_BRUSH = 0x8a4dff;
 function placePuddleBrush(hit, removing) {
@@ -1546,7 +1546,7 @@ let selectMode = '';                 // box / lasso selection in the view: '' | 
 // ------------------------------------------------------------------ renderer & scene
 const container = document.getElementById('view');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !!params.get('test') });
-// (21/11, Luca: «pezzi di terreno sono in realtime invisibili») A shader the graphics card refuses is written in the log with the
+// (21/11) A shader the graphics card refuses is written in the log with the
 // reason - three.js only wrote it in the console, which nobody reads. In his «terrain test»: «FRAGMENT shader texture image
 // units count exceeds MAX_TEXTURE_IMAGE_UNITS(16)» - a zone of the terrain that blends its border with 5 other zones (one texture
 // each) on top of its own maps, the sky, the shadow, the rain and the snow: 17 textures, and the whole zone was not drawn. Such a
@@ -1586,7 +1586,7 @@ renderer.debug.onShaderError = (gl, program, vs, fs) => {
 renderer.setPixelRatio(window.devicePixelRatio);
 // (1.75.4) three.js itself sets needsUpdate on the double-sided transmissive materials (glass) at every frame
 // (renderTransmissionPass: back side, then front side) - not a change of the scene: inside a render it never asks
-// for new shaders in the background (log of Luca, Qashqai: 15 000 requests in 10 s from «Vetro.007», 30 fps)
+// for new shaders in the background (the log, Qashqai: 15 000 requests in 10 s from «Vetro.007», 30 fps)
 {
   const plainRender = renderer.render.bind(renderer);
   renderer.render = (...args) => {
@@ -1598,7 +1598,7 @@ renderer.setPixelRatio(window.devicePixelRatio);
 renderer.toneMapping = THREE.AgXToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true; // updated by the shadow-quality setting once the page is ready
-// (14/11, found with Luca's log) three.js r186 has no PCFSoftShadowMap any more: at the first shadow drawn it changed the
+// (14/11, found in the log) three.js r186 has no PCFSoftShadowMap any more: at the first shadow drawn it changed the
 // type to PCFShadowMap by itself. The type is part of the key of every shader: all the shaders made before that first
 // shadow (the whole preparation at the opening of a project) were thrown away and made again - one full round more,
 // tens of seconds, at every opening. The same shadows as before (it was already PCF on screen), asked for from the start
@@ -1628,12 +1628,12 @@ fallback.add(key, key.target);
 scene.add(fallback);
 // (1.76.50) the soft light of the fallback always there, only dimmed to 0 when the scene has lights: added and taken
 // away (a scene going from no lights to one, a sun replaced) it changed the set of lights of every shader - three.js
-// made them all again, 73 times «Aggiornamento delle luci» and 164 s in Luca's logs
+// made them all again, 73 times «Aggiornamento delle luci» and 164 s in the logs
 const fallbackHemi = new THREE.HemisphereLight(0xdfe8ff, 0x2a2420, 0.35);
 scene.add(fallbackHemi);
 function setFallback() {
   // (14/11: the fallback sun used to be hidden when the scene has lights of its own: one light WITH shadows more or less in
-  // every shader, 30 times «Aggiornamento delle luci» in one day of Luca's log. It stays in the scene, only at power 0 - and
+  // every shader, 30 times «Aggiornamento delle luci» in one day of the log. It stays in the scene, only at power 0 - and
   // without drawing its shadow map)
   const on = lights.size === 0;
   fallbackHemi.intensity = on ? 0.35 : 0;
@@ -1704,7 +1704,7 @@ const OCEAN = { rev: '', topo: '', mesh: null, mat: null, info: null, loading: f
     oDetail: { value: null }, oDetA: { value: new THREE.Vector4(2.5, 0.002, 0.3, 0) }, oDetB: { value: new THREE.Vector2(150, 600) },
     // (1.76.27) the coast on a map of square cells (ocean._raster_image: foam of the coast, depth, distance from the
     // shore, coded as oData), read where it reaches instead of the points of the grid - between the long rows of the
-    // grid far from the centre the coast came out in straight bands (Luca: «la schiuma della costa è dritta»).
+    // grid far from the centre the coast came out in straight bands.
     // oCMapA: x0, y0, 1 / size, on
     oCMap: { value: null }, oCMapA: { value: new THREE.Vector4(0, 0, 1, 0) } },
   slopeRev: '', detailRev: '', coastRev: '' };
@@ -1724,7 +1724,7 @@ float oFbm( vec2 p ) { return 0.5 * oNoise( p ) + 0.3 * oNoise( p * 2.03 + 7.1 )
 // every corner with its own random shift of the map, the three corners blended with sharpened weights and the sum
 // scaled back to the spread of one map (the waves keep their contrast); the gradients of the tile coordinates for
 // every sample, so the shift does not change the mip level. Before, the tile (208 m for «Mosso», 6.5 m for the short
-// waves) repeated in rows and diagonals to the horizon (Luca: «guarda che pattern ripetuto ha l'oceano»).
+// waves) repeated in rows and diagonals to the horizon.
 vec2 oH2( vec2 p ) { return fract( sin( vec2( dot( p, vec2( 127.1, 311.7 ) ), dot( p, vec2( 269.5, 183.3 ) ) ) ) * 43758.5453 ); }
 vec3 oTile( sampler2D t, vec2 uv, float px ) {
   vec2 gx = dFdx( uv ), gy = dFdy( uv );
@@ -1779,7 +1779,7 @@ function oceanMaterial() {
   float oGate = mix( 0.35, 1.0, smoothstep( -0.1 * oH, 0.4 * max( oH, 0.05 ), vOP.z ) );      // (more on the crests)
   float oPatch = mix( 0.45, 1.0, smoothstep( 0.35, 0.65, 0.5 + ( oFbm( vOP.xy * 0.18 ) - 0.5 ) * 0.43 ) );
   // (1.76.22) the surf as foam: white patches with sharp edges and holes, the amount of surf how much of the water
-  // is white (as ocean._material: a field cut at a level the amount lowers) - before, a soft grey veil (Luca)
+  // is white (as ocean._material: a field cut at a level the amount lowers) - before, a soft grey veil
   float oZA = ( oFbm( vOP.xy * 0.7 + vec2( 11.3, -4.7 ) ) - 0.5 ) / 0.132;
   float oZB = ( oN - 0.5 ) / 0.057;
   float oFld = 0.55 * oZA + 0.85 * oZB + 1.2 * ( oGate - 0.675 ) / 0.325;
@@ -1964,7 +1964,7 @@ function oceanBuild(pos, data, idx, topo) {
   shadersDirty();
   invalidate();
 }
-// (15/11, Luca's log: «shaders ready in 19755 ms (104 new)» and «slow frame: 57199 ms … fogExp2 true→false, −fog» after the fog
+// (15/11, the log: «shaders ready in 19755 ms (104 new)» and «slow frame: 57199 ms … fogExp2 true→false, −fog» after the fog
 // was taken to 0) with or without fog three.js wants a different shader for EVERY material: turning the fog on or off made
 // them all again. The view always has its fog, at density 0 when there is none (nothing drawn changes: the factor is 0):
 // the shaders are the same with and without fog, in every project
@@ -2312,7 +2312,7 @@ function styleGizmo() {
           const n = h.name === 'XY' ? 2 : h.name === 'YZ' ? 0 : h.name === 'XZ' ? 1 : -1;
           if (n < 0 || h.visible) continue;
           const d = Math.abs(_gfAxis.set(n === 0 ? 1 : 0, n === 1 ? 1 : 0, n === 2 ? 1 : 0).applyQuaternion(q).dot(this.eye));
-          // (15/11, Luca: «l'area azzurra è uscita fuori dal bordo… si sposta e basta») the sector came back at size 1
+          // (15/11) the sector came back at size 1
           // instead of the size of the gizmo on screen: near the camera it grew over the arcs and took every press
           if (d >= 0.05) { h.visible = true; h.scale.setScalar(gizmoScreenFactor(this)); h.updateMatrixWorld(true); }
         }
@@ -2465,7 +2465,7 @@ function _gzWinner(e) {
   const plane = ['XY', 'YZ', 'XZ'].includes(name);
   if (plane) {
     // (1.75.0) a plane seen almost edge-on (under ~12°): its sector and the rotation band of the same plane fall on the
-    // same thin line - the band took every press and the sector could not be grabbed (Luca: a ship seen from a few
+    // same thin line - the band took every press and the sector could not be grabbed (a ship seen from a few
     // degrees above the sea). There the sector wins: the move on the plane is what such a view is for
     const n = name === 'XY' ? 2 : name === 'YZ' ? 0 : 1;
     const q = gMove.space === 'local' && gMove.worldQuaternion ? gMove.worldQuaternion : _gfNoRot;
@@ -2681,7 +2681,7 @@ async function loadScene(url, big) {
     }
     if (o.isInstancedMesh) o.userData.gltfInstances = true;    // copies merged by the export: see adoptInstances
     // glTF lights (if any) are replaced by ours, built from the engine data
-    // (14/11, measured on Luca's card: a shader costs 0,1 s with 2 lights, 0,2 s with 8, 0,6 s with 24) the light of the file stayed in
+    // (14/11, measured on an RTX 4080: a shader costs 0,1 s with 2 lights, 0,2 s with 8, 0,6 s with 24) the light of the file stayed in
     // the scene at power 0 and three.js counted it in EVERY shader: each light of the project was counted twice, the number of
     // lights of the shaders changed with every project and with every light added (all the shaders made again, never found in the
     // cache of the card). Out of every layer: three.js no longer sees it; its children (our light, its icon) are not touched
@@ -2699,7 +2699,7 @@ async function loadScene(url, big) {
 
 // (1.76.50, audit) the materials of a view that goes away are freed some seconds later, not at once: three.js
 // throws a material's shader away with its last material, and the view loaded again a moment later (open, a new
-// preparation) made the same shaders again - the terrain's alone 5-6 s each time in Luca's logs. Kept a while, the
+// preparation) made the same shaders again - the terrain's alone 5-6 s each time in the logs. Kept a while, the
 // new materials find their shaders ready. Geometries and textures (the memory) are freed at once.
 const _matGrave = new Set();
 let _matGraveTimer = 0;
@@ -2919,7 +2919,7 @@ function buildGlow(L, color) {
   const m = Math.max(c.r, c.g, c.b) || 1;
   c.multiplyScalar(1 / m);                      // full brightness: the surface of a lit LED is burnt white-ish
   const mat = new THREE.MeshBasicMaterial({ color: c, side: THREE.FrontSide, toneMapped: false });
-  // (Luca: «sposto l'auto di un metro e parte il box rosso»: a car with area lights seen by the camera (its tail lamps)
+  // (a car with area lights seen by the camera (its tail lamps)
   // rebuilds this surface at every move of the car, a new material every time = «a mesh with no shader» = the whole
   // view prepared again (1 s and the red box). A plain unlit colour: its shader is made in a moment inside the frame,
   // like the lines and the icons of the lights)
@@ -3025,9 +3025,9 @@ function updateLight(id, kind, data) {
 
 // the lights of the scene that the real-time shaders know: per kind, the strongest and nearest ones (the lamps of the distributions
 // have their own places, see distLampsUpdate). The others are switched off IN THE VIEW only (icon, helper, path tracing unchanged).
-// (14/11 sera, MEASURED on Luca's RTX 4080 with a test page: one shader costs 0,6 s with the 24 lights of the first budget, 0,2 s with 8,
-// 0,1 s with 2 - the time is the lights. Luca: «nella vista realtime non me ne frega delle luci, sono disposto a rinunciare a qualche
-// qualità».) The real-time view now knows 12 lights: 4 suns (2 with shadow: the sun and the stand-in), 4 points (no shadow), 4 spots
+// (14/11 sera, MEASURED on an RTX 4080 with a test page: one shader costs 0,6 s with the 24 lights of the first budget, 0,2 s with 8,
+// 0,1 s with 2 - the time is the lights.)
+// The real-time view now knows 12 lights: 4 suns (2 with shadow: the sun and the stand-in), 4 points (no shadow), 4 spots
 // (1 with shadow). The other lights of the scene stay as icons and light only the path tracing
 const RT_BUDGET = { PointLight: 2, SpotLight: 2 };
 const RT_SHADOWS = { DirectionalLight: 1, PointLight: 0, SpotLight: 1 };
@@ -3433,7 +3433,7 @@ function ensureDecal(id, rev, node) {
       mesh.renderOrder = 10 + order;
       node.add(mesh);
       node.userData.decalRev = rev;
-      // (Luca: «le decal del pavimento non si vedono più dopo aver riaperto il progetto») done: the guard of this fetch goes away.
+      // done: the guard of this fetch goes away.
       // Left in the map it kept the view from drawing the decal on the NEW node made when the scene is loaded again
       // (open: first the placeholders, then the exported scene): same revision, so «already loading» - never drawn.
       if (decalLoads.get(id) === rev) decalLoads.delete(id);
@@ -3512,12 +3512,12 @@ function applyStructure(list, removed, closed) {
     byId.delete(id);
     if (node.parent) node.parent.remove(node);
     graveyard.set(id, node);
-    // (1.78.5, Luca: «ho eliminato l'auto, nella treeview non c'è ma nella viewport si vede») a library model or a
+    // (1.78.5) a library model or a
     // painted piece is drawn by the scatter from its prototype: its instances are rebuilt only when the scatter is
     // dirty, so with the camera still the deleted model stayed on the screen until it was touched
     node.traverse((c) => { if (scatter.nodes.has(c)) scatter.dirty = true; });
   }
-  // (1.79, Luca: «di nuovo!!! modello eliminato, nella treeview non c'è ma è ancora visibile») a node of an object
+  // (1.79) a node of an object
   // no longer in the scene that the view did not have under its id (a second node for the same object, left by an
   // addition): it stays drawn and selectable until the next whole preparation - it goes now, and the log says it
   const stray = [];
@@ -3531,7 +3531,7 @@ function applyStructure(list, removed, closed) {
     c.traverse((x) => { if (scatter.nodes.has(x)) { scatter.nodes.delete(x); scatter.dirty = true; } });
   }
   if ((removed || []).length || stray.length) {
-    // (Luca: «di nuovo il modello eliminato che resta nella vista») whatever the scatter drew for a removed object
+    // whatever the scatter drew for a removed object
     // is rebuilt in any case - at once and twice more - and the log says what it still holds, so a new case can be seen
     scatter.dirty = true;
     for (const t of [250, 1200]) setTimeout(() => { scatter.dirty = true; invalidate(200); }, t);
@@ -3596,7 +3596,7 @@ function loadImage(name, rev, px) {
     img.crossOrigin = 'anonymous';
     img.onload = () => { resolve(img); invalidate(800); };
     const url = engineUrl + 'texture?image=' + encodeURIComponent(name) + '&px=' + (px || TEX_PX) + (rev ? '&r=' + rev : '');
-    // (Luca: «ficus tree senza materiale») a picture the browser cannot show (BMP, TGA, big TIFF) comes as a copy the
+    // a picture the browser cannot show (BMP, TGA, big TIFF) comes as a copy the
     // engine makes in the background: not there yet at the first asking - asked again a few times (1.5 to 24 s apart)
     let tries = 0;
     // (a failed load is not kept: a texture missing at the opening and linked again later loads at the next try)
@@ -4067,7 +4067,7 @@ function simplerMaterial(p, m) {
   if (p.fabric) useFabric(m, p.fabric, uv, tri);
   if (p.interior && p.interior.image) useInterior(m, p.interior);
 }
-// «Interni» (1.79.0, Luca: «parallax room») in the view: as matedit.interior in Cycles - in the space of the object,
+// «Interni» (1.79.0: «parallax room») in the view: as matedit.interior in Cycles - in the space of the object,
 // the face along X or Y, the cell of the point, the ray from the eye into the box of the cell, the point it hits
 // projected as the camera of the room's picture saw it; the room is light coming out of the glass.
 const _inSc = new THREE.Vector3(), _inLo = new THREE.Vector3();
@@ -4083,7 +4083,7 @@ function useInterior(m, it) {
   m.onBeforeRender = (_r, _s, _c, geo, ...rest) => {
     if (prevBR) prevBR.call(m, _r, _s, _c, geo, ...rest);
     if (!geo.boundingBox) geo.computeBoundingBox();
-    // (Luca: «su un piano non si vede niente») up = the axis of the object nearest to the up of the scene, with its sign
+    // up = the axis of the object nearest to the up of the scene, with its sign
     // (matedit.interior_pass); the floors from its lowest side
     const ob = rest[0];
     let up = 2, sg = 1;
@@ -4097,8 +4097,8 @@ function useInterior(m, it) {
     if (sg < 0) _inLo.setComponent(up, geo.boundingBox.max.getComponent(up));
     if (!un.inMin.value.equals(_inLo)) { un.inMin.value.copy(_inLo); m.uniformsNeedUpdate = true; }
     if (un.inUp.value.x !== up || un.inUp.value.y !== sg) { un.inUp.value.set(up, sg); m.uniformsNeedUpdate = true; }
-    // (Luca: «questi sono cubi molto grandi») the space of the object in metres of the scene: its scale
-    // («Si adatta al modello»: the scale the object had when it was switched on - matedit.interior_pass - stays the one
+    // the space of the object in metres of the scene: its scale
+    // (the scale the object had when it was switched on - matedit.interior_pass - stays the one
     // of the rooms, so scaling it later stretches them)
     const ref = it.stretch && it.refs && ob && ob.userData ? it.refs[ob.userData.simpler_id] : null;
     if (ref) {
@@ -4916,7 +4916,7 @@ const exportMaterials = new Map();
 // missing wall or with some faces turned the wrong way no longer show holes or black sides in the real-time view.
 // (Cost: the faces turned away from the camera are drawn too - a small share of the frame.)
 function twoSided(m) { if (m && m.side !== THREE.DoubleSide) { m.side = THREE.DoubleSide; m.needsUpdate = true; } return m; }
-// (1.79, Luca: «modelli importati: in path tracing si vedono bene, in tempo reale sono pieni di buchi») many models
+// (1.79) many models
 // have the alpha of their colour picture plugged in the material while the picture is opaque everywhere: Cycles sees
 // a solid surface, the glTF says «blended» and the view drew it as glass without depth (the surfaces behind showed
 // through, whole walls missing). A blended material whose picture has no transparent pixel is drawn solid.
@@ -4979,7 +4979,7 @@ function applyMaterials(items) {
   for (const it of items || []) {
     const node = byId.get(it.id);
     if (!node) { scatterMaterials(it.slots || []); continue; }   // a part of a library piece: its prototype
-    // (1.78.4, Luca: «season sembra non funzionare») a library piece of one object is a node of the view drawn from
+    // (1.78.4) a library piece of one object is a node of the view drawn from
     // its prototype: it has no meshes of its own, the change goes to the prototype (it was lost: the season, any
     // edit of its materials did not show in the view)
     if (node.userData.paintPiece && !ownMeshes(node).length) { scatterMaterials(it.slots || []); continue; }
@@ -5110,7 +5110,7 @@ function selectionBox(objs) {
   return box;
 }
 
-// (1.78.4, Luca: «se lo deseleziono torna dove era prima») the pivot is of the whole model (pivotEdit picks its root),
+// (1.78.4) the pivot is of the whole model (pivotEdit picks its root),
 // but a click selects the piece under the mouse: a piece that is the only one of its model shows the model's pivot
 function pivotOwner(prim) {
   if (!prim) return null;
@@ -5324,7 +5324,7 @@ function onGizmoDragging(ctl, e) {
       const b = straightBox(drag.items.map((it) => it.obj), drag.straight, pivot.position);
       if (b.isEmpty()) drag.baseStraight = drag.baseOffset.clone();
       else { const base = b.getCenter(new THREE.Vector3()); base.z = b.min.z; drag.baseStraight = base.sub(pivot.position); }
-      // (1.78.4, Luca: «se scelgo il gizmo con le tre frecce gialle … appoggiando il gizmo») a pivot placed by hand is
+      // (1.78.4) a pivot placed by hand is
       // the point that touches the surface, as in the distributions: the model rests on it, not on its lowest point
       if (customPivotShown(drag.items.map((it) => it.obj), prim)) { drag.baseOffset.set(0, 0, 0); drag.baseStraight.set(0, 0, 0); } }
     // Shift held when the drag starts: the original stays (a ghost shows it) and copies are made where it is released
@@ -5361,7 +5361,7 @@ function onGizmoDragging(ctl, e) {
       const moved = !delta.equals(new THREE.Matrix4());
       if (moved) post({ type: 'shiftCopy', ids: items.map((it) => it.obj.userData.simpler_id), delta: delta.toArray() });
     } else if (items.length) {
-      // (Luca: «quando clicco su un oggetto parte il box rosso di aggiornamento dei materiali») a click on the gizmo
+      // a click on the gizmo
       // that does not move anything is not a move: it sent the same matrices, and the engine looked again at the
       // shelter from the rain and the materials of the scene
       const moved = items.some((it) => { it.obj.updateMatrixWorld(true); return !it.obj.matrixWorld.equals(it.m0); });
@@ -5918,7 +5918,7 @@ function pick(e) {
     renderer.domElement.style.cursor = selectMode ? 'crosshair' : '';
     const r0 = renderer.domElement.getBoundingClientRect();
     raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r0.left) / r0.width) * 2 - 1, -((e.clientY - r0.top) / r0.height) * 2 + 1), camera);
-    // (Luca: «con eyedropper clicco sul pavimento … No material on that surface») a decal lying on the floor
+    // a decal lying on the floor
     // (road lines, tyre tracks) took the click: it has no material of the scene. The surface under it is picked.
     const hit = sceneHits(raycaster).find((h) => isVisible(h.object) && h.object.isMesh && !h.object.userData.decalMesh && !h.object.userData.helper);
     if (!hit) { post({ type: 'eyedropper', id: '', material: '' }); return; }
@@ -6056,7 +6056,7 @@ function endAreaSelect(e, apply) {
     }
   });
   // (1.75.63) the pieces drawn from a library model (a car of the library, a painted piece): their node carries no
-  // mesh - the model is drawn from its prototype - so the box and the lasso never found them (Luca)
+  // mesh - the model is drawn from its prototype - so the box and the lasso never found them
   for (const [id, node] of byId) {
     if (boxes.has(id) || !node.userData.paintPiece || !isVisible(node) || node.userData.paintGen) continue;
     if (node.parent && node.parent.userData.paintPiece) continue;        // (a part inside the model: the model is chosen)
@@ -6083,7 +6083,7 @@ function endAreaSelect(e, apply) {
   post({ type: 'pick', ids: selection, primary, material: '' });
 }
 
-// (1.76.31, Luca) the bench of an ecosystem (a flat square): seen three quarters from above, along its diagonal on
+// (1.76.31) the bench of an ecosystem (a flat square): seen three quarters from above, along its diagonal on
 // the side the camera is, filling about two thirds of the view - framed as any selection it was seen edge on, a line
 function frameBench(id) {
   const o = byId.get(id);
@@ -6117,7 +6117,7 @@ function benchNote(m) {
   if (!m || !m.show) { el.classList.remove('on'); return; }
   document.getElementById('benchTitle').textContent = m.title || '';
   document.getElementById('benchWhat').textContent = m.text || '';
-  // (1.79.0, Luca: «come esco da qui!!») the way out of the bench, where the note is
+  // (1.79.0) the way out of the bench, where the note is
   const ex = document.getElementById('benchExit');
   ex.textContent = m.exit || '';
   ex.style.display = m.exit ? '' : 'none';
@@ -6164,7 +6164,7 @@ function setCamera(view) {
   if (view.vfov) { camera.fov = view.vfov; camera.updateProjectionMatrix(); }
   orbit.update();
   applyCameraOpts();
-  // (15/11, Luca: a project opened with the camera on the bare ground, once) where the camera is put, in the log
+  // (15/11: a project opened with the camera on the bare ground, once) where the camera is put, in the log
   try { const p = camera.position, t = orbit.target; viewLog(`camera set: position ${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)} m, target ${t.x.toFixed(2)}, ${t.y.toFixed(2)}, ${t.z.toFixed(2)} m`); } catch { }
 }
 
@@ -6523,12 +6523,12 @@ async function pollCycles() {
       setBadge(tr('Path tracing non riuscito: {0}', info.error), null, 'cycles error');
       badge.title = info.error;
     } else if (current && lastVersion === info.version && !interacting && !down && !gizmoDragging()) {
-      // (1.78.5, Luca) a frame at once when the picture appears: the canvas must turn transparent over it - the still
+      // (1.78.5) a frame at once when the picture appears: the canvas must turn transparent over it - the still
       // view is no longer redrawn every 2 s, and the real-time frame stayed on top of the path tracing passes
       if (!cyclesImg.classList.contains('on')) { cyclesImg.classList.add('on'); invalidate(300); }
       if (_ptCam.ver !== info.version) { _ptCam.ver = info.version; _ptCam.m.copy(camera.matrixWorld); _ptCam.p.copy(camera.projectionMatrix); }
       const done = info.pass + 1 >= info.passes;
-      // (14/11, Luca: «non si capisce se va o è bloccato») while the next pass is computed: its samples done so far, or what the
+      // (14/11) while the next pass is computed: its samples done so far, or what the
       // engine is doing and for how long (info.prep, the same news as the first picture)
       let more = '';
       if (!done && info.prep) {
@@ -6542,10 +6542,10 @@ async function pollCycles() {
         try { const t = ptSnapshot(); if (t) post({ type: 'ptDone', thumb: t }); } catch (e) { /* (a picture that cannot be read) */ }
       }
     } else if (!current) {
-      // (14/11, Luca: «non vedo più l'avanzamento 1/5 … 5/5», «Switching to real time ma nessuno ha premuto realtime») a change that
+      // (14/11) a change that
       // comes from the app (ambience, a material, a light) with the view where it was: the picture of before STAYS until
       // the new one arrives. Before, it went away, the real-time view was drawn under it and made its shaders again
-      // (20-80 s with the page still, log of Luca): the passes computed meanwhile were never shown. The real-time view
+      // (20-80 s with the page still, the log): the passes computed meanwhile were never shown. The real-time view
       // is prepared when it is really looked at (a move, or the real-time mode)
       const keep = cyclesImg.classList.contains('on') && !interacting && !down && !gizmoDragging() && info.current > needEpochAbove
         && _ptCam.ver !== -1 && _ptCam.m.equals(camera.matrixWorld) && _ptCam.p.equals(camera.projectionMatrix);
@@ -6633,7 +6633,7 @@ const partQueue = [];
 function replaceGeometry(gltf, ids) {
   // (1.76.50) -> the ids that could not be swapped here (null: nothing at all could be done). Before, any of them
   // failing - a zone of a terrain empty before and after (no mesh at all: «Sabbia» of a mountain), a zone that
-  // appeared or went - sent the whole view to be prepared again: 37 times in Luca's logs, at every terrain change
+  // appeared or went - sent the whole view to be prepared again: 37 times in the logs, at every terrain change
   const fresh = new Map();
   gltf.scene.traverse((o) => { const id = o.userData && o.userData.simpler_id; if (id) fresh.set(id, o); });
   const pairs = [], retry = [];
@@ -6713,7 +6713,7 @@ async function addPart(url, ids, replace) {
 }
 
 // ------------------------------------------------------------------ messages from the host
-// (Luca: «ogni cambio di slider o valore DEVE mostrare la modifica») the view draws only while it is «invalidated» (a few
+// the view draws only while it is «invalidated» (a few
 // hundred ms after a message): a change that finished later than that (a distribution made again, a model arriving, shaders
 // made) stayed on the screen only when the mouse moved. Now every message from the app is followed by a last redraw
 // (scatter included) when the messages stop, and a message shown late is written in the log with the time it took.
@@ -6750,7 +6750,7 @@ function onMessage(msg) {
   // the messages wait while a model is being loaded: if it takes too long they go on anyway (a load that never ends froze
   // every slider of the app)
   if (partLoading && performance.now() - partSince > 25000) viewLog('a model is loading for more than 25 s: the messages of the app go on');
-  // (15/11, Luca: the previews of the looks on a chart of colours, then an error: the picture of the view asked by the app waited
+  // (15/11: the previews of the looks on a chart of colours, then an error: the picture of the view asked by the app waited
   // 28 s behind a model - it only reads the view, it never has to wait)
   else if (partLoading && msg.type !== 'snapshot') { partQueue.push(msg); return; }
   if (msg && msg.type === 'boxes') { setBoxMode(msg.on); return; }
@@ -6896,7 +6896,7 @@ function snapshot(maxW = 320, maxH = 200, q = 0.85) {
   const hide = (o) => { if (o && o.visible) { o.visible = false; hidden.push(o); } };
   gizmos.forEach((g) => hide(g.getHelper())); hide(sector);
   selectionHelpers.forEach(hide);
-  // (14/11, found with Luca's log: «slow frame: 101390 ms, 63 new shaders» when a scene was chosen) NEVER a light: the spare lights
+  // (14/11, found in the log: «slow frame: 101390 ms, 63 new shaders» when a scene was chosen) NEVER a light: the spare lights
   // (reserveLights) are helpers too, and hiding them for the thumbnail changed the number of lights of the view - three.js made
   // the shader of every material again, inside this frame, for the picture of one thumbnail, and again at every thumbnail
   scene.traverse((o) => { if (o.userData && o.userData.helper && !o.userData.glow && !o.isLight) hide(o); });
@@ -7091,7 +7091,7 @@ const _pr = new THREE.Raycaster();
 function paintGroupNode() { return paint.group ? byId.get(paint.group) : null; }
 function paintingNew() { return !!(paint.on && !paint.group); }
 function inPainting(o) { const g = paintGroupNode(); for (let p = o; p; p = p.parent) if (p === g) return true; return false; }
-// (15/11, Luca: «ho due montagne… volevo continuare lo scatter lì sopra ma non funziona») a model put in the scene from the
+// (15/11) a model put in the scene from the
 // library is drawn from its prototype (scatter.nodes: an empty node, its parts drawn as copies): for the brush, the area
 // and everything that asks «what surface is here» it was not there at all - only the clicks saw it (scatterHits). The
 // first mountain was an imported file (real meshes), the second came from the library: nothing could be put on it.
@@ -7127,7 +7127,7 @@ function surfaceHits(ray) {
   }
   // (1.76.26) the library models of the scene drawn from their prototype (after «Ridisegna la vista», a Poly Haven
   // cliff): they are surfaces too - before, a click on them went through, to the ground under them
-  // (1.79.0, Luca) not the new distribution being painted: it is drawn under '' until the engine gives it its id, and
+  // (1.79.0) not the new distribution being painted: it is drawn under '' until the engine gives it its id, and
   // its own trees were taken as ground - the next touches put trees on the tops of the first ones
   const sh = scatter.sets.has('') && !paintingNew() ? setHits(ray, true) : [];
   if (sh.length) { hits.push(...sh); hits.sort((a, b) => a.distance - b.distance); }
@@ -7204,7 +7204,7 @@ function paintSurfaces(center, radius) {
     out.push(o);
   });
   out.push(...pieceSurfaces((sp) => sp.intersectsSphere(sph)));        // (the library models of the scene: see pieceSurfaces)
-  // (1.76.26, Luca) the library models of the scene drawn from their prototype are surfaces too: after «Ridisegna la
+  // (1.76.26) the library models of the scene drawn from their prototype are surfaces too: after «Ridisegna la
   // vista» a cliff of Poly Haven was one of them, and a change of the scale made the brush again without it - the
   // whole distribution fell to the ground under the cliff. Their pieces near the stroke, as meshes of their own
   const set = paintingNew() ? null : scatter.sets.get('');     // (1.79.0: not the pieces just painted - see surfaceHits)
@@ -7240,7 +7240,7 @@ function paintSurfaces(center, radius) {
 // heaviest model, once its shape is known), between PAINT_MIN_ITEMS and PAINT_MAX_ITEMS pieces. The user's values
 // are left as they are: the bar says what was held back and the distance that fits.
 const PAINT_DAB_MAX = 2000, PAINT_TRI_BUDGET = 250e6, PAINT_MIN_ITEMS = 2000, PAINT_MAX_ITEMS = 300000;
-// (15/11, Luca: «devo riempire una montagna di alberi … perché devo fermarmi a 2000 quando me ne serviranno 50.000») the limit
+// (15/11) the limit
 // counted the triangles of the model at FULL detail (250 M / a tree of 125,000 triangles = 2,000 trees), but the pieces are
 // copies of one model: far ones are drawn with the lightest level or not at all (the view's own budget, scatterUpdate), and the
 // path tracing draws them as instances. What a distribution costs is the NUMBER of its pieces, whatever the model: one limit,
@@ -7403,7 +7403,7 @@ function setPaint(msg) {
   paint.on = !!msg.on;
   if (!paint.on || paint.mode !== 'brush') { brush.visible = false; paint.painting = false; }
   if (!paint.on) areaTool.drag = null;
-  // (Luca: the gizmo of the distribution shown while painting must work: moving the group is followed by its strokes and points,
+  // (the gizmo of the distribution shown while painting must work: moving the group is followed by its strokes and points,
   // paintFollowGroup; only a distribution not chosen yet - a new one - has no gizmo to use)
   setGizmosEnabled(!locked && !selectMode && !paintingNew());
   renderer.domElement.style.cursor = !paint.on ? '' : paint.mode === 'brush' ? 'crosshair' : areaTool.done ? '' : 'crosshair';
@@ -7452,7 +7452,7 @@ function paintBaseOf(b) {
   }
   return out;
 }
-// (Luca: «ho aggiunto i fiori ma l'area non si è aggiornata») the models of the brush changed (one added, removed or
+// the models of the brush changed (one added, removed or
 // weighed differently): every fixed piece picks its model again from them, as the strokes do - its place, turn and
 // size stay; the same models as when it was loaded: the pieces as they were saved
 function paintPaletteKey() { return JSON.stringify(paint.palette.map((p) => [p.model, p.weight])); }
@@ -7506,7 +7506,7 @@ renderer.domElement.addEventListener('pointerleave', () => {
   if (paint.on && !paint.painting) brush.visible = false;
   if (paint.on && lineTool() && areaTool.cursor && !areaTool.done) { areaTool.cursor = null; areaDraw(); }
 });
-// ---- (1.76.44, Luca: «il pennello per alzare e abbassare la geometria del terreno») «Scultura» of the terrain.
+// ---- (1.76.44) «Scultura» of the terrain.
 // The brush of the puddles with layer 'terrain': while the mouse moves the meshes of the zones are deformed here,
 // at once (no engine: the view stays fluid); the strokes go to the engine only when the tool is left (switched
 // off, another panel, path tracing, saving: terrainSculptCommit), and it makes the terrain again with them, once.
@@ -8440,7 +8440,7 @@ function nodeProto(node) {
   return P;
 }
 const protoFails = new Map();          // mapKey -> {n, t}: prototypes that could not be made (see the catch below)
-// (15/11, log of Luca: opening a street = 20 s of «models for the view» after the shaders were no longer the problem) where the time
+// (15/11, the log: opening a street = 20 s of «models for the view» after the shaders were no longer the problem) where the time
 // goes, per opening: waiting for the engine, download, reading the file, preparing - one line in the log when all have arrived
 const protoStat = { n: 0, wait: 0, down: 0, read: 0, prep: 0, t0: 0, slow: '', slowMs: 0 };
 function protoStatDone() {
@@ -8558,7 +8558,7 @@ async function ensureProto(model, key = '', id = '') {
     console.warn('prototype', model, err);
     // (1.75.62) tried again a few times, further and further apart, then left alone: before, it was forgotten after
     // 1.5 s and asked again at once, for ever - «Preparing the model for the view» flashing endlessly, the view stuck
-    // (Luca: a material dropped on a piece of a library car)
+    // (a material dropped on a piece of a library car)
     const f = protoFails.get(mapKey) || { n: 0 };
     f.n++; f.t = performance.now();
     protoFails.set(mapKey, f);
@@ -8729,11 +8729,11 @@ function scatterReset() {
 // selected pieces: drawn as real meshes (outline, gizmo, click on the exact surface)
 // (1.75.13) the shaders of a model drawn as plain meshes (how a selected piece is drawn: outline, gizmo) made in the
 // background as soon as its prototype is ready - selecting a car is then immediate, not seconds of «Aggiornamento
-// dei materiali» (Luca). Never inside a frame.
+// dei materiali». Never inside a frame.
 // (1.75.23) The shaders depend on the lights of the view (how many, which ones with shadows): when they change -
 // the lamps of the distributions lit at dusk, a light more, SmartView holding them - the plain-mesh shaders made
 // before are of no use any more, and the view's own preparation does not make them again (nothing in the scene is
-// drawn as a plain mesh). Selecting a car then made 3 shaders inside one frame: 9 s with SmartView on (Luca). Now
+// drawn as a plain mesh). Selecting a car then made 3 shaders inside one frame: 9 s with SmartView on. Now
 // every prototype already warmed is warmed again with the new lights, in the background after the view's own.
 const _warmQ = [];
 const _warmed = new Map();      // prototype -> the lights of the view its plain-mesh shaders were made with
@@ -8783,7 +8783,7 @@ function scatterSelection() {
     g.userData.displayClone = true;
     g.userData.proto = P;
     // (SmartView: the copy stays drawn; this twin draws nothing - outline, gizmo and clicks only - no shader to make)
-    // (Luca: selecting a car = the red box «Aggiornamento dei materiali», 5-20 s) ALWAYS so, not only in
+    // (selecting a car = the red box «Aggiornamento dei materiali», 5-20 s) ALWAYS so, not only in
     // SmartView: the selected piece used to be drawn as normal meshes, and a normal mesh needs shaders of its own
     // (three.js makes different ones from an instanced mesh) for every material of the car, 14 for a car, seconds each
     // on a slow driver. Now the piece stays drawn by its instance (same shaders as before the click); the twin only
@@ -8861,7 +8861,7 @@ const LOD_HIDE_MAX = 0.02;         // the budget never hides a piece taller than
 scatter.sets = new Map();          // group id ('' = a new one not made yet) -> {group, rev, local, blocks}
 scatter.syncRev = new Map();       // group id -> the last version of its points told by the app
 const _sx = new THREE.Matrix4(), _sy = new THREE.Matrix4(), _sv = new THREE.Vector3();
-// (1.79.0, Luca: «se è una vegetazione puoi aggiungere season») the season of a piece from the settings of its model
+// (1.79.0) the season of a piece from the settings of its model
 // in the brush (season, seasonRand): 1 + season, 0 = the material's own. The random number comes from its place, as
 // paint._season_hash in the engine (the same piece gets the same season in the view and in the render).
 function seasonHash(x, y) {
@@ -9318,7 +9318,7 @@ function scatterUpdate() {
 // real lights here (no shadows: each light with shadows draws the scene again, six times for a point light). The
 // lights are a fixed set made once (three.js prepares its shaders again when the number of lights changes): the
 // ones not needed stay at 0.
-const DIST_LIGHTS = 2;      // (14/11: 12 + the reserve = 57 lights in every shader of Luca's street, 417 ms a program against 67 with 6 lights in the test)
+const DIST_LIGHTS = 2;      // (14/11: 12 + the reserve = 57 lights in every shader of the street, 417 ms a program against 67 with 6 lights in the test)
 const distLamps = { dirty: true, all: [], pool: { point: [], spot: [] }, at: 0, cam: new THREE.Vector3(1e9, 0, 0), used: 0 };
 const _dlM = new THREE.Matrix4(), _dlX = new THREE.Matrix4(), _dlL = new THREE.Matrix4();
 function distLampsCollect() {
@@ -9356,7 +9356,7 @@ function distLampsUpdate() {
     if (sig !== distLamps.sig) {
       distLamps.sig = sig; distLamps.cam.set(1e9, 0, 0);
       // (1.75.9) the pools as big as they can ever need for this list: walking from point lamps to spot lamps no
-      // longer adds a light - every light more made every shader again («Aggiornamento delle luci», 9 s, Luca)
+      // longer adds a light - every light more made every shader again («Aggiornamento delle luci», 9 s)
       for (const kind of ['point', 'spot']) {
         const need = Math.min(DIST_LIGHTS, all.filter((l) => l.kind === kind).length);
         const pool = distLamps.pool[kind];
@@ -9412,7 +9412,7 @@ function scatterUpdateSafe() {
   }
 }
 // the frame time decides how many triangles the painted pieces may use
-// (1.78.4, Luca: «non dovrebbe vedersi così poco dettagliato» - cars of a distribution at their lightest level in a
+// (1.78.4,  - cars of a distribution at their lightest level in a
 // still view at 31 fps: above 25 ms a quarter of their triangles went at every measure, back only under 11 ms, which a
 // scene of 74 M triangles in its buildings never reaches; and the frames that prepared shaders - seconds - counted as
 // slow too. Now: lighter only under about 20 fps (SCATTER_SLOW), back over about 30 (SCATTER_FAST), the frames with
@@ -9736,7 +9736,7 @@ function updateScaleBar(now) {
   scaleEl.classList.remove('hidden');
 }
 
-// (Luca: «ogni cosa che tocco è lenta, sempre gli stessi materiali») the log showed the SAME materials of a car compiled
+// the log showed the SAME materials of a car compiled
 // again and again (aluminium.002, Acciaio, Cromo.002... 14 s, then 36 s, then 23 s): three.js destroys a shader program as
 // soon as no material uses it (an object replaced, a material disposed, a light changed and changed back) and makes it again
 // the next time - 0.5-1.5 s each on a slow driver. Every program made is kept for the whole session: the next material with
@@ -9812,7 +9812,7 @@ function prepareShaders(why) {
   //  «… outputColorSpace srgb→srgb-linear, toneMapping 6→0»: with something of glass in the scene three.js first draws all the rest
   //  in a picture of its own (what is seen through the glass), and there every material needs ANOTHER shader (no tone, linear colours);
   //  «… −doubleSided, +flipSided»: in that picture a glass with two sides is drawn from behind, one more shader of its own (89 kB,
-  //  2,5-4,7 s each on Luca's card).
+  //  2,5-4,7 s each on an RTX 4080).
   // The preparation in the background made neither: they were all made inside the first frame with a glass in view. Prepared here
   // too, in the same state (a picture as target, the glasses with two sides seen from behind), only when the scene has glass)
   try {
@@ -9830,7 +9830,7 @@ function prepareShaders(why) {
       p = p1.then(() => p2);
     }
   } catch (err) { viewLog('shaders for the glass: ' + err); }
-  // (16/11, the last class of Luca's log at the opening: «slow frame: 3085 ms … (depth, 13 kB) differs from the prepared one
+  // (16/11, the last class of the log at the opening: «slow frame: 3085 ms … (depth, 13 kB) differs from the prepared one
   // in: +instancing», «… +instancing, +alphaTest») the SHADOWS are drawn with shaders of their own, one for every kind of thing
   // that casts one (copies or single objects, leaves with holes, one or two sides): three.js makes them the first time a
   // shadow is drawn, inside the frame - never in the preparation, which only looks at the materials of the scene. Prepared
@@ -9877,18 +9877,18 @@ function lightList() {
   return [...new Set([key, fill.light, fallbackHemi, ...fallback.children, ...[...lights.values()].map((L) => L.light), ...distLamps.pool.point,
     ...distLamps.pool.spot, ...(SMART.fillers || []), ...LRES.all])];
 }
-// (Luca: «copia light per avere una seconda light blocca tutto con box rosso sui materiali») three.js makes the
+// three.js makes the
 // shader of EVERY material again when the number of lights of a kind changes: 5-20 s on a slow driver, for each copy
 // or delete of a light. A reserve of dark lights (intensity 0, never drawn as a light, no icon) keeps the number the
 // shaders know constant: a light more takes the place of a reserve, a light less leaves one. The number of lights of
 // a kind only goes up (with 2 spare each time it does), so only the FIRST light of a kind costs a preparation.
-// (14/11, Luca: «nella vista realtime non me ne frega delle luci, sono disposto a rinunciare a qualche qualità») the real-time shaders know ONE
+// (14/11) the real-time shaders know ONE
 // FIXED set of lights from the start: 3 + 2 suns (with shadow), 8 points (1 with shadow), 8 spots (2 with shadow) - the lamps of the
 // distributions and the lights of the scene take places in it (the strongest and nearest, see lightBudget), the rest of the lights of the
 // scene stay as icons and light only the path tracing. A light more, a light off, the day-night, a copy: no shader is made again.
 const LRES = { all: [], cap: { DirectionalLight: 2, DirectionalLights: 2, PointLight: 4, SpotLight: 3, SpotLights: 1 }, by: {} };
 const LRES_TYPES = new Set(['DirectionalLight', 'PointLight', 'SpotLight']);
-// (14/11, Luca: «secondi e secondi di attesa per una luce aggiunta»; test in a real browser: a NEW light WITH shadow - the default
+// (14/11,; test in a real browser: a NEW light WITH shadow - the default
 // of a new light - made every shader again, the 9th plain light too) the reserve now covers the lights with shadows as well
 // (one spare of each kind, three.js reads one shadow map each: the total of real + spare shadows stays at SHADOW_SLOTS_MAX, the
 // 16 texture units of a shader are not enough for more) and a kind grows by steps (4, 6, 8, 12, 16, 24…): a light more costs a
@@ -9946,7 +9946,7 @@ function lightSig() {
 }
 // (1.75.12) SmartView: the set of lights of the shaders stays as it was when SmartView went on - a light added (or a
 // lamp of a distribution, a light turned off or deleted) changed it and three.js made every shader again, seconds of
-// «Aggiornamento delle luci» each time (Luca). A light more waits switched off in the view (its icon stays), a light
+// «Aggiornamento delle luci» each time. A light more waits switched off in the view (its icon stays), a light
 // less leaves a dark stand-in of its kind. When SmartView goes off, the real set comes back once.
 function smartHoldLights() {
   const want = JSON.parse(SMART.sig || '{}');
@@ -9988,9 +9988,9 @@ function smartHoldLights() {
   }
 }
 let _tickLast = 0;
-// (1.78.4, Luca: «switcho su realtime e per molti secondi resta fermo… la sensazione è che sia bloccato») leaving the
+// (1.78.4) leaving the
 // path tracing: the view had not drawn for a while (materials, lights, snow changed meanwhile) and its first frame
-// made dozens of shaders inside itself - 48 s still, with no word. Now «Occupato · Passaggio al tempo reale» at once,
+// made dozens of shaders inside itself - 48 s still, with no word. Now at once,
 // the shaders prepared in the background first, the box kept until the first frame is drawn (the shadows' own
 // shaders are made there: three.js has no background preparation for them)
 let _wasPtOn = false, _ptWarm = false, _lastRtDraw = 0;
@@ -10019,7 +10019,7 @@ function tick() {
   orbit.update();
   const dist = camera.position.distanceTo(orbit.target);
   camera.near = Math.max(0.0002, dist * 0.002);
-  // (1.76.26, Luca) far enough for the whole scene too: a terrain of a real elevation file is tens of km (96 km), and
+  // (1.76.26) far enough for the whole scene too: a terrain of a real elevation file is tens of km (96 km), and
   // past 3 km it was cut - a ragged edge against the sky
   let far = Math.max(amb.active ? 3000 : 50, dist * 400, OCEAN.mesh ? 24000 : 0);   // (the sea: 20 km to the horizon)
   if (_shadowBox) {
@@ -10037,7 +10037,7 @@ function tick() {
   const ptOn = cyclesImg.classList.contains('on');
   const ptOverlay = ptOn && !gizmoDragging();
   if (_wasPtOn && !ptOn && realistic) {
-    // (14/11, Luca: «Switching to real time» with nobody pressing it) the picture went away while the view stays on the path
+    // (14/11,  with nobody pressing it) the picture went away while the view stays on the path
     // tracing: the engine restarted it (something changed), or a move began. This is not a switch: no «Occupato» box;
     // the shaders are looked at again by the normal path below, which warns only if something is really to be made
     _wasPtOn = false; _shaderRev++; _shaderNew = true; invalidate(300);
@@ -10084,7 +10084,7 @@ function tick() {
     try { mantleLod(); } catch (err) { viewLog('mantle copies: ' + err); }
     // a light more or less (a copy, a delete, an undo, shadows on or off, a lamp of a distribution): three.js would
     // make the shaders of every material again in this frame, freezing the page from a fraction of a second to half
-    // a minute in a big scene (1.65-1.66, logs of Luca): made in the background instead, «Occupato» meanwhile
+    // a minute in a big scene (1.65-1.66, the logs): made in the background instead, «Occupato» meanwhile
     try { lightBudget(); } catch (err) { viewLog('light budget: ' + err); }
     try { reserveLights(); } catch (err) { viewLog('light reserve: ' + err); }
     let ls = lightSig();
@@ -10104,7 +10104,7 @@ function tick() {
       } catch (err) { viewLog('smartview hold log: ' + err); }
     }
     if (_lightSig !== null && ls !== _lightSig) {
-      // (14/11, log of Luca: opening a street = three rounds of shaders in a row, 10 + 14 + 19 s - the lamps of the distributions,
+      // (14/11, the log: opening a street = three rounds of shaders in a row, 10 + 14 + 19 s - the lamps of the distributions,
       // the lights of the scene and the spare lights arrive one after the other, each made the shaders of the one before useless.
       // The set of lights must stay the same for 0.7 s before the shaders are made: one round for all of them)
       if (_lightPend.sig !== ls) { _lightPend.sig = ls; _lightPend.t = now; }
@@ -10123,7 +10123,7 @@ function tick() {
     if (_shaderRev !== _shaderRevSeen) {
       // (see prepareShaders: marks with nothing new are let pass - but never a mesh with a material never drawn:
       // 1.75.13, selecting a car drawn from its prototype added its 14 parts as meshes, their shaders were made inside
-      // one frame and the view stood still 15 s, Luca)
+      // one frame and the view stood still 15 s)
       if ((shaderPrep.empty || 0) >= 3 && !_shaderNew && marksPassable()) { _shaderRevSeen = _shaderRev; _marked.clear(); }
       else {
         prepareShaders(tr('Aggiornamento dei materiali nella vista'));
@@ -10137,7 +10137,7 @@ function tick() {
     } else {
       scatterUpdateSafe();
       // (1.75.26) the pieces of a model just put in the scene are made here, after the check above: their shaders
-      // were made inside this frame - 10 s with the lamps of a street at night, with SmartView on too (Luca). Looked
+      // were made inside this frame - 10 s with the lamps of a street at night, with SmartView on too. Looked
       // at again now: SmartView draws them with the stand-ins, otherwise the preparation in the background first.
       if (_shaderRev !== _shaderRevSeen) {
         if (_smartOn) {

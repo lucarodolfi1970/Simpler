@@ -1,4 +1,4 @@
-"""(1.80.0, Luca: «le cartelle rosse non consentono modifiche») The lock of the engine for the materials and the ecosystems
+"""(1.80.0) The lock of the engine for the materials and the ecosystems
 of the red Simpler folders, tried without Blender (bpy stubbed): python tools/lock_check_stub.py  -> LOCK_STUB_OK / _FAIL."""
 import json, os, sys, tempfile
 from unittest.mock import MagicMock

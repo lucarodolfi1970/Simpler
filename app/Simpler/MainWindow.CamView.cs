@@ -39,7 +39,7 @@ namespace Simpler
                 L.T("Più fine vicino alla camera, si rifà quando la camera si ferma. Spento: uguale ovunque (la neve resta)"));
             Switch(L.T("Ecosistemi"), eco, v => new { eco = v },
                 L.T("Pezzi solo dove la camera vede. Dopo uno spostamento: «Ricalcola»; prima del render si rifanno da soli"));
-            // (1.76.25, Luca) the stones of the terrain follow the frame too: their own switch
+            // (1.76.25) the stones of the terrain follow the frame too: their own switch
             Switch(L.T("Pietre e detriti"), scree, v => new { scree = v },
                 L.T("Pietre solo dove la camera vede. Dopo uno spostamento: «Ricalcola»; prima del render si rifanno da sole"));
             var stale = (int?)_camView?["ecoStale"] ?? 0;
@@ -112,7 +112,7 @@ namespace Simpler
         /// <summary>The camera moved: a moment after it stops, is there anything to make again for the view?</summary>
         void CamViewAfterCamera()
         {
-            // (1.76.31, Luca) the stones too: before only with ecosystems, so with stones alone «Ricalcola» never showed
+            // (1.76.31) the stones too: before only with ecosystems, so with stones alone «Ricalcola» never showed
             bool ecoOn = ((bool?)_camView?["eco"] ?? false) && ((int?)_camView?["ecoTotal"] ?? 0) > 0;
             bool screeOn = ((bool?)_camView?["scree"] ?? false) && ((int?)_camView?["screeTotal"] ?? 0) > 0;
             if (!ecoOn && !screeOn) return;

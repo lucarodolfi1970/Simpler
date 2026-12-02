@@ -69,7 +69,7 @@ def default_config(preset="alta"):
     cfg.update(denoise=True, causticsReflective=True, causticsRefractive=True, causticsReflected=False, exposure=0.0,
                look="AgX - Base Contrast", textureLimit=-1, realtimeTextures=0, toneShadows=0.0, toneHighlights=0.0, fill=0.0, colorRender="natural",
                meterExposure=True)
-    # (1.79.0) new projects: «Contrasto base» (Luca: the deep shadows of the forest; Medium High darkened them more) and
+    # (1.79.0) new projects: «Contrasto base» (the deep shadows of the forest; Medium High darkened them more) and
     # «Esposizione sull'inquadratura» on (see exposure_auto)
     from . import post
     cfg.update(post.DEFAULTS)
@@ -455,7 +455,7 @@ def fog_denoise(scene, final):
     of a hillside in the haze - only in the final render: in the view it would cost a denoising at every pass.
     (17/11, v16 of the haze) now off everywhere: the haze of the pixels of a volume is taken from the surfaces around,
     already without grain. The denoising changed nothing any more (0.46 without, 0.47 with, on the cloud in front of a
-    hillside) and on Luca's valley, before v16, it even turned the dark dots into bright ones (its guides change at random
+    hillside) and on the valley, before v16, it even turned the dark dots into bright ones (its guides change at random
     inside a volume); it cost a denoising at every final render. To turn it on again in the final render: FOG_DENOISE = True."""
     tree = getattr(scene, "compositing_node_group", None)
     node = tree.nodes.get("fog_smooth") if tree is not None else None
@@ -521,7 +521,7 @@ def _apply_common(scene, final=False):
     if vol_models:
         # volumetric models (clouds, smoke): white only with light scattered several times inside them (with one
         # bounce a cloud is grey). Their «Rimbalzi della luce», the same in the view and in the final render.
-        # (16/11, Luca: «perché c'è 12?») the final render used at least 12 whatever the panel said: the value chosen
+        # (16/11) the final render used at least 12 whatever the panel said: the value chosen
         # was ignored exactly where it matters (fewer bounces = less grain in a thin cloud). What you set is what you get.
         total = max(total, vb)
         vol = max(vol, vb)
@@ -562,7 +562,7 @@ NO_CAUSTICS_KEY = "simpler_nocaustics"
 
 
 def no_caustics(ob):
-    """«Genera caustiche» turned off on this piece or on a group above it (Luca, 19/11: a value of the model, like
+    """«Genera caustiche» turned off on this piece or on a group above it (19/11: a value of the model, like
     «Niente pioggia»): it draws no sharp caustic of any kind - glass, metal, water."""
     o = ob
     while o is not None:
@@ -621,7 +621,7 @@ VESSEL_SHORTCUT = 0.5      # how much of the light still goes straight through a
 def _caster_strength(ob):
     """How far the glass shadow shortcut is turned off on a caster (object property simpler_caster, read by the glass
     shader): 1 on water and solid glass - their light arrives only as a real caustic. On a thin-walled vessel half of
-    the light keeps going straight through: tried on Luca's cut whisky glass (18/11), MNEE alone finds almost no path
+    the light keeps going straight through: tried on the cut whisky glass (18/11), MNEE alone finds almost no path
     through its relief and the shadow was black, with no caustic in it; with half the shortcut the glass has a shadow,
     the pattern of its cuts in it and the highlights MNEE does find, on a plain glass the sharp caustics on top."""
     from . import water
@@ -637,7 +637,7 @@ def _is_solid(ob):
 
 def _vessel(ob):
     """A thin-walled piece of glass that is a vessel (a tumbler, a bottle, a bowl, a vase) and not a pane: small and
-    round. (Luca, 18/11: his whisky glass, walls under 2 cm, was never a caster - with «Nitide» it had no shadow and
+    round. (18/11: his whisky glass, walls under 2 cm, was never a caster - with «Nitide» it had no shadow and
     no caustic, the light went straight through it as through a window; tried apart with Cycles: as a caster, a dark
     shadow with sharp patterns of light in it, as in a photograph.) A pane - or many panes joined, each with its own
     orientation - has nearly all its surface in a few directions (2 per pane); a round piece in dozens. Cached."""
@@ -704,7 +704,7 @@ def _thickness(ob):
     try:
         bm.from_mesh(me)
         bm.transform(__import__("mathutils").Matrix.Diagonal((*sc, 1.0)))
-        # (18/11, Luca's whisky glass, a glTF: 5,376 open edges, thickness 0 - never a caster) the vertices doubled
+        # (18/11, the whisky glass, a glTF: 5,376 open edges, thickness 0 - never a caster) the vertices doubled
         # along the seams of a model (glTF and others split them at every change of UV or normal) welded first:
         # the mesh is closed, only written in pieces
         import bmesh as _bmesh
@@ -775,8 +775,8 @@ _HIDDEN = {"epoch": None}
 
 
 def _hide_from_bounces():
-    """«Genera caustiche» off on a model: the caustics the path tracing itself finds from it go too (Luca, 19/11: «le
-    genera anche se disattivo» - fainter and irregular, they were the ones of Cycles: a ray bounced off the floor
+    """«Genera caustiche» off on a model: the caustics the path tracing itself finds from it go too
+    (fainter and irregular, they were the ones of Cycles: a ray bounced off the floor
     that meets the gold and then the light). Cycles has no switch per object for them: the piece is taken out of
     the diffuse bounces (ray visibility) while it is off - it is still seen, reflected and it still casts its
     shadow; only the light it would send back onto what is around is lost. Put back when the switch goes on."""
@@ -849,7 +849,7 @@ def _preset_into_config(name):
     """A quality preset into the settings. The caustics chosen by the user stay: «Normali» and «Nitide» put the
     filter of the reflections and the limit of the indirect light at 0 (they are what cancels the caustics of the
     path tracing), and a preset chosen afterwards put them back at its own values - the coloured caustics of a glass
-    with dispersion were gone while the panel still said «Normali» (Luca, 18/11)."""
+    with dispersion were gone while the panel still said «Normali» (18/11)."""
     c = STATE.config
     keep = (c.get("causticsReflective") or c.get("causticsRefractive") or STATE.caustics) \
         and c.get("blurGlossy") == 0 and c.get("clampIndirect") == 0
@@ -1069,7 +1069,7 @@ def apply_camera():
     cam.data.sensor_width = 36.0
     cam.data.clip_start = max(0.001, d * 0.001)
     # (1.76.20) far enough for the whole world: a terrain of kilometres, the sea to the horizon (ocean.EDGE_FAR). With
-    # 100 x the orbit distance (min 1 km) a camera close to its target cut everything past 1 km - Luca's path tracing
+    # 100 x the orbit distance (min 1 km) a camera close to its target cut everything past 1 km - the path tracing
     # of a 3 km terrain: no mountain, the sea ending in the grey of the sky below the horizon. In Cycles the far clip
     # only ends the camera rays: no cost, no loss of precision.
     cam.data.clip_end = max(CLIP_FAR, d * 100)
@@ -1395,7 +1395,7 @@ def render_viewport_pass():
     scene.cycles.time_limit = time_limit
     _image_format_back(scene)
     scene.render.image_settings.file_format = "JPEG"
-    scene.render.image_settings.quality = 100       # (Luca, 18/11: «il 100 jpg mettilo ovunque»; «Salva immagine» saves this file)
+    scene.render.image_settings.quality = 100       # («Salva immagine» saves this file)
     apply_texture_limit(scene, preview_texture_limit())
     path = os.path.join(STATE.tmp, "viewport.jpg")
     scene.render.filepath = path
@@ -1410,7 +1410,7 @@ def render_viewport_pass():
     error = ""
     STATE.interrupted = False
     STATE.rendering = True
-    # (17/11, Luca: «modificare lo slider Ghiaccio ha impiegato 40 secondi») a command that arrived while this pass was being
+    # (17/11) a command that arrived while this pass was being
     # prepared (above: volumes, rain, materials - seconds in a big scene) found no pass running to interrupt and waited for
     # the whole pass: the slider let go at 15:17:30.73, the last pass (256 samples) began right after and ran 40 s before
     # the command. Now a command already waiting means no pass: it runs first, the pass starts again after it - counted
@@ -1483,7 +1483,7 @@ def render_viewport_pass():
         f"waited_textures_s={STATE.waited_textures:.1f}")
     STATE.pass_index += 1
     STATE.pass_interrupts = 0
-    # (1.76.50, logs of Luca: every pass of a big scene spent 3-5 s preparing it before the first sample - five passes,
+    # (1.76.50, the logs: every pass of a big scene spent 3-5 s preparing it before the first sample - five passes,
     # 15-25 s of preparing for one picture) when preparing is the slow part, the in-between previews are left out:
     # the quick first look, the half-quality one and the final
     try:
@@ -1841,7 +1841,7 @@ def _render_in_subprocess(exe, path, scene, measure=""):
     script = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "render_job.py")
     # (1.75.23) the image is written in the job's folder and moved to its place by the engine: Blender could not
     # write it there (the file open in another program) and went on as if nothing were wrong - Simpler then showed
-    # the old file with that name, 11 minutes of 4K lost (Luca: «il bagnato è scomparso»). A python error in the job
+    # the old file with that name, 11 minutes of 4K lost. A python error in the job
     # now ends Blender with an error code too.
     out_dir = tempfile.mkdtemp(prefix="simpler_out_", dir=STATE.tmp)
     out_tmp = os.path.join(out_dir, os.path.basename(path))
@@ -1855,7 +1855,7 @@ def _render_in_subprocess(exe, path, scene, measure=""):
     proc = fullspeed.popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                             errors="replace", creationflags=flags, bufsize=1)
     RENDER_JOB["proc"] = proc
-    # (1.75.10) for the window of the image: the times of the phases and the peaks of memory (Luca)
+    # (1.75.10) for the window of the image: the times of the phases and the peaks of memory
     from . import gpu
     st = RENDER_JOB["stats"] = {"start": time.time(), "sampling": None, "denoise": None, "end": None,
                                 "vramPeak": None, "cyclesPeak": None, "ramPeak": None, "at": 0.0}
@@ -2400,7 +2400,7 @@ def export_part(data=None):
     if not objs:
         # (1.75.9) nothing drawable among them (paint parts, internal pieces...): nothing to add, and it is not a
         # failure - before, the app read the error as «could not be added» and prepared the WHOLE view again, at
-        # every click on a model of such a scene (archmodel palazzi, Luca)
+        # every click on a model of such a scene (archmodel palazzi)
         return {"state": "empty", "key": ""}
     with PART["lock"]:
         PART["n"] += 1
@@ -2409,7 +2409,7 @@ def export_part(data=None):
             _drop_part(k)
     path = os.path.join(STATE.tmp, f"part_{key}.glb")
     t0 = time.time()
-    # (1.76.48, Luca: «ancora molto lento») only a new shape for objects already in the view (a terrain made again
+    # (1.76.48) only a new shape for objects already in the view (a terrain made again
     # after a sculpting, a change of its form): the view keeps its own materials and textures (viewer.js
     # replaceGeometry) - here, without them: no second Blender and no texture written (18 s on a terrain of 3 km)
     geometry_only = bool((data or {}).get("geometry"))

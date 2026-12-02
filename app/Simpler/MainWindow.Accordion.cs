@@ -16,7 +16,7 @@ namespace Simpler
         // new or opened scene starts, with every section closed (1.76.46; before, open) and every "Avanzate" closed (before 1.17.7 they were
         // remembered in the settings, across sessions)
         readonly System.Collections.Generic.HashSet<string> _collapsedSections = new(), _openAdvanced = new();
-        // (1.76.46, Luca: «voglio che tutte le schede siano di default chiuse ... per avere maggiore ordine») a section
+        // (1.76.46) a section
         // seen for the first time in this scene starts closed; then it stays as it was left
         readonly System.Collections.Generic.HashSet<string> _seenSections = new();
 

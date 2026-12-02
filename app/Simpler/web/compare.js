@@ -1,5 +1,5 @@
 // (1.75.54) «Ottimizza poligoni»: the model before and after side by side, with one camera for both - turning or
-// zooming one half turns the other (Luca: «sulle anteprime non si può agire con il mouse»). One WebGL context, the
+// zooming one half turns the other. One WebGL context, the
 // two halves drawn with the scissor. The models come from the engine as GLB (decimate/view → preview/part.glb), in
 // Blender space (Z up, metres). Drawn only when something changed: nothing runs while the window waits.
 import * as THREE from 'three';
@@ -153,7 +153,7 @@ function draw(now) {
   requestAnimationFrame(draw);
   if (controls.update()) dirty = true;      // (damping still moving)
   // (1.76.0) drawn again once a second even when nothing moved: WebView2 may drop the picture of a canvas that is not
-  // redrawn (window covered, the main window busy) - Luca saw only slivers of the Qashqai in «Prima»
+  // redrawn (window covered, the main window busy) - the user saw only slivers of the Qashqai in «Prima»
   if (!dirty && now - lastDraw < 1000) return;
   dirty = false;
   lastDraw = now;

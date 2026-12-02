@@ -1,6 +1,6 @@
 """«Terreno» (1.76.0): a terrain in the scene, made of one mesh per zone (prato, terra, roccia, neve, spianata,
-sabbia) under a group - so a zone can take its own material or ecosystem (Luca: «il materiale prato potrò sostituirlo
-con un ecosistema perché sarà delimitato dalla sua propria mesh»).
+sabbia) under a group - so a zone can take its own material or ecosystem
+
 
 - the shape: terrain_gen (numpy): relief grown by rivers, droplet erosion, natural angle; or a height map of the user
   (PNG 16 bit, TIFF, EXR, RAW), optionally eroded a little
@@ -177,7 +177,7 @@ DEFAULTS = {
 }
 MESH_N = {"normale": 512, "alto": 768, "massimo": 1024}     # (points per side at most: the same as the old even grid)
 # (1.76.3) the grid is finer where it matters - around the model and where the camera is and looks - and wider
-# towards the edges (Luca: a 3 km mountain had a point every 6 m next to the model). A tensor grid: the columns and the
+# towards the edges (a 3 km mountain had a point every 6 m next to the model). A tensor grid: the columns and the
 # rows have their own spacing, finest inside the «focus» box, growing by GRID_GROW a cell outside it. No cracks,
 # the zones and the cut stay the same code; the mesh has as many points as the even grid had, or fewer.
 FINE = {"normale": 2.0, "alto": 1.5, "massimo": 1.0}      # metres between the points in the focus box (at best)
@@ -224,7 +224,7 @@ def _params(data, base=None):
             p["hmCrop"] = []
         try:
             inf = dem.info(hm, p.get("hmCrop") or None)
-            # (1.76.34, Luca: «non ci serve portare 100 km di terreno») at most dem.MAX_SIDE: a file bigger than that
+            # (1.76.34) at most dem.MAX_SIDE: a file bigger than that
             # and no square chosen - its middle
             if not p.get("hmCrop") and inf["size"] > dem.MAX_SIDE + 1.0:
                 side = dem.DEFAULT_SIDE / inf["full"]
@@ -303,7 +303,7 @@ def _field(p, prog=None):
     key = json.dumps({k: p.get(k) for k in FIELD_KEYS}, sort_keys=True, default=str)
     if _FIELD["key"] == key and _FIELD["f"] is not None:
         return _FIELD["f"]
-    # (1.76.48, Luca: «ancora molto lento») also on disk: the first change after opening the scene again ran the
+    # (1.76.48) also on disk: the first change after opening the scene again ran the
     # erosion again (15 s on a mountain of 3 km)
     f = _field_disk(key)
     if f is None:
@@ -324,7 +324,7 @@ def _field_disk(key, f=None):
         src = _FIELD.get("src")
         if src is None:
             # (1.76.51, audit) the code that makes the field: the generator and the two functions of this file, not
-            # the whole file - every new version touching the terrain lost the cache (15 s at the first edit, Luca)
+            # the whole file - every new version touching the terrain lost the cache (15 s at the first edit)
             import inspect
             h_ = hashlib.sha1()
             with open(T.__file__, "rb") as fh:
@@ -480,8 +480,8 @@ def _fbm_band(X, Y, spacing, perm, base, octaves):
     return out / max(tot, 1e-6) * 1.6
 
 
-# (1.76.10) «Roccia scolpita»: the rock is cut into ledges and cliffs, crests and gullies are sharper (Luca: «tutto
-# sembra troppo liscio e sinuoso ... non montagne rocciose»). On the mesh, as a function of the place (the same on
+# (1.76.10) «Roccia scolpita»: the rock is cut into ledges and cliffs, crests and gullies are sharper
+# On the mesh, as a function of the place (the same on
 # every grid), where the field is steep: strata (benches and risers, thickness changing from layer to layer, tilted,
 # their lines bent), a broken surface (ridged noise) and the crests and gullies of the field made sharper. Terrains
 # made before have no «rocky»: unchanged.
@@ -829,7 +829,7 @@ def _mesh_field(p, f, xs, ys, extra=None):
         if p.get("edgeNatural"):
             # (1.76.19) the edge not a straight ramp along the square: the low ground reaches in here and there by
             # up to 3.2 bands (bays, with headlands between them) - with the sea at the foot of the terrain the coast
-            # is a natural line, not the square of the terrain (Luca's screenshot: a straight shore)
+            # is a natural line, not the square of the terrain (the screenshot: a straight shore)
             pe = T._perm(np.random.default_rng(int(p.get("seed") or 1) + 991))
             nb = T.fbm(X / (0.22 * size) + 5.3, Y / (0.22 * size) - 2.7, pe, 5, gain=0.5)
             reach = np.clip(0.45 + 1.3 * nb, 0.0, 1.0) * 3.2 * band
@@ -859,7 +859,7 @@ def _mesh_field(p, f, xs, ys, extra=None):
     return h.astype(np.float32), size, w_flat
 
 
-# ---- (1.76.44, Luca: «il pennello per alzare e abbassare la geometria del terreno») «Scultura». A stroke: the
+# ---- (1.76.44) «Scultura». A stroke: the
 # tool, the radius (m), the intensity (0..1), the softness of the edge (0..1) and its dabs [x, y] in metres of the
 # terrain (the zone meshes' own coordinates), as the view stamped them while the mouse moved - the view deforms
 # its meshes with the same formulas (viewer.js terrainDab), the engine replays them on every grid the terrain is
@@ -980,7 +980,7 @@ def _zones(p, f, xs, ys, w_flat):
         z[(slope_s > rock_lim - 6.0) & (slope_s <= rock_lim)] = ZONES.index("terra")     # scree at the foot of rock
         z[slope_s > rock_lim] = ZONES.index("roccia")
         if p.get("snow"):
-            # (1.76.12, Luca: «non mi sembra nell'altezza giusta ... confini netti») the snow line is not a contour:
+            # (1.76.12) the snow line is not a contour:
             # it goes up and down in patches (large and small), lower in hollows and gullies, higher on crests in the
             # wind; above it the snow holds on steeper ground the higher it is (ledges of the walls, not only the
             # gentle slopes down low) - the slope a little less smoothed, so the ledges keep it
@@ -1052,7 +1052,7 @@ def _majority(z, k):
 def _diagonals(h):
     """(1.76.12) Which diagonal splits every cell of the grid: the one whose middle is nearer the height the
     surface has in the middle of the cell (cubic estimate from the 4 × 4 points around). A crest or a gully across
-    the cell stays one line of edges instead of a row of teeth (Luca: «creste a dente di sega», in the snow above
+    the cell stays one line of edges instead of a row of teeth (in the snow above
     all - its line follows the slope of the triangles). Where both are as good: alternating (no grain).
     -> (ny - 1, nx - 1) bool: True = the diagonal from (0, 1) to (1, 0)."""
     H = np.pad(np.asarray(h, np.float64), 1, mode="edge")
@@ -1247,7 +1247,7 @@ def _blend_uv(zone_i, dist, pa, pb, pairs, prev=None):
     if prev:
         # (1.76.47) the neighbours of before keep their slots: the materials know the zone in each slot, and a new
         # order (the borders a little longer or shorter after a sculpting) made every material of the terrain again
-        # - 18 s for nothing (Luca: «tutto super lento»)
+        # - 18 s for nothing
         keep = [j if j in nb else None for j in prev[:6]]
         rest = [j for j in nb if j not in keep]
         nb = [j if j is not None else (rest.pop(0) if rest else None) for j in keep] + rest
@@ -1551,7 +1551,7 @@ def update(data):
 
 
 def _regrow_ecosystems(zs):
-    """(1.76.15, Luca: «se ho degli ecosistemi su un terreno e lo modifico ... si riposizionano?») The ecosystems on
+    """(1.76.15) The ecosystems on
     the zones of a terrain just made again: made again on the new shape, with their own settings and seed (the same
     composition) - before, their pieces stayed where they were (buried, in the air, past the new borders). In the
     same undo step as the terrain (decimate.ADDED / REMOVED: the new layers, the old ones in the trash).
@@ -1696,7 +1696,7 @@ def state(data):
 
 def _solid(prm):
     """No cut-out on a terrain: some Poly Haven ground textures come with an opacity map (leafy_grass: the leaves), and
-    the ground became see-through (Luca, 1.76.0)."""
+    the ground became see-through (1.76.0)."""
     op = prm.get("opacity")
     if isinstance(op, dict):
         op["useAlpha"] = False
@@ -1773,7 +1773,7 @@ def blend_settings(g):
 
 
 def snow_width(W):
-    """(1.76.12) The blend between the snow and the zones next to it: wider than the others (Luca: the snow had
+    """(1.76.12) The blend between the snow and the zones next to it: wider than the others (the snow had
     sharp borders) - twice the width, at least 4 m, within what the distances stored in the mesh can hold."""
     return round(min(BLEND_REACH / 2.4, max(4.0, 2.0 * float(W))), 3)
 
@@ -1897,7 +1897,7 @@ def sync_blend(g, settings=None, fresh=False):
                                                                           for q in partners])))
         if cur is not None and cur.get(DERIVED) == s0.name and cur.get("simpler_blend_key") == key:
             continue
-        # (1.76.47) why a material is made again (a few seconds each: Luca, «tutto super lento»): in the log
+        # (1.76.47) why a material is made again (a few seconds each: the user, «tutto super lento»): in the log
         why = {"own": _hash(_base(prms[zone])), "tone": _hash(desired.get("tone") or {}), "W": W,
                "partners": [[q["zone"], q["attr"], q["comp"], q["sign"], _hash(q["params"])] for q in partners]}
         try:
@@ -1961,7 +1961,7 @@ def sync_blend(g, settings=None, fresh=False):
             d = cur
         # (1.76.53) only the kind of «Rilievo 3D» changed: the same material made again, nothing new for the view
         same_view = d is cur and cur is not None and cur.get("simpler_blend_vkey") == vkey
-        # (1.76.56, Luca: «ogni azione … un'attesa infinita») params now, the tree when Cycles needs it
+        # (1.76.56) params now, the tree when Cycles needs it
         matedit.apply_deferred(d, desired)
         d[DERIVED] = s0.name
         d["simpler_blend_key"] = key

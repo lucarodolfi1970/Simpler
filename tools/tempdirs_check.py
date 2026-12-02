@@ -1,6 +1,6 @@
-"""The temporary folders left in %TEMP% (tempdirs.sweep, at every start of the engine). (1.87.2 / 1.79.3, Luca: «perché
-lasciare sporcizia?») Blender makes a folder of its own for every process («blender_a01556», the number is the process
-id) and removes it only when it closes: the engines and jobs Simpler ends left one each (50 on Luca's computer).
+"""The temporary folders left in %TEMP% (tempdirs.sweep, at every start of the engine). (1.87.2 / 1.79.3)
+Blender makes a folder of its own for every process («blender_a01556», the number is the process
+id) and removes it only when it closes: the engines and jobs Simpler ends left one each (50 on the computer).
 Checks, in a temporary folder used as %TEMP%: an empty folder of a Blender that is gone and old is removed; the folder
 of this process, a new one, one with files inside and a folder not named by Blender stay.
 Runs with any Python: python tools/tempdirs_check.py  -> TEMPDIRS_OK / TEMPDIRS_FAIL <why>"""

@@ -1070,31 +1070,58 @@ namespace Simpler
 
         /// <summary>Runs an engine call; engine errors go to the status bar instead of crashing.</summary>
         int _engineCalls;
-        DateTime _engineCallStart;
         bool _engineDead;
+        // when each request still running started: Esc looks at the oldest one, not at the first of a chain of short
+        // requests (a long but working job counted as «not responding» and the engine was killed)
+        readonly List<DateTime> _callStarts = new();
+        bool _engineStoppedByUser;
 
         async Task Run(Func<EngineClient, Task> action)
         {
             if (_api == null || _engineDead) return;
-            if (_engineCalls++ == 0) _engineCallStart = DateTime.UtcNow;
+            _engineCalls++;
+            var started = DateTime.UtcNow;
+            _callStarts.Add(started);
             try { await action(_api); }
             catch (EngineException ex) { Status(ex.Message, true); }
             catch (Exception ex) { Status(L.T("Errore di comunicazione con il motore: ") + ex.Message, true); }
-            finally { _engineCalls--; }
+            finally { _engineCalls--; _callStarts.Remove(started); }
         }
 
         /// <summary>Esc while the engine has been busy for a while on one request: it may be stuck in a computation
         /// Blender cannot interrupt (a huge remesh). It can be stopped: Simpler starts again.</summary>
         bool OfferEngineStop()
         {
-            if (_engineCalls <= 0 || _engineDead) return false;
-            var secs = (DateTime.UtcNow - _engineCallStart).TotalSeconds;
-            if (secs < 4) return false;
-            var q = L.F("Il motore di render è occupato da {0} secondi e non risponde.\n\nFermarlo? Simpler ripartirà e riaprirà l'ultimo progetto salvato: le modifiche non salvate andranno perse.", (int)secs);
+            var verdict = EngineStopVerdict(_engineCalls, _engineDead, _callStarts, DateTime.UtcNow, out var secs);
+            if (verdict == 0) return false;
+            if (verdict == 1)
+            {
+                // working, not stuck: a chain of requests of a few seconds each - nothing is stopped, nothing is lost
+                AppLog.Write($"Esc while the engine works (oldest request {secs:0} s): not stuck, nothing stopped");
+                Status(L.T("Simpler sta lavorando e risponde: attendi la fine (non è bloccato)"));
+                return true;
+            }
+            var q = L.F("Una richiesta al motore di render è ferma da {0} secondi.\n\nFermarlo? Simpler ripartirà e riaprirà l'ultimo progetto salvato: le modifiche non salvate andranno perse.", (int)secs);
             if (Msg.Show(this, q, "Simpler", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return true;
             AppLog.Write($"engine stopped by the user after {secs:0} s");
+            _engineStoppedByUser = true;
             _host.Kill();
             return true;
+        }
+
+        /// <summary>How long one single request must last before Esc offers to stop the engine.</summary>
+        const double EngineStuckSeconds = 60;
+
+        /// <summary>What Esc does while the engine works: 0 nothing (idle, or busy for less than 4 s), 1 it is working
+        /// and responding (no request open for EngineStuckSeconds: only a note), 2 one request has been open that long
+        /// (the stop is offered). secs: the age of the oldest request still open.</summary>
+        static int EngineStopVerdict(int calls, bool dead, IReadOnlyCollection<DateTime> starts, DateTime now, out double secs)
+        {
+            secs = 0;
+            if (calls <= 0 || dead || starts.Count == 0) return 0;
+            secs = (now - starts.Min()).TotalSeconds;
+            if (secs < 4) return 0;
+            return secs < EngineStuckSeconds ? 1 : 2;
         }
 
         /// <summary>Whether the engine's log ends with a crash of Blender (EXCEPTION_..., and the path of its
@@ -1127,7 +1154,9 @@ namespace Simpler
             // the memory was not always the cause
             var (crashed, report) = EngineCrashReport();
             if (crashed) AppLog.Write("engine crash: Blender error" + (report != null ? ", report " + report : ""));
-            var msg = (crashed
+            var msg = (_engineStoppedByUser
+                    ? L.T("Hai fermato il motore di render.\n\nSimpler riparte ora")
+                    : crashed
                     ? L.T("Il motore di render (Blender) si è interrotto per un errore interno: non per la memoria.") + (report != null ? L.F(" Il rapporto dell'errore è in «{0}».", report) : "") + L.T("\n\nSimpler riparte ora")
                     : L.F("Il motore di render si è fermato: probabilmente l'ultima operazione chiedeva più memoria di quella a disposizione{0}, ed è stato fermato per non bloccare il computer.\n\nSimpler riparte ora", limit))
                       + (_projectPath != null ? L.F(" e riapre «{0}» (l'ultimo salvataggio).", Path.GetFileNameWithoutExtension(_projectPath)) : ".");

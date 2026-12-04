@@ -645,7 +645,10 @@ namespace Simpler
             for (var p = f.Contains('/') ? f[..f.LastIndexOf('/')] : ""; p != ""; p = p.Contains('/') ? p[..p.LastIndexOf('/')] : "") yield return p;
         }
 
-        SaveToLibraryDialog(string title, string nameLabel, string name, string folder, IEnumerable<string> folders, string rootLabel, ImageSource? picture)
+        CheckBox? _pieceOnly;
+
+        SaveToLibraryDialog(string title, string nameLabel, string name, string folder, IEnumerable<string> folders, string rootLabel, ImageSource? picture,
+                            string? pieceName = null)
             : base(title, 500)
         {
             _folders = folders.Where(f => f != "").Distinct().ToList();
@@ -673,6 +676,24 @@ namespace Simpler
             nameBox.Children.Add(_name);
             top.Children.Add(nameBox);
             sp.Children.Add(top);
+            // (1.79.3, from the DEV 1.88.15) a piece of a model selected: the whole model is saved; the piece alone only when asked. The name
+            // follows the choice, until it is written by hand
+            if (pieceName != null)
+            {
+                string whole = name, shown = name;
+                _pieceOnly = new CheckBox
+                {
+                    Content = L.F("Salva solo il pezzo selezionato («{0}»)", pieceName), IsChecked = false,
+                    Foreground = Theme.B(Theme.TextSoft), Margin = new Thickness(0, -6, 0, 16),
+                    ToolTip = L.T("Spento: si salva tutto il modello di cui il pezzo fa parte, con il suo nome (se c'è già nella libreria ti chiede se sovrascriverlo)"),
+                };
+                _pieceOnly.Click += (_, __) =>
+                {
+                    if (_name.Text.Trim() == shown.Trim())
+                        _name.Text = shown = _pieceOnly.IsChecked == true ? pieceName : whole;
+                };
+                sp.Children.Add(_pieceOnly);
+            }
 
             // folder: tree + path
             var head = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
@@ -821,9 +842,18 @@ namespace Simpler
         public static (string name, string folder)? Ask(Window owner, string title, string nameLabel, string name, string folder,
                                                        IEnumerable<string> folders, string rootLabel, ImageSource? picture = null)
         {
-            var d = new SaveToLibraryDialog(title, nameLabel, name, folder, folders, rootLabel, picture) { Owner = owner };
+            var r = AskModel(owner, title, nameLabel, name, folder, folders, rootLabel, picture, null);
+            return r == null ? null : (r.Value.name, r.Value.folder);
+        }
+
+        /// <summary>(1.79.3, from the DEV 1.88.15) As Ask, for a model: pieceName (a piece of a model is selected) adds «Salva solo il pezzo
+        /// selezionato», off at the start.</summary>
+        public static (string name, string folder, bool pieceOnly)? AskModel(Window owner, string title, string nameLabel, string name, string folder,
+                                                                         IEnumerable<string> folders, string rootLabel, ImageSource? picture, string? pieceName)
+        {
+            var d = new SaveToLibraryDialog(title, nameLabel, name, folder, folders, rootLabel, picture, pieceName) { Owner = owner };
             if (d.ShowDialog() != true || d._name.Text.Trim() == "") return null;
-            return (d._name.Text.Trim(), d.Path);
+            return (d._name.Text.Trim(), d.Path, d._pieceOnly?.IsChecked == true);
         }
     }
 }

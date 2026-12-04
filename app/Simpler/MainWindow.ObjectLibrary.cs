@@ -342,6 +342,13 @@ namespace Simpler
             if (ids.Count == 0) { Status(L.T("Seleziona prima un oggetto"), true); return; }
             // a piece and its group both selected: the group is enough
             ids = ids.Where(i => !_scene.Ancestors(_scene.ById[i]).Any(a => ids.Contains(a.Id))).ToList();
+            // (1.79.3, from the DEV 1.88.15) a piece of a model selected (the child of an imported FBX, clicked in the tree): the whole model
+            // is saved, with its name - saved again, the library asks to overwrite it. The piece alone only when asked
+            var pieces = ids;
+            var whole = ids.Select(ModelRootOf).Distinct().ToList();
+            whole = whole.Where(i => _scene.ById.ContainsKey(i) && !_scene.Ancestors(_scene.ById[i]).Any(a => whole.Contains(a.Id))).ToList();
+            bool inModel = pieces.Any(i => !whole.Contains(i));
+            ids = whole;
             var first = _scene.ById[ids[0]];
             var folder = ModelFolderShown();
             if (ReadOnlyFolder(folder)) folder = "";        // (the library shows a red folder: the dialog starts from the main one, never there)
@@ -356,10 +363,13 @@ namespace Simpler
                 if (ff != null && !ReadOnlyFolder(ff) && (ff == "" || _modelFolders.Contains(ff))) folder = ff;
             }
             bool inVeg = IsVegFolder(folder);
-            var ans = SaveToLibraryDialog.Ask(this, L.T("Salva nella libreria dei modelli 3D"), L.T("Nome dell'oggetto"),
+            var piece0 = _scene.ById[pieces[0]];
+            var ans = SaveToLibraryDialog.AskModel(this, L.T("Salva nella libreria dei modelli 3D"), L.T("Nome dell'oggetto"),
                                               ids.Count == 1 ? first.Name : L.F("{0} e altri {1}", first.Name, ids.Count - 1),
-                                              folder, _modelFolders.Where(f => !ReadOnlyFolder(f) && IsVegFolder(f) == inVeg), inVeg ? L.T("Le mie piante") : L.T("I miei modelli"));
+                                              folder, _modelFolders.Where(f => !ReadOnlyFolder(f) && IsVegFolder(f) == inVeg), inVeg ? L.T("Le mie piante") : L.T("I miei modelli"),
+                                              null, !inModel ? null : pieces.Count == 1 ? piece0.Name : L.F("{0} e altri {1}", piece0.Name, pieces.Count - 1));
             if (ans == null) return;
+            if (ans.Value.pieceOnly) ids = pieces;
             if (ReadOnlyFolder(ans.Value.folder)) { Status(L.T("Le cartelle Simpler sono di sola lettura"), true); return; }
             var saveName = ans.Value.name.Trim();
             // a model with the same name in the same folder: overwrite it, save a new one beside it, or stop
@@ -385,7 +395,7 @@ namespace Simpler
                 r = await api.Post("models/save", new JsonObject
                 {
                     ["ids"] = new JsonArray(ids.Select(x => (JsonNode)x!).ToArray()), ["name"] = saveName, ["folder"] = ans.Value.folder,
-                    ["replace"] = replace,
+                    ["replace"] = replace, ["piece"] = ans.Value.pieceOnly,
                 });
             });
             if (r == null) return;

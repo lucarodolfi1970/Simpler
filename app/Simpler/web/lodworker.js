@@ -10,6 +10,10 @@
 import { MeshoptSimplifier } from './lib/meshopt/meshopt_simplifier.js';
 
 const RATIOS = [0.3, 0.08, 0.02];
+// (1.79.3, from the DEV 1.80.47: the poured «Moon Rock 06 · LOD3»: green stars instead of rocks) the lighter levels never go under these
+// many triangles: a model already light (a low-poly rock of a thousand triangles) became, at 2%, twenty triangles in a
+// star. Under the floor a level keeps the previous one.
+const MIN_TRIS = [600, 250, 100];
 const MAX_GROW = 2.4;                       // a kept leaf grows at most this much
 
 if (typeof self !== 'undefined') self.onmessage = async (ev) => {
@@ -72,10 +76,11 @@ export function make({ key, position, index, attrs }) {
   }
   const levels = [], tris = [ntri];
   let prev = solid, prevRatio = 1;
+  const solidTris = Math.max(1, solid.length / 3);
   for (let li = 0; li < RATIOS.length; li++) {
-    const r = RATIOS[li];
+    const r = Math.min(1, Math.max(RATIOS[li], foliage ? 0 : MIN_TRIS[li] / solidTris));
     // each level simplified from the previous one (same vertices): faster, and the levels stay consistent
-    const simple = prev.length ? simplify(prev, position, r / prevRatio, li) : new Uint32Array(0);
+    const simple = !prev.length ? new Uint32Array(0) : r / prevRatio >= 0.999 ? prev : simplify(prev, position, r / prevRatio, li);
     prev = simple; prevRatio = r;
     if (!foliage) { levels.push({ index: simple }); tris.push(simple.length / 3); continue; }
     // foliage: keep the pieces with rank < r, enlarged; vertices copied (only the kept ones)

@@ -150,6 +150,47 @@ def _world(o):
         o = o.parent
     return m
 
+_TRANSFORM = ("location", "rotation_euler", "rotation_quaternion", "rotation_axis_angle", "scale",
+              "delta_location", "delta_rotation_euler", "delta_rotation_quaternion", "delta_scale")
+
+
+def _drop_transform_keys(o):
+    """(1.79.3, from the DEV 1.88.15) A piece taken out of its parent keeps the place it had: an FBX gives its pieces a still «Take 001» with
+    keyframes on their own transform - taken out, the piece went back to them (the person of «10004_w_Amaya_100k» 7 mm
+    tall: an empty thumbnail, and so in the scene). Those keyframes go; any other animation of the piece stays."""
+    ad = o.animation_data
+    if ad is None or ad.action is None:
+        return
+    act = ad.action
+    bags = []
+    for layer in getattr(act, "layers", ()):
+        for strip in layer.strips:
+            for bag in getattr(strip, "channelbags", ()):
+                if ad.action_slot is None or bag.slot == ad.action_slot:
+                    bags.append(bag)
+    curves = [f for b in bags for f in b.fcurves] if bags else list(getattr(act, "fcurves", ()))
+    moving = [f for f in curves if f.data_path in _TRANSFORM]
+    if not moving:
+        return
+    if len(moving) == len(curves) and not ad.nla_tracks and not ad.drivers:
+        o.animation_data_clear()
+        return
+    own = act.copy()                               # (the action may be shared with other pieces: changed on a copy)
+    slot = ad.action_slot
+    ad.action = own
+    if slot is not None:
+        try:
+            ad.action_slot = own.slots[slot.identifier]
+        except (KeyError, TypeError, AttributeError):
+            pass
+    for layer in getattr(own, "layers", ()):
+        for strip in layer.strips:
+            for bag in getattr(strip, "channelbags", ()):
+                if ad.action_slot is None or bag.slot == ad.action_slot:
+                    for f in [f for f in bag.fcurves if f.data_path in _TRANSFORM]:
+                        bag.fcurves.remove(f)
+
+
 
 def _new(before):
     return {k: [x for x in getattr(bpy.data, k) if x not in v] for k, v in before.items()}
@@ -186,6 +227,7 @@ def render_model(scene, sphere, req):
                 if n in keep and o.parent is not None and name_of.get(o.parent) not in keep:
                     world = _world(o)
                     o.parent = None
+                    _drop_transform_keys(o)
                     o.matrix_basis = world
             for n, o in loaded:
                 if n not in keep:

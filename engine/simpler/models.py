@@ -19,7 +19,7 @@ import uuid
 import bpy
 from mathutils import Vector
 
-from .core import claim_name, ID_KEY, INTERNAL_KEY, KIND_KEY, ApiError, find, link, log, new_id, refresh, tree_kids
+from .core import claim_name, ID_KEY, INTERNAL_KEY, KIND_KEY, ApiError, ensure_id, find, link, log, new_id, refresh, tree_kids
 
 MODEL_KEY = "simpler_paint_model"     # (as paint.MODEL_KEY: a piece of a library model placed in the scene)
 from .i18n import tr
@@ -435,6 +435,26 @@ def _bbox(obs):
     return lo, hi
 
 
+def _ancestors(ob):
+    p = ob.parent
+    while p is not None:
+        yield p
+        p = p.parent
+
+
+def model_root(ob):
+    """(1.79.3, from the DEV 1.88.15) The model a piece belongs to, as the app shows it (MainWindow ModelRootOf): the
+    outermost library model around it, else the imported file it came from, else the piece itself."""
+    chain = [ob] + list(_ancestors(ob))
+    lib = [o for o in chain if o.get("simpler_paint_model") or o.get("simpler_open_model")]
+    if lib:
+        return lib[-1]
+    for o in chain:
+        if o.get(KIND_KEY) == "file":
+            return o
+    return ob
+
+
 def save(data):
     """POST models/save {ids, name, folder, replace}: the objects (with their children, materials and textures) into the
     library. Returns {id, pending: preview request id} - the thumbnail and the copy of the textures follow."""
@@ -442,6 +462,16 @@ def save(data):
     ids = data.get("ids") or ([data["id"]] if data.get("id") else [])
     if not ids:
         raise ApiError(tr("Seleziona un oggetto"))
+    # (1.79.3, from the DEV 1.88.15) a piece of a model selected (the child of an imported FBX, clicked in the tree): its
+    # whole model goes to the library, with the model's name - the same model saved again is overwritten, not doubled
+    # with the name of a piece. Only «Salva solo il pezzo selezionato» (piece) saves the piece by itself
+    if not data.get("piece"):
+        lifted = []
+        for i in ids:
+            r = ensure_id(model_root(find(i)))
+            if r not in lifted:
+                lifted.append(r)
+        ids = [i for i in lifted if not any(a is not None and ensure_id(a) in lifted for a in _ancestors(find(i)))]
     obs, tops = _pieces(ids)
     # (19/11: «glass #1» saved as a grey thumbnail of 0.1 MB) what was selected was an empty of an imported
     # hierarchy, with nothing under it: a model without any shape. Said, instead of saving it

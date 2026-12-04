@@ -10,6 +10,7 @@ does not need 4K/8K maps and they are what makes big GLB files slow to write and
 import sys
 
 import bpy
+from mathutils import Matrix
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 out = argv[0]
@@ -26,7 +27,42 @@ if part:
     _coll = _dst.collections[0]
     bpy.context.scene.collection.children.link(_coll)
     _inside = set(_coll.objects)
+
+    def _chain(_o):
+        _m = _o.matrix_basis.copy()
+        while _o.parent is not None:
+            _m = _o.parent.matrix_basis @ _o.matrix_parent_inverse @ _m
+            _o = _o.parent
+        return _m
+    # (1.79.3, from the DEV 1.88.15) a piece whose parent is not one of the model's pieces - the skeleton of an animated model (an FBX: the
+    # Armature turned 90° on X, scale 0.01) - goes under the nearest piece above it, keeping its place: taken away with
+    # its parent it lost the turn, and the soldiers of a distribution lay on the ground in the view
+    # ... and a mesh moved by its skeleton (an animated model) is written as the skeleton puts it, not as the bare data
+    # of the file (a T pose, or the person with the hips at the origin: half under the ground)
+    _skin = [] if keep else [_o for _o in _coll.objects if _o.type == "MESH" and any(_m.type == "ARMATURE" and _m.object is not None for _m in _o.modifiers)]
+    if _skin:
+        for _r in {_m.object for _o in _skin for _m in _o.modifiers if _m.type == "ARMATURE" and _m.object is not None}:
+            if bpy.context.scene.collection.all_objects.get(_r.name) is None:
+                bpy.context.scene.collection.objects.link(_r)
+        bpy.context.view_layer.update()
+        _dg = bpy.context.evaluated_depsgraph_get()
+        for _o in _skin:
+            _me = bpy.data.meshes.new_from_object(_o.evaluated_get(_dg), preserve_all_data_layers=True, depsgraph=_dg)
+            _o.modifiers.clear()
+            _o.data = _me
+    _moved = []
+    for _ob in ([] if keep else _coll.objects):
+        _p = _ob.parent
+        if _p is not None and _p not in _inside:
+            while _p is not None and _p not in _inside:
+                _p = _p.parent
+            _moved.append((_ob, _p, (_chain(_p).inverted() if _p is not None else Matrix.Identity(4)) @ _chain(_ob)))
     bpy.data.batch_remove([_ob for _ob in bpy.data.objects if _ob not in _inside])   # (the group it was painted in, came along)
+    for _ob, _p, _rel in _moved:
+        _ob.parent = _p
+        _ob.parent_type = "OBJECT"
+        _ob.matrix_parent_inverse.identity()
+        _ob.matrix_basis = _rel
     for _ob in ([] if keep else _coll.objects):
         if _ob.parent is None:
             _ob.matrix_parent_inverse.identity()

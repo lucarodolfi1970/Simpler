@@ -1243,6 +1243,8 @@ namespace Simpler
             ["Texture ridotte a 1024 pixel: per scene enormi"] = "Textures reduced to 1024 pixels: for huge scenes",
             ["Per scene molto grandi: meno memoria GPU e caricamento più rapido nella vista path tracing. Il render finale usa sempre le texture piene."] = "For very large scenes: less GPU memory and faster loading in the path tracing view. The final render always uses full textures.",
             ["Esc per annullare"] = "Esc to cancel", ["copia della scena"] = "copying the scene",
+            ["Salva solo il pezzo selezionato («{0}»)"] = "Save only the selected piece («{0}»)",
+            ["Spento: si salva tutto il modello di cui il pezzo fa parte, con il suo nome (se c'è già nella libreria ti chiede se sovrascriverlo)"] = "Off: the whole model the piece belongs to is saved, with its name (if it is already in the library you are asked whether to overwrite it)",
             ["Esportazione della vista non riuscita"] = "Could not prepare the view",
             ["Operazione annullata: la vista è tornata allo stato precedente"] = "Cancelled: back to the previous state",
             ["Salvataggio del progetto…"] = "Saving the project…",

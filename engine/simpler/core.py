@@ -435,11 +435,17 @@ def proto_key(root):
         parts = [o.type, int(o.hide_render)]
         if o is not root:
             m = inv @ o.matrix_world
-            parts += [round(m[r][c], 4) for r in range(3) for c in range(4)]
+            # (1.79.3, from the DEV 1.80.47: poured rocks, 30 copies, 29 prototypes) a part's place inside the piece: the
+            # same for every copy, however the piece is turned - but the inverse of a turned matrix brings back -0.0 and
+            # last-digit noise, and every turned copy had a key (and a prototype for the view, prepared again) of its own.
+            # Rounded to 1 mm (and 0.001 of a rotation), without the sign of zero
+            parts += [round(m[r][c], 3) + 0.0 for r in range(3) for c in range(4)]
         if o.type == "MESH" and o.data is not None:
             parts += [len(o.data.vertices), len(o.data.polygons)]
         parts += [s.material.name if s.material else "" for s in o.material_slots]
         parts += [md.type for md in o.modifiers]
+        if any(md.type == "ARMATURE" for md in o.modifiers):
+            parts.append("posed")         # (1.79.3, from the DEV 1.88.15: a prototype made before, lying and with the bare data of the file, is not used again)
         dc = _dry_code(o)
         if dc:
             parts.append("dry" if dc == 1 else f"dry{dc}")   # («Sempre asciutto» on a part: in the prototype, see export_job.py)

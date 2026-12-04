@@ -72,11 +72,13 @@ def apply_lamp(ob, dark=None):
     lit = lamp_lit(ob, dark)
     if lit and POWER_KEY in ob:
         ob.data.energy = float(ob[POWER_KEY])
+        ob.data.update_tag()
         del ob[POWER_KEY]
         return True
     if not lit and POWER_KEY not in ob:
         ob[POWER_KEY] = float(ob.data.energy)
         ob.data.energy = 0.0
+        ob.data.update_tag()
         return True
     return False
 
@@ -107,6 +109,10 @@ def apply_material(mat, dark=None):
         for n in mat.node_tree.nodes:
             if n.type == "BSDF_PRINCIPLED":
                 n.inputs["Emission Strength"].default_value = strength
+        # (1.79.3) the path tracing of the view keeps its copy of the scene between passes: the material is told it
+        # changed, or a model put in a night scene kept the emission it had in its file (off) in the view
+        mat.node_tree.update_tag()
+    mat.update_tag()
     return True
 
 

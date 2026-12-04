@@ -988,7 +988,27 @@ def insert(data):
                 del o[k]
     paint.tag_pieces(root, e["id"])     # drawn by the real-time view from its prototype: no new preparation
     root["simpler_lib_rev"] = str(e.get("rev", ""))       # (the version of the library: libupdate.outdated)
+    follow_dusk(root)
     return r
+
+
+def follow_dusk(root):
+    """(1.79.3) The lamps and the emissive materials «dal tramonto all'alba» of a model just put in the scene: lit or
+    not as the hour of the scene says. They kept the state of the moment the model was saved (by day: off) until the
+    time of day was changed - a car put in a night street had its lights off."""
+    from . import dusk, matedit
+    dark = None
+    mats = set()
+    for o in [root] + list(root.children_recursive):
+        if o.type == "LIGHT" and (o.get(dusk.DUSK_KEY) or dusk.POWER_KEY in o):
+            dark = dusk.is_dark() if dark is None else dark
+            dusk.apply_lamp(o, dark)
+        for sl in getattr(o, "material_slots", []):
+            if sl.material is not None and sl.material.get(matedit.PARAMS_KEY):
+                mats.add(sl.material)
+    for m in mats:
+        dark = dusk.is_dark() if dark is None else dark
+        dusk.apply_material(m, dark)
 
 
 def apply_pivot(root, e):

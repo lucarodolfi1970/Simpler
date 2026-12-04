@@ -27,3 +27,4 @@ Faster «Express» final render, SketchUp (.skp) file import, more correct and q
 - Changed: with a piece of a model selected, «Save to library» saves the whole model it belongs to, with its name (if it is already in the library you are asked whether to overwrite it). To save just the piece there is the «Save only the selected piece» box.
 - Faster: turned copies of a plant in a distribution share the same prototype in the real-time view, which stays lighter.
 - Fixed: far away, small models no longer get deformed in the real-time view: the simplified versions keep a minimum of triangles.
+- Fixed: a model with «dusk to dawn» lights (for example the headlights of a car) put in a night scene has its lights on at once, in the view too; before they stayed off until the time of day was changed.

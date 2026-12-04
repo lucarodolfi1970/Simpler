@@ -27,3 +27,4 @@ Render finale «Express» più veloce, import dei file SketchUp (.skp), caustich
 - Cambiato: selezionato un pezzo di un modello, «Salva nella libreria» salva tutto il modello di cui fa parte, con il suo nome (se c'è già nella libreria ti chiede se sovrascriverlo). Per salvare solo il pezzo c'è la casella «Salva solo il pezzo selezionato».
 - Più veloce: le copie ruotate di una pianta in una distribuzione condividono lo stesso prototipo nella vista in tempo reale, che resta più leggera.
 - Corretto: da lontano i modelli piccoli non si deformano più nella vista in tempo reale: le versioni semplificate tengono un minimo di triangoli.
+- Corretto: un modello con luci «dal tramonto all'alba» (per esempio i fari di un'auto) inserito in una scena di notte ha subito le luci accese, anche nella vista; prima restavano spente finché non si cambiava l'ora.

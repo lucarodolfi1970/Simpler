@@ -8501,7 +8501,13 @@ async function ensureProto(model, key = '', id = '') {
     const own = st.mats || {};
     if (Object.keys(own).length) src.traverse((o) => {
       if (!o.isMesh) return;
-      const sw = (m) => (m && own[m.name] && !m.userData.volume ? rtMaterial(own[m.name]) : m);
+      // (1.79.3, from the DEV 1.88.12) not a material of Simpler without its colour picture over the export's textured
+      // one: it was drawn plain (white birches in the real-time view, green in the path tracing)
+      const sw = (m) => {
+        if (!m || !own[m.name] || m.userData.volume) return m;
+        if (m.map && !(own[m.name].maps || {}).color) { viewLog(`prototype ${model}: material «${m.name}» kept with its texture (Simpler's has no colour picture)`); return m; }
+        return rtMaterial(own[m.name]);
+      };
       o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material);
     });
     const box = new THREE.Box3();

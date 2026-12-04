@@ -994,10 +994,24 @@ def _maps_are_own(mat, rp):
     """Every picture the view would load for the material is one its nodes really use: an image named as in the model
     file («Bitmaptexture.006» of every Maxtree tree) can be another model's picture in the project - the leaves came
     out fuchsia, painted with a normal map. In doubt the prototype keeps the material of its export."""
-    from .matedit import used_images
+    from .matedit import used_images, params_of
     used = used_images(mat)
     for d in (rp.get("maps") or {}).values():
         if isinstance(d, dict) and d.get("image") and d["image"] not in used:
+            return False
+    # (1.79.3, from the DEV 1.88.12) a picture the material's channels name and the view cannot find (not among the
+    # images of the scene, under that name): without it the view drew the material plain - birches all white in the
+    # real-time view, green in the path tracing, which uses the image nodes. The prototype keeps the material of its
+    # export (with its textures).
+    p = params_of(mat) or {}
+    for ch, path in (("color", ("color", "map")), ("roughness", ("roughness", "map")), ("metallic", ("metallic", "map")),
+                     ("normal", ("normal", "map")), ("emission", ("emission", "map"))):
+        d = p
+        for k in path:
+            d = d.get(k) if isinstance(d, dict) else None
+        if isinstance(d, dict) and d.get("image") and not (rp.get("maps") or {}).get(ch):
+            from .core import log
+            log("SIMPLER_PROTO", f"material {mat.name}: picture «{d['image']}» of {ch} not found - kept the one of the export")
             return False
     return True
 

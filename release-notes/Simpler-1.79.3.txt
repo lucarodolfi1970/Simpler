@@ -1,7 +1,7 @@
-SIMPLER 1.79.3  —  in preparazione
+SIMPLER 1.79.3  —  4 dicembre 2026
 ===================================
 
-Render finale «Express» più veloce e immagine finale più facile da trovare; caustiche del vetro più corrette e più rapide; icone più chiare per spostare e per il pivot.
+Render finale «Express» più veloce, import dei file SketchUp (.skp), caustiche del vetro più corrette e più rapide, pulsante Home e molte correzioni.
 
 - Novità: nella finestra del render finale il pulsante arancione «Express»: una combinazione di parametri che velocizza il rendering e salvaguarda la qualità. Acceso, viene scelta la misura Full HD (si può cambiare), le altre impostazioni si spengono e le texture vengono ottimizzate subito; un altro clic lo spegne.
 - Corretto: le caustiche nitide (la luce delle bottiglie e dei bicchieri di vetro, il riflesso di un lavello sul muro) sparivano o tornavano cambiando un oggetto qualunque. Un vetro di finestra reso trasparente con l'Alpha ora lascia passare il sole anche per le caustiche, come nel path tracing, e la luce prende la quantità e il colore del vetro attraversato.
@@ -24,3 +24,6 @@ Render finale «Express» più veloce e immagine finale più facile da trovare; 
 - Corretto: «Impossibile preparare la vista» in rosso anche con la vista a posto. Se il Blender che prepara la vista 3D si chiude da solo, Simpler riprova una volta senza dire niente; se non riesce nemmeno la seconda volta, il messaggio dice il motivo su una riga (prima si vedeva solo l'inizio del messaggio).
 - Corretto: la diagnostica segnalava a ogni avvio un «aggiornamento in ritardo» della vista 3D (in media 4 secondi, fino a 54). Non era un'attesa vista dagli utenti: all'avvio la vista aspetta la prima scena dietro la finestra di caricamento. Ora il ritardo si misura solo dopo la prima scena, così i rapporti mostrano solo i rallentamenti veri.
 - Corretto: alberi e piante di una distribuzione bianchi nella vista in tempo reale (verdi nel path tracing). Se il materiale di Simpler nomina un'immagine che nel progetto non si trova con quel nome, la vista tiene il materiale del modello con le sue texture invece di disegnarlo bianco.
+- Cambiato: selezionato un pezzo di un modello, «Salva nella libreria» salva tutto il modello di cui fa parte, con il suo nome (se c'è già nella libreria ti chiede se sovrascriverlo). Per salvare solo il pezzo c'è la casella «Salva solo il pezzo selezionato».
+- Più veloce: le copie ruotate di una pianta in una distribuzione condividono lo stesso prototipo nella vista in tempo reale, che resta più leggera.
+- Corretto: da lontano i modelli piccoli non si deformano più nella vista in tempo reale: le versioni semplificate tengono un minimo di triangoli.

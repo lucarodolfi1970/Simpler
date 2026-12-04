@@ -154,6 +154,8 @@ EN = {
     "Riduzione delle texture per la vista": "Reducing textures for the view",
     "{0} di {1}": "{0} of {1}", "Preparazione della distribuzione": "Preparing the distribution", "Modelli della distribuzione": "Models of the distribution",
     "Esportazione della vista non riuscita:\n{0}": "Could not prepare the view:\n{0}",
+    "Esportazione della vista non riuscita: {0}": "Could not prepare the view: {0}",
+    "Blender si è chiuso senza dire perché": "Blender closed without saying why",
     "Esportazione non riuscita": "Export failed",
     "Niente da aggiungere alla vista": "Nothing to add to the view",
     "Fattore di scala non valido": "Invalid scale factor",

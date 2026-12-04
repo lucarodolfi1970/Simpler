@@ -2271,15 +2271,21 @@ def export_preview(data=None):
             cmd = [exe, "--factory-startup", "-t", str(cpu_threads()), "-b", blend, "--python", script, "--",
                    path, str(max_px), map_file]
             flags = (0x08000000 | 0x00004000) if os.name == "nt" else 0   # no window, below normal priority
-            with EXPORT["lock"]:
-                if EXPORT["id"] != job_id or EXPORT["state"] != "running":
-                    return
-                proc = fullspeed.popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
-                                        errors="replace", creationflags=flags, bufsize=1)
-                EXPORT["proc"] = proc
-                EXPORT.update(phase=tr("Preparazione della vista 3D"), fraction=None,
-                              detail=tr("esportazione di geometrie, materiali e texture"))
-            _watch_export(proc, job_id, path, job_dir)
+            # (1.79.3, from the DEV 1.88.40) a second try when the export Blender fails by itself: once, opening a project, it stopped while
+            # loading Blender's own glTF exporter (SyntaxError in a file of Blender that is fine) - the next export of
+            # the same scene went well, but the app had said in red «the view could not be prepared»
+            for attempt in (1, 2):
+                with EXPORT["lock"]:
+                    if EXPORT["id"] != job_id or EXPORT["state"] != "running":
+                        return
+                    proc = fullspeed.popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                                            errors="replace", creationflags=flags, bufsize=1)
+                    EXPORT["proc"] = proc
+                    EXPORT.update(phase=tr("Preparazione della vista 3D"), fraction=None,
+                                  detail=tr("esportazione di geometrie, materiali e texture"))
+                if _watch_export(proc, job_id, path, job_dir, last=attempt == 2):
+                    break
+                log("SIMPLER_EXPORT", f"id={job_id}", "failed: tried again")
         finally:
             done.set()
 
@@ -2293,7 +2299,18 @@ def export_preview(data=None):
     return out
 
 
-def _watch_export(proc, job_id, path, job_dir):
+def _export_error(tail):
+    """(1.79.3, from the DEV 1.88.40) The line that says what went wrong in the output of the export Blender, on one line for the status bar
+    (the last lines were «Location: …», «Blender quit»: the app showed «Could not prepare the view:» and nothing else)."""
+    keys = [ln.strip() for ln in tail if ln.strip() and ("Error" in ln or "error" in ln.lower() or "Traceback" in ln)
+            and not ln.startswith("SIMPLER_PHASE")]
+    why = keys[-1] if keys else next((ln.strip() for ln in reversed(tail) if ln.strip() and ln.strip() != "Blender quit"), "")
+    return tr("Esportazione della vista non riuscita: {0}", why[:240] or tr("Blender si è chiuso senza dire perché"))
+
+
+def _watch_export(proc, job_id, path, job_dir, last=True):
+    """Follows the export Blender to its end. False: it failed and this was not the last try (nothing said, the job
+    stays running for the next try)."""
     import shutil
     tail = []
     for line in proc.stdout:
@@ -2315,22 +2332,32 @@ def _watch_export(proc, job_id, path, job_dir):
                     EXPORT.update(phase=tr("Preparazione della vista 3D"), fraction=None,
                                   detail=tr("esportazione di geometrie, materiali e texture"))
     proc.wait()
-    shutil.rmtree(job_dir, ignore_errors=True)
     with EXPORT["lock"]:
         if EXPORT["id"] != job_id:
-            return
+            shutil.rmtree(job_dir, ignore_errors=True)
+            return True
         EXPORT["proc"] = None
         if EXPORT["state"] == "cancelled":
-            return
-        if proc.returncode == 0 and os.path.isfile(path):
+            shutil.rmtree(job_dir, ignore_errors=True)
+            return True
+        ok = proc.returncode == 0 and os.path.isfile(path)
+        if not ok and not last:
+            print("SIMPLER_EXPORT_ERROR", "\n".join(tail), flush=True)
+            return False
+    shutil.rmtree(job_dir, ignore_errors=True)
+    with EXPORT["lock"]:
+        if EXPORT["id"] != job_id or EXPORT["state"] == "cancelled":
+            return True
+        if ok:
             path = _store_in_cache(path, EXPORT.get("cache_to"))
             _finish_export(path)
             EXPORT.update(state="done", phase="", detail="", fraction=1.0)
             log("SIMPLER_EXPORT", f"id={job_id}", f"done in {time.time() - EXPORT['started']:.1f}s",
                 f"{os.path.getsize(path) / 1e6:.0f} MB")
         else:
-            EXPORT.update(state="error", error=tr("Esportazione della vista non riuscita:\n{0}", "\n".join(tail[-6:])))
+            EXPORT.update(state="error", error=_export_error(tail))
             print("SIMPLER_EXPORT_ERROR", "\n".join(tail), flush=True)
+    return True
 
 
 def _export_in_process(path, job_id):

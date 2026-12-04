@@ -2694,6 +2694,7 @@ async function loadScene(url, big) {
   setBusy('');
   prepareShaders(tr('Preparazione della vista 3D'));   // build all shaders now (in the background), not at the first frame
   post({ type: 'loaded', objects: byId.size, meshes, ms: Math.round(performance.now() - t0) });
+  _sceneOnce = true;               // (from now on the messages are timed: see onMessage)
   clearTimeout(loadScene.diag); loadScene.diag = setTimeout(() => viewDiag('20 s after loading'), 20000);
 }
 
@@ -6718,6 +6719,10 @@ async function addPart(url, ids, replace) {
 // made) stayed on the screen only when the mouse moved. Now every message from the app is followed by a last redraw
 // (scatter included) when the messages stop, and a message shown late is written in the log with the time it took.
 let _settleTimer = 0, _msgPending = null, _settleScatter = false;
+// (1.79.3) the time from a message to the picture is looked at only once the first scene is shown: before, at the start
+// of Simpler, «init» waited for the first scene behind the splash screen and every start wrote «update late: init»
+// (3-4 s, up to 54 s) - in the diagnostics of 34 users of 62 the first problem, which nobody had seen
+let _sceneOnce = false;
 // messages that change nothing of the picture (the busy box and its progress, tasks, toasts, the mouse, the camera and
 // the tools): no extra redraw for them - some come every few hundred ms during a long job
 const SETTLE_SKIP = new Set(['busy', 'busyNow', 'working', 'task', 'toast', 'touchpad', 'speed', 'tool', 'lock', 'pickAt', 'pickFocus',
@@ -6734,7 +6739,7 @@ let partSince = 0;
 function onMessage(msg) {
   invalidate(600);
   if (msg && !SETTLE_SKIP.has(msg.type)) {
-    if (!_msgPending) _msgPending = { type: String(msg.type), t: performance.now() };
+    if (!_msgPending && _sceneOnce) _msgPending = { type: String(msg.type), t: performance.now() };
     settleRedraw(msg.type);
   }
   if (msg && msg.type === 'addPart') {
